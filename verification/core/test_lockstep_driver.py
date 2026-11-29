@@ -431,10 +431,12 @@ MIXED = ("\nprog.elf:     file format elf32-littleriscv\n\n"
          " 8000008e:\t058d              \taddi\ta1,a1,3\n"
          " 80000090:\t9002              \tebreak\n"
          " 80000092:\t10500073           \twfi\n"
-         " 80000096:\tb7ed              \tj\t80000080 <rvtest_entry_point>\n")
+         " 80000096:\tb7ed              \tj\t80000080 <rvtest_entry_point>\n"
+         " 80000098:\t952e              \tadd\ta0,a0,a1\n")
 MIXED_TEXT = {0x80000080: "sw\tt1,0(t0)", 0x80000084: "add\ta0,a0,a1", 0x80000088: "ret",
               0x8000008a: "addi\ta0,a0,-1", 0x8000008e: "addi\ta1,a1,3", 0x80000090: "ebreak",
-              0x80000092: "wfi", 0x80000096: "j\t80000080 <rvtest_entry_point>"}
+              0x80000092: "wfi", 0x80000096: "j\t80000080 <rvtest_entry_point>",
+              0x80000098: "add\ta0,a0,a1"}
 mixed_cmds = []
 
 
