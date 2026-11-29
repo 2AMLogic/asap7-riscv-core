@@ -97,11 +97,14 @@ def build_long_program(p, out: Path) -> dict:
 
 
 def disasm(p, elf) -> dict:
+    """pc -> instruction text from objdump -d. Each row carries one encoding
+    field of 4 or 8 hex digits; fixing its width keeps a mnemonic made only of
+    hex digits (`add`) out of the field (#327)."""
     gcc_bin = Path(p["GCC"]).parent
     out = subprocess.run([str(gcc_bin / "riscv-none-elf-objdump"), "-d", str(elf)],
                          check=True, capture_output=True, text=True).stdout
-    return {int(m.group(1), 16): m.group(2).strip()
-            for m in re.finditer(r"^\s*([0-9a-f]+):\s+(?:[0-9a-f]+\s+)+(.*)$", out, re.M)}
+    rows = re.finditer(r"^[ \t]*([0-9a-f]+):[ \t]+(?:[0-9a-f]{8}|[0-9a-f]{4})[ \t]+(.*)$", out, re.M)
+    return {int(m.group(1), 16): m.group(2).strip() for m in rows}
 
 
 def program_spec(p, meta, prog_dir) -> dict:
