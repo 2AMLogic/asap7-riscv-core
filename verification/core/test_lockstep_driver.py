@@ -24,6 +24,11 @@ copies no lockstep-prog.* into the shared corpus directory BUILD/tests,
 --negative-control creates nothing under BUILD at all, and paths.env is read
 once per invocation.
 
+It pins issue #327: the real disasm() reads one encoding field of 4 or 8 hex
+digits off each objdump -d row, so a mnemonic made only of hex digits (`add`)
+survives beside 32-bit and compressed rows, and the file, section and symbol
+headers make no entries.
+
 Exit status: 0 every case passed; 1 a case failed.
 """
 
@@ -328,6 +333,55 @@ check(run.under_build == ["tests", "tests/I-add-01.json", "tests/tests.json"],
       f"only the corpus build is under BUILD, no lockstep-prog copy ({run.under_build})")
 check(run.paths_calls == 1,
       f"paths() is called once per invocation, not once per program ({run.paths_calls} calls)")
+
+print()
+print("# 4. disasm: a mixed-width objdump listing keeps every mnemonic; headers make no entries (#327)")
+GCC = "/toolchain/bin/riscv-none-elf-gcc"  # paths.env's GCC; objdump sits beside it
+P = {"GCC": GCC}
+# objdump -d as the pinned toolchain prints it: 32-bit rows carry an 8-hex-digit
+# encoding, compressed rows 4. `add` is the one RV32IMC mnemonic made only of
+# hex digits, so it is the one a greedy encoding run swallows.
+OBJDUMP = ("\nprog.elf:     file format elf32-littleriscv\n\n"
+           "\nDisassembly of section .text.init:\n\n"
+           "80000080 <rvtest_entry_point>:\n"
+           " 80000080:\t0062a023           \tsw\tt1,0(t0)\n"
+           " 80000084:\t00b50533           \tadd\ta0,a0,a1\n"
+           " 80000088:\t8082              \tret\n"
+           "\n"
+           "8000008a <loop>:\n"
+           " 8000008a:\tfff50513           \taddi\ta0,a0,-1\n"
+           " 8000008e:\t058d              \taddi\ta1,a1,3\n"
+           " 80000090:\t9002              \tebreak\n"
+           " 80000092:\t10500073           \twfi\n"
+           " 80000096:\tb7ed              \tj\t80000080 <rvtest_entry_point>\n")
+TEXT = {0x80000080: "sw\tt1,0(t0)", 0x80000084: "add\ta0,a0,a1", 0x80000088: "ret",
+        0x8000008a: "addi\ta0,a0,-1", 0x8000008e: "addi\ta1,a1,3", 0x80000090: "ebreak",
+        0x80000092: "wfi", 0x80000096: "j\t80000080 <rvtest_entry_point>"}
+OBJDUMP_CMD = [[f"{Path(GCC).parent}/riscv-none-elf-objdump", "-d", "prog.elf"]]
+
+
+def objdump(cmds):
+    """Stands in for subprocess.run inside disasm: records each command and
+    answers objdump -d with OBJDUMP."""
+
+    def run(cmd, **_kw):
+        cmds.append(cmd)
+        return subprocess.CompletedProcess(cmd, 0, stdout=OBJDUMP)
+
+    return run
+
+
+cmds = []
+with mock.patch.object(lockstep, "subprocess", types.SimpleNamespace(run=objdump(cmds))):
+    got = lockstep.disasm(P, Path("prog.elf"))
+check(got.get(0x80000084) == "add\ta0,a0,a1",
+      f"an add row maps to its full instruction text, mnemonic included (got {got.get(0x80000084)!r})")
+check(got == TEXT,
+      "every row of a mixed-width listing maps its pc to its complete instruction text, "
+      f"and the file, section and symbol headers make no entries (got "
+      f"{ {f'{pc:#x}': t for pc, t in got.items()} })")
+check(cmds == OBJDUMP_CMD,
+      f"the real disasm() ran objdump -d once for the ELF, from beside paths.env's GCC ({cmds})")
 
 print()
 print(f"test_lockstep_driver: {PASS} passed, {FAIL} failed")
