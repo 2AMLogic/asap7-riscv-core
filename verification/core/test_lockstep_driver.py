@@ -29,6 +29,11 @@ the paths.env read live in spike_trace as one copy for lockstep.py and the
 Spike self-test, each helper drives the tool beside paths.env's GCC, and the
 spike_trace.py entry point reads paths.env once however many ELFs it traces.
 
+It pins issue #327: the real disasm() reads one encoding field of 4 or 8 hex
+digits off each objdump -d row, so a mnemonic made only of hex digits (`add`)
+survives beside 32-bit and compressed rows, and the file, section and symbol
+headers make no entries.
+
 Exit status: 0 every case passed; 1 a case failed.
 """
 
@@ -408,6 +413,46 @@ with tempfile.TemporaryDirectory(prefix="asap7-toolchain.") as scratch:
           f"paths.env is read once for both ELFs, not once per ELF ({len(paths_calls)} calls)")
     check(cmds == [[f"{beside}nm", str(elf)], [f"{beside}nm", str(other)]],
           f"and each ELF's tohost comes from the pinned nm ({cmds})")
+
+print()
+print("# 5. disasm: a mixed-width objdump listing keeps every mnemonic; headers make no entries (#327)")
+# objdump -d as the pinned toolchain prints it: 32-bit rows carry an 8-hex-digit
+# encoding, compressed rows 4. `add` is the one RV32IMC mnemonic made only of
+# hex digits, so it is the one a greedy encoding run swallows.
+MIXED = ("\nprog.elf:     file format elf32-littleriscv\n\n"
+         "\nDisassembly of section .text.init:\n\n"
+         "80000080 <rvtest_entry_point>:\n"
+         " 80000080:\t0062a023           \tsw\tt1,0(t0)\n"
+         " 80000084:\t00b50533           \tadd\ta0,a0,a1\n"
+         " 80000088:\t8082              \tret\n"
+         "\n"
+         "8000008a <loop>:\n"
+         " 8000008a:\tfff50513           \taddi\ta0,a0,-1\n"
+         " 8000008e:\t058d              \taddi\ta1,a1,3\n"
+         " 80000090:\t9002              \tebreak\n"
+         " 80000092:\t10500073           \twfi\n"
+         " 80000096:\tb7ed              \tj\t80000080 <rvtest_entry_point>\n")
+MIXED_TEXT = {0x80000080: "sw\tt1,0(t0)", 0x80000084: "add\ta0,a0,a1", 0x80000088: "ret",
+              0x8000008a: "addi\ta0,a0,-1", 0x8000008e: "addi\ta1,a1,3", 0x80000090: "ebreak",
+              0x80000092: "wfi", 0x80000096: "j\t80000080 <rvtest_entry_point>"}
+mixed_cmds = []
+
+
+def mixed_objdump(cmd, **_kw):
+    mixed_cmds.append(cmd)
+    return subprocess.CompletedProcess(cmd, 0, stdout=MIXED)
+
+
+with mock.patch.object(st, "subprocess", types.SimpleNamespace(run=mixed_objdump)):
+    got = lockstep.disasm(P, Path("prog.elf"))
+check(got.get(0x80000084) == "add\ta0,a0,a1",
+      f"an add row maps to its full instruction text, mnemonic included (got {got.get(0x80000084)!r})")
+check(got == MIXED_TEXT,
+      "every row of a mixed-width listing maps its pc to its complete instruction text, "
+      f"and the file, section and symbol headers make no entries (got "
+      f"{ {f'{pc:#x}': t for pc, t in got.items()} })")
+check(mixed_cmds == [[f"{Path(GCC).parent}/riscv-none-elf-objdump", "-d", "prog.elf"]],
+      f"the real disasm() ran objdump -d once for the ELF, from beside paths.env's GCC ({mixed_cmds})")
 
 print()
 print(f"test_lockstep_driver: {PASS} passed, {FAIL} failed")

@@ -317,11 +317,13 @@ def symbols(p, elf):
 
 
 def disasm(p, elf) -> dict:
-    """<elf>'s instructions by pc from the pinned toolchain's objdump -d."""
+    """<elf>'s instructions by pc from the pinned toolchain's objdump -d. Each
+    row carries one encoding field of 4 or 8 hex digits; fixing its width keeps
+    a mnemonic made only of hex digits (`add`) out of the field (#327)."""
     out = subprocess.run([_bin(p, "objdump"), "-d", str(elf)],
                          check=True, capture_output=True, text=True).stdout
     return {int(m.group(1), 16): m.group(2).strip()
-            for m in re.finditer(r"^\s*([0-9a-f]+):\s+(?:[0-9a-f]+\s+)+(.*)$", out, re.M)}
+            for m in re.finditer(r"^[ \t]*([0-9a-f]+):[ \t]+(?:[0-9a-f]{8}|[0-9a-f]{4})[ \t]+(.*)$", out, re.M)}
 
 
 def main(argv):
