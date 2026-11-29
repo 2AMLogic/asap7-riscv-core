@@ -37,7 +37,6 @@ longer program's identity, negative-control outcome; host paths scrubbed to
 
 import hashlib
 import json
-import re
 import subprocess
 import sys
 import time
@@ -53,6 +52,7 @@ sys.path.insert(0, str(HERE))  # lockstep.sh runs this with -I, which drops the 
 import spike_trace as st  # noqa: E402
 from archtest_common import REPO, hex_image, paths  # noqa: E402
 from fv import scrub  # noqa: E402
+from spike_trace import disasm  # noqa: E402
 
 BUILD = REPO / "verification" / "build"
 TOP = "cve2_rv32imc_wrapper"
@@ -79,29 +79,15 @@ def build_long_program(p, out: Path) -> dict:
     gcc_bin = Path(p["GCC"]).parent
     src = HERE / "lockstep_prog.S"
     elf = out / f"{LONG_NAME}.elf"
-    subprocess.run(
-        [p["GCC"], "-march=rv32imc_zicsr", "-mabi=ilp32", "-static", "-mcmodel=medany",
-         "-fvisibility=hidden", "-nostdlib", "-nostartfiles", "-w",
-         "-T", str(HERE / "link.ld"), str(src), "-o", str(elf)], check=True)
+    st.assemble_elf(p, src, elf)
     binf = out / f"{LONG_NAME}.bin"
     subprocess.run([str(gcc_bin / "riscv-none-elf-objcopy"), "-O", "binary",
                     str(elf), str(binf)], check=True)
     (out / f"{LONG_NAME}.hex").write_text(hex_image(binf.read_bytes(), LONG_NAME))
     binf.unlink()
-    syms = subprocess.run([str(gcc_bin / "riscv-none-elf-nm"), str(elf)], check=True,
-                          capture_output=True, text=True).stdout
-    sym = {m.group(2): int(m.group(1), 16)
-           for m in re.finditer(r"^([0-9a-f]+) \w (\w+)$", syms, re.M)}
-    return {"name": LONG_NAME, "tohost": sym["tohost"], "source": "verification/core/lockstep_prog.S",
+    return {"name": LONG_NAME, "tohost": st.symbols(p, elf)["tohost"],
+            "source": "verification/core/lockstep_prog.S",
             "source_sha256": sha256(src)}
-
-
-def disasm(p, elf) -> dict:
-    gcc_bin = Path(p["GCC"]).parent
-    out = subprocess.run([str(gcc_bin / "riscv-none-elf-objdump"), "-d", str(elf)],
-                         check=True, capture_output=True, text=True).stdout
-    return {int(m.group(1), 16): m.group(2).strip()
-            for m in re.finditer(r"^\s*([0-9a-f]+):\s+(?:[0-9a-f]+\s+)+(.*)$", out, re.M)}
 
 
 def program_spec(p, meta, prog_dir) -> dict:

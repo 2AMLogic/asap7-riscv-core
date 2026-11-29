@@ -24,6 +24,11 @@ copies no lockstep-prog.* into the shared corpus directory BUILD/tests,
 --negative-control creates nothing under BUILD at all, and paths.env is read
 once per invocation.
 
+It pins issue #325: the toolchain helpers (assemble_elf, symbols, disasm) and
+the paths.env read live in spike_trace as one copy for lockstep.py and the
+Spike self-test, each helper drives the tool beside paths.env's GCC, and the
+spike_trace.py entry point reads paths.env once however many ELFs it traces.
+
 Exit status: 0 every case passed; 1 a case failed.
 """
 
@@ -42,6 +47,7 @@ from xml.etree import ElementTree as ET
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
+from archtest_common import MEM_WORDS  # noqa: E402
 from lockstep_compare import Lockstep  # noqa: E402
 
 # lockstep.py imports cocotb's runner at module scope and names the cocotb
@@ -56,6 +62,7 @@ sys.modules.update({"cocotb_tools": tools, "cocotb_tools.runner": tools.runner,
                     "cocotb": cocotb})
 
 import lockstep  # noqa: E402
+import spike_trace as st  # noqa: E402
 
 PASS = FAIL = 0
 
@@ -328,6 +335,79 @@ check(run.under_build == ["tests", "tests/I-add-01.json", "tests/tests.json"],
       f"only the corpus build is under BUILD, no lockstep-prog copy ({run.under_build})")
 check(run.paths_calls == 1,
       f"paths() is called once per invocation, not once per program ({run.paths_calls} calls)")
+
+print()
+print("# 4. the toolchain helpers: one copy in spike_trace for lockstep.py and the Spike self-test (#325)")
+GCC = "/toolchain/bin/riscv-none-elf-gcc"  # paths.env's GCC; nm and objdump sit beside it
+P = {"GCC": GCC}
+NM = ("80001000 T cve2_act_halt\n80002000 T tohost\n80003000 T begin_signature\n"
+      "80003010 T end_signature\n         U undefined\n")
+OBJDUMP = ("Disassembly of section .text.init:\n\n80000080 <rvtest_entry_point>:\n"
+           " 80000080:\t00652023           \tsw\tt1,0(t0)\n"
+           " 80000084:\t00000013           \tnop\n"
+           " 80000086:\t8046              \tret\n")
+COMMIT = "core   0: 3 0x80000080 (0x00652023) mem 0x80002000 0x00000001\n"  # the sw to NM's tohost
+
+
+def toolchain(cmds):
+    """Stands in for subprocess.run inside spike_trace: records every command
+    and answers nm and objdump the way the pinned toolchain prints."""
+
+    def run(cmd, **_kw):
+        cmds.append(cmd)
+        name = Path(cmd[0]).name
+        return subprocess.CompletedProcess(
+            cmd, 0, stdout={"riscv-none-elf-nm": NM, "riscv-none-elf-objdump": OBJDUMP}.get(name, ""))
+
+    return run
+
+
+check(st.MEM_BYTES == 4 * MEM_WORDS == 0x200000,
+      f"spike_trace's RAM window is archtest_common's MEM_WORDS in bytes ({st.MEM_BYTES:#x})")
+check(lockstep.disasm is st.disasm, "lockstep.disasm is spike_trace's, not a second copy")
+
+with tempfile.TemporaryDirectory(prefix="asap7-toolchain.") as scratch:
+    src, elf, other = (Path(scratch) / n for n in ("prog.S", "prog.elf", "other.elf"))
+    src.write_text("    nop\n")
+    beside = f"{Path(GCC).parent}/riscv-none-elf-"
+    paths_calls, traced = [], []
+
+    def paths():
+        paths_calls.append(1)
+        return P
+
+    def run_spike(elf, timeout=600):
+        traced.append(Path(elf).name)
+        return COMMIT
+
+    cmds = []
+    with mock.patch.multiple(st, paths=paths, run_spike=run_spike,
+                             subprocess=types.SimpleNamespace(run=toolchain(cmds))):
+        st.assemble_elf(P, src, elf)
+        check(cmds == [[GCC, "-march=rv32imc_zicsr", "-mabi=ilp32", "-static", "-mcmodel=medany",
+                        "-fvisibility=hidden", "-nostdlib", "-nostartfiles", "-w",
+                        "-T", str(HERE / "link.ld"), str(src), "-o", str(elf)]],
+              "assemble_elf builds the source with the pinned GCC and link.ld's bare-metal flags")
+        cmds.clear()
+        check(st.symbols(P, elf) == {"cve2_act_halt": 0x80001000, "tohost": 0x80002000,
+                                     "begin_signature": 0x80003000, "end_signature": 0x80003010}
+              and cmds == [[f"{beside}nm", str(elf)]],
+              "symbols reads the addressed symbols from the nm beside paths.env's GCC")
+        cmds.clear()
+        check(st.disasm(P, elf) == {0x80000080: "sw\tt1,0(t0)", 0x80000084: "nop", 0x80000086: "ret"}
+              and cmds == [[f"{beside}objdump", "-d", str(elf)]],
+              "disasm keys the objdump -d text by pc, from the objdump beside the same GCC")
+        cmds.clear()
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            rc = st.main(["spike_trace.py", str(elf), str(other)])
+    reported = [l.split(":")[0] for l in out.getvalue().splitlines()]
+    check(rc == 0 and traced == reported == ["prog.elf", "other.elf"],
+          f"spike_trace.py runs Spike once per ELF and reports one line each (exit {rc}: "
+          f"{traced}, reported {reported})")
+    check(len(paths_calls) == 1,
+          f"paths.env is read once for both ELFs, not once per ELF ({len(paths_calls)} calls)")
+    check(cmds == [[f"{beside}nm", str(elf)], [f"{beside}nm", str(other)]],
+          f"and each ELF's tohost comes from the pinned nm ({cmds})")
 
 print()
 print(f"test_lockstep_driver: {PASS} passed, {FAIL} failed")

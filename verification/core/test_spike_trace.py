@@ -20,8 +20,6 @@ Exit status: 0 every case passed; 1 a case failed.
 """
 
 import json
-import re
-import subprocess
 import sys
 from pathlib import Path
 
@@ -29,8 +27,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 import spike_trace as st  # noqa: E402
+from archtest_common import BUILD, paths  # noqa: E402
 
-BUILD = HERE.parent / "build"
 OUT = BUILD / "spike-selftest"
 
 PASS = FAIL = 0
@@ -96,32 +94,13 @@ sig: .word 0
 """
 
 
-def gcc_bin():
-    if not (BUILD / "paths.env").is_file():
-        print("FAIL - verification/build/paths.env missing: run verification/core/setup.sh first")
-        return None
-    p = dict(l.split("=", 1) for l in (BUILD / "paths.env").read_text().split())
-    return Path(p["GCC"]).parent
-
-
-def build_det(gb):
+def build_det(p):
     OUT.mkdir(parents=True, exist_ok=True)
     src = OUT / "spike_selftest.S"
     src.write_text(TRAP_ASM)
     elf = OUT / "spike_selftest.elf"
-    subprocess.run(
-        [str(gb / "riscv-none-elf-gcc"), "-march=rv32imc_zicsr", "-mabi=ilp32",
-         "-static", "-mcmodel=medany", "-fvisibility=hidden", "-nostdlib", "-nostartfiles",
-         "-w", "-T", str(HERE / "link.ld"), str(src), "-o", str(elf)],
-        check=True)
+    st.assemble_elf(p, src, elf)
     return elf
-
-
-def symbols(elf, gb):
-    out = subprocess.run([str(gb / "riscv-none-elf-nm"), str(elf)],
-                         check=True, capture_output=True, text=True).stdout
-    return {m.group(2): int(m.group(1), 16)
-            for m in re.finditer(r"^([0-9a-f]+) \w (\w+)$", out, re.M)}
 
 
 def test_deterministic(elf, sym):
@@ -164,31 +143,29 @@ def test_deterministic(elf, sym):
     return t
 
 
-def test_suite(gb):
+def test_suite(p):
     names = json.loads((BUILD / "tests" / "tests.json").read_text())
     name = names[0]
     j = json.loads((BUILD / "tests" / f"{name}.json").read_text())
     elf = BUILD / "tests" / f"{name}.elf"
-    sym = symbols(elf, gb)
-    t = st.trace_for(elf, j["tohost"])
+    sym = st.symbols(p, elf)
+    raw = st.run_spike(elf)
+    t = st.parse(raw, elf.name, 0x80000080, j["tohost"])
     check(t[0]["pc"] == 0x80000080 == sym["rvtest_entry_point"],
           f"{name}: first pc is the ELF entry (symbol-checked)")
     check(not any(r.get("exception") for r in t),
           f"{name}: the suite program takes no traps")
     check(t[-1]["stores"] == [(j["tohost"], 1)],
           f"{name}: last record is the store of 1 to tohost (json-supplied address)")
-    dis = subprocess.run([str(gb / "riscv-none-elf-objdump"), "-d", str(elf)],
-                         check=True, capture_output=True, text=True).stdout
     halt = sym["cve2_act_halt"]
-    line = re.search(rf"^ *{t[-1]['pc']:08x}:\s*\S+\s+(\S+)", dis, re.M)
+    final = st.disasm(p, elf).get(t[-1]["pc"], "").split()
     next_syms = sorted(a for s, a in sym.items() if a > t[-1]["pc"])
-    check(line is not None and line.group(1) == "sw" and next_syms and next_syms[0] == halt,
+    check(final[:1] == ["sw"] and next_syms and next_syms[0] == halt,
           f"{name}: the final store's pc disassembles as the sw just before cve2_act_halt")
-    return elf
+    return elf, j["tohost"], raw
 
 
-def test_negative(elf, tohost):
-    raw = st.run_spike(elf)
+def test_negative(elf, tohost, raw):
     lines = [l for l in raw.splitlines() if l.startswith("core")]
     store_line = next(i for i, l in enumerate(lines) if f" mem {tohost:#x} 0x00000001" in l)
     truncated = "\n".join(lines[:store_line]) + "\n"
@@ -238,21 +215,20 @@ def test_repeatable(elf):
 
 
 def main():
-    gb = gcc_bin()
-    if gb is None:
+    if not (BUILD / "paths.env").is_file():
+        print("FAIL - verification/build/paths.env missing: run verification/core/setup.sh first")
         return 1
+    p = paths()
     try:
         st.spike_paths()
     except st.TraceError as e:
         print(f"FAIL - {e}")
         return 1
-    det = build_det(gb)
-    sym = symbols(det, gb)
+    det = build_det(p)
+    sym = st.symbols(p, det)
     test_deterministic(det, sym)
-    suite_elf = test_suite(gb)
-    suite_json = json.loads((BUILD / "tests" / "tests.json").read_text())[0]
-    tohost = json.loads((BUILD / "tests" / f"{suite_json}.json").read_text())["tohost"]
-    test_negative(suite_elf, tohost)
+    suite_elf, tohost, raw = test_suite(p)
+    test_negative(suite_elf, tohost, raw)
     test_malformed_effects()
     test_repeatable(det)
     print(f"test_spike_trace: {PASS} passed, {FAIL} failed")
