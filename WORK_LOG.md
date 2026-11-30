@@ -5,6 +5,10 @@ triage role. Newest first.
 
 ### 2026-11-30
 
+- **PR #348**: refactor(test): share ok/no/eq result helpers across 10 self-tests
+- **Issue #345** (closed): Share the ok/no/eq test-result helpers across 10 self-test scripts
+- **PR #347**: refactor(lvs): use record_publish_begin/record_rollback in lvs.sh
+- **Issue #342** (closed): Adopt record_publish_begin / record_rollback in flow/core/lvs.sh
 - **PR #343**: refactor(flow): share record rollback and publication fault-injection tests
 - **Issue #337** (closed): Consolidate duplicated record-publication rollback and fault-injection tests across par and drc
 - **PR #340**: refactor(test): consolidate the shell self-test runners and drop dead test helpers
