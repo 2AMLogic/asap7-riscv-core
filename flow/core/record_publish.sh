@@ -1,8 +1,11 @@
 # shellcheck shell=bash
-# Exclusive publication of dated records, shared by flow/core/par.sh and
-# flow/core/drc.sh. Sourced, not executed, after flow/lib.sh. The caller
-# declares CREATED=() before publishing and removes those pathnames on
-# rollback.
+# Exclusive publication of dated records, shared by the dated-record drivers
+# (flow/core/par.sh, flow/core/drc.sh, flow/core/lvs.sh). Sourced, not
+# executed, after flow/lib.sh. Rollback is bookkeeping over CREATED, the list
+# of final pathnames this run's own links established: record_publish_begin
+# starts the list and notes whether the record directory existed, and
+# record_rollback removes the listed pathnames and the directory if this run
+# created it.
 #
 # ASAP7 is a predictive PDK; nothing here is fabricated or measured.
 #
@@ -33,12 +36,30 @@
 # the link inside it (the flow's Linux host, like the --export rename).
 #
 # Provides:
+#   record_publish_begin <record-dir>  start a publication: empty the rollback list and note
+#                                        whether <record-dir> existed before this run
+#   record_rollback                    remove every pathname in the rollback list, then the record
+#                                        directory if this run created it; never fails
 #   record_publish <stage-dir> <record-dir> <name>...
 #                                        install <stage-dir>/<name> as <record-dir>/<name>, in order;
 #                                        non-zero at the first name that cannot be installed
 #   record_install <staged-file> <dest>  install one file exclusively: non-zero when the copy or
 #                                        the link fails; <dest> joins CREATED once the link
 #                                        succeeded; the private directory never does
+
+record_publish_begin() {  # record-dir -- empty the rollback list; note whether the record directory existed
+  CREATED=()
+  RECORD_DIR="$1"
+  RECORD_DIR_MADE=0
+  [[ -d "$RECORD_DIR" ]] || RECORD_DIR_MADE=1
+}
+
+record_rollback() {  # remove every installed pathname, then the record directory if this run created it
+  local f
+  for f in ${CREATED[@]+"${CREATED[@]}"}; do rm -f "$f"; done
+  if [[ ${RECORD_DIR_MADE:-0} == 1 ]]; then rmdir "$RECORD_DIR" 2>/dev/null || true; fi
+  return 0
+}
 
 record_publish() {  # stage-dir record-dir name... -- install each, in order
   local stage="$1" dir="$2" name
