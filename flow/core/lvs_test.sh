@@ -429,6 +429,18 @@ else
   no "the leaking run published no record"
 fi
 
+# A mismatch is a usable verdict (the expected first core outcome): it publishes
+# with its status carried through, not refused as inconclusive.
+out="$W/mismatch.out"; rc=0
+( STUB_STATUS=mismatch run_lvs ) >"$out" 2>&1 || rc=$?
+eq "a mismatch report is recorded (exit 0)" 0 "$rc"
+if [[ -s "$REC/lvs.json" ]]; then
+  eq "the mismatch status is carried through" mismatch "$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["status"])' "$REC/lvs.json")"
+else
+  no "the mismatch report is published"
+fi
+rm -rf "$REC"
+
 out="$W/kltfail.err"; rc=0
 ( STUB_ERROR=1 run_lvs ) >"$out" 2>&1 || rc=$?
 eq "a klt lvs application error refuses (exit 1)" 1 "$rc"
