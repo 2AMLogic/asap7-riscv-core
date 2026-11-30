@@ -436,16 +436,11 @@ record_leak_guard "$STAGE"
 # atomic rename. Any failure before that rename removes exactly what this
 # run created, leaving the previous layout in place and the record directory
 # free for a retry.
-CREATED=()
+record_publish_begin "$OUT"
 GDS_TMP="$GDS_OUT.tmp.$$"
-OUT_MADE=0
-[[ -d "$OUT" ]] || OUT_MADE=1
 publish_rollback() {
-  local f
   rm -f "$GDS_TMP"
-  for f in ${CREATED[@]+"${CREATED[@]}"}; do rm -f "$f"; done
-  if [[ $OUT_MADE == 1 ]]; then rmdir "$OUT" 2>/dev/null || true; fi
-  return 0
+  record_rollback
 }
 publish() {
   mkdir -p "$OUT" "$(dirname "$GDS_OUT")" || return 1

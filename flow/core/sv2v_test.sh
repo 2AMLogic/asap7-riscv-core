@@ -14,8 +14,6 @@
 # ASAP7 is a predictive PDK; nothing here is fabricated or measured, and this
 # script makes no claim about any design -- it only checks how a pin is read.
 #
-# Not wired into CI (no step executes shell self-tests, see #125); run by hand.
-#
 # usage: flow/core/sv2v_test.sh
 # Exit status: 0 every case passed; 1 a case failed.
 set -uo pipefail
@@ -44,16 +42,14 @@ SCRATCH="$(mktemp -d "${TMPDIR:-/tmp}/asap7-sv2vtest.XXXXXX")" || exit 1
 cleanup() { rm -rf "$SCRATCH"; }
 trap cleanup EXIT
 
-# A scratch tree holding copies of the real sv2v.sh + fetch_checked.sh and a
-# spec/core.md (a control body if given, else this repo's real spec).
-# shellcheck disable=SC2120  # the bare calls are deliberate: no body means the real spec copy
-fake_tree() {  # [core-md-body]
+# A scratch tree holding copies of the real sv2v.sh + fetch_checked.sh and
+# this repo's spec/core.md.
+fake_tree() {
   local d; d="$(mktemp -d "$SCRATCH/tree.XXXXXX")"
   mkdir -p "$d/flow/core" "$d/spec" "$d/build"
   cp "$SELF_REPO/flow/core/sv2v.sh" "$d/flow/core/sv2v.sh"
   cp "$SELF_REPO/fetch_checked.sh" "$d/fetch_checked.sh"
-  if [[ $# -gt 0 ]]; then printf '%s\n' "$1" >"$d/spec/core.md"
-  else cp "$SELF_REPO/spec/core.md" "$d/spec/core.md"; fi
+  cp "$SELF_REPO/spec/core.md" "$d/spec/core.md"
   printf '#!/bin/sh\necho "sv2v %s"\n' "$PIN_VERSION" >"$d/stub"
   chmod +x "$d/stub"
   # One sourcing caller's exact mode: set -euo pipefail, then sv2v_ensure.

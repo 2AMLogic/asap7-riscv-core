@@ -53,7 +53,6 @@ GDS_PATH=layout/cve2_top.gds
 # itself consumes just the GDS and the deck file.
 PIN_UPSTREAM="$(spec_sha 'Upstream repo')" || exit 1
 PIN_CELLS="$(spec_sha 'Cell library')" || exit 1
-PIN_PDK="$(spec_sha 'PDK (DRM')" || exit 1
 PIN_KLT="$(spec_klt_pin)" || exit 1
 PIN_DECK="$(spec_pin 'equal to the pinned hash' 'sha256:[0-9a-f]\{64\}' 1)" || exit 1
 # 267: the deck's declared rule-category count at the decision 0012 pin
@@ -200,22 +199,14 @@ record_leak_guard "$STAGE"
 # without replacement, so nothing existing is overwritten and a copy that
 # fails partway leaves no record behind), and a failure removes exactly what
 # this run created.
-CREATED=()
-OUT_MADE=0
-[[ -d "$OUT" ]] || OUT_MADE=1
-publish_rollback() {
-  local f
-  for f in ${CREATED[@]+"${CREATED[@]}"}; do rm -f "$f"; done
-  if [[ $OUT_MADE == 1 ]]; then rmdir "$OUT" 2>/dev/null || true; fi
-  return 0
-}
+record_publish_begin "$OUT"
 publish() {
   mkdir -p "$OUT" || return 1
   record_publish "$STAGE" "$OUT" drc.json tool-versions.txt || return 1
   ( record_leak_guard "$OUT" ) || return 1
 }
 if ! publish; then
-  publish_rollback
+  record_rollback
   die "publishing the record failed; nothing was left published, retry the run" 1
 fi
 

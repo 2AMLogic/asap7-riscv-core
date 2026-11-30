@@ -37,7 +37,6 @@ longer program's identity, negative-control outcome; host paths scrubbed to
 
 import hashlib
 import json
-import re
 import subprocess
 import sys
 import time
@@ -51,11 +50,10 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))  # lockstep.sh runs this with -I, which drops the script dir
 
 import spike_trace as st  # noqa: E402
-from archtest_common import REPO, hex_image, paths  # noqa: E402
+from archtest_common import BUILD, REPO, TOP, hex_image, paths  # noqa: E402
 from fv import scrub  # noqa: E402
+from spike_trace import disasm  # noqa: E402
 
-BUILD = REPO / "verification" / "build"
-TOP = "cve2_rv32imc_wrapper"
 LONG_NAME = "lockstep-prog"
 
 
@@ -79,32 +77,15 @@ def build_long_program(p, out: Path) -> dict:
     gcc_bin = Path(p["GCC"]).parent
     src = HERE / "lockstep_prog.S"
     elf = out / f"{LONG_NAME}.elf"
-    subprocess.run(
-        [p["GCC"], "-march=rv32imc_zicsr", "-mabi=ilp32", "-static", "-mcmodel=medany",
-         "-fvisibility=hidden", "-nostdlib", "-nostartfiles", "-w",
-         "-T", str(HERE / "link.ld"), str(src), "-o", str(elf)], check=True)
+    st.assemble_elf(p, src, elf)
     binf = out / f"{LONG_NAME}.bin"
     subprocess.run([str(gcc_bin / "riscv-none-elf-objcopy"), "-O", "binary",
                     str(elf), str(binf)], check=True)
     (out / f"{LONG_NAME}.hex").write_text(hex_image(binf.read_bytes(), LONG_NAME))
     binf.unlink()
-    syms = subprocess.run([str(gcc_bin / "riscv-none-elf-nm"), str(elf)], check=True,
-                          capture_output=True, text=True).stdout
-    sym = {m.group(2): int(m.group(1), 16)
-           for m in re.finditer(r"^([0-9a-f]+) \w (\w+)$", syms, re.M)}
-    return {"name": LONG_NAME, "tohost": sym["tohost"], "source": "verification/core/lockstep_prog.S",
+    return {"name": LONG_NAME, "tohost": st.symbols(p, elf)["tohost"],
+            "source": "verification/core/lockstep_prog.S",
             "source_sha256": sha256(src)}
-
-
-def disasm(p, elf) -> dict:
-    """pc -> instruction text from objdump -d. Each row carries one encoding
-    field of 4 or 8 hex digits; fixing its width keeps a mnemonic made only of
-    hex digits (`add`) out of the field (#327)."""
-    gcc_bin = Path(p["GCC"]).parent
-    out = subprocess.run([str(gcc_bin / "riscv-none-elf-objdump"), "-d", str(elf)],
-                         check=True, capture_output=True, text=True).stdout
-    rows = re.finditer(r"^[ \t]*([0-9a-f]+):[ \t]+(?:[0-9a-f]{8}|[0-9a-f]{4})[ \t]+(.*)$", out, re.M)
-    return {int(m.group(1), 16): m.group(2).strip() for m in rows}
 
 
 def program_spec(p, meta, prog_dir) -> dict:
@@ -166,8 +147,8 @@ def negative_control(runner, build_dir, spec, out: Path) -> dict:
     ok, stats, _, _ = run_one(runner, build_dir, spec, out, out)
     if not ok:
         return {"outcome": "clean-run-failed", "ordinal": ordinal}
-    ok, stats2, msg, _ = run_one(runner, build_dir, spec, out, out,
-                                 inject=f"{ordinal}:{bit}")
+    ok, _, msg, _ = run_one(runner, build_dir, spec, out, out,
+                            inject=f"{ordinal}:{bit}")
     want = [f"retirement {ordinal}", f"{rec['pc']:#010x}", f"x{rec['rd']}",
             f"expected {expect_val:#x} ({expect_val})", f"dut {observed_val:#x} ({observed_val})"]
     return {"outcome": "detected" if (not ok and all(w in (msg or "") for w in want)) else "NOT-DETECTED",
@@ -202,13 +183,10 @@ def main(run_dir: Path, negative: bool) -> int:
     merged = ET.Element("testsuites")
     suite = ET.SubElement(merged, "testsuite", name="spike-lockstep")
     failed, failures, per_test = 0, [], []
-    long_retirements = 0
     corpus = [{**json.loads((tests_dir / f"{n}.json").read_text()), "name": n} for n in names]
     for meta, prog_dir in [(m, tests_dir) for m in corpus] + [(long_meta, run_dir)]:
         t1 = time.monotonic()
         spec = program_spec(p, meta, prog_dir)
-        if meta["name"] == LONG_NAME:
-            long_retirements = len(spec["reference"])
         ok, stats, msg, tcs = run_one(runner, build_dir, spec, prog_dir, run_dir)
         dt = time.monotonic() - t1
         suite.extend(tcs)
@@ -236,9 +214,8 @@ def main(run_dir: Path, negative: bool) -> int:
         "excluded": json.loads((HERE / "excluded.json").read_text()),
         "longer_program": {"source": long_meta["source"],
                            "source_sha256": long_meta["source_sha256"],
-                           "retirements": long_retirements,
-                           "retired_in_sim": next(t["retirements"] for t in per_test
-                                                  if t["test"] == long_meta["name"])},
+                           "retirements": len(spec["reference"]),
+                           "retired_in_sim": per_test[-1]["retirements"]},
         "runtime_seconds": round(wall, 1),
         "tools": {"iverilog": iv, "cocotb": cocotb.__version__,
                   "spike_commit": st.pin("spike_commit"),
