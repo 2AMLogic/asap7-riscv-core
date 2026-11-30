@@ -22,21 +22,11 @@
 set -uo pipefail
 
 SELF_REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-PASS=0
-FAIL=0
 
-ok() { PASS=$((PASS + 1)); echo "ok   - $1"; }
-no() { FAIL=$((FAIL + 1)); echo "FAIL - $1"; }
+# shellcheck source=flow/core/test_result.sh
+source "$SELF_REPO/flow/core/test_result.sh"
 
 flat() { tr '\n' ' '; }
-
-eq() {  # label want got
-  if [ "$2" = "$3" ]; then
-    ok "$1"
-  else
-    no "$1: want '$(printf '%s' "$2" | flat)', got '$(printf '%s' "$3" | flat)'"
-  fi
-}
 
 yes() {  # label command... : passes while command succeeds
   local label=$1; shift
@@ -222,9 +212,9 @@ PYOPT=-O rejects "-O: lockstep.py rejects one byte over, naming the program" \
 yes "-O: lockstep.py writes no hex file for it" test ! -e "$SCRATCH/lock/lockstep-prog.hex"
 
 echo
-if [ "$FAIL" -eq 0 ]; then
-  echo "ALL PASS ($PASS case(s))"
+if [ "$NBAD" -eq 0 ]; then
+  echo "ALL PASS ($NPASS case(s))"
   exit 0
 fi
-echo "FAILURES: $FAIL of $((PASS + FAIL)) case(s)"
+echo "FAILURES: $NBAD of $((NPASS + NBAD)) case(s)"
 exit 1

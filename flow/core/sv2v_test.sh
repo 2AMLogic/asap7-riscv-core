@@ -19,15 +19,9 @@
 set -uo pipefail
 
 SELF_REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-PASS=0
-FAIL=0
 
-ok() { PASS=$((PASS + 1)); echo "ok   - $1"; }
-no() { FAIL=$((FAIL + 1)); echo "FAIL - $1"; }
-
-eq() {  # label want got
-  if [[ "$2" == "$3" ]]; then ok "$1"; else no "$1: want '$2', got '$3'"; fi
-}
+# shellcheck source=flow/core/test_result.sh
+source "$SELF_REPO/flow/core/test_result.sh"
 
 PIN_VERSION="v0.0.13"  # the pins of record, spec/core.md decision 0010; a spec
 PIN_SHA="552799a1d76cd177b9b4cc63a3e77823a3d2a6eb4ec006569288abeff28e1ff8"  # bump updates this test in the same PR
@@ -141,5 +135,5 @@ if grep -Eq '^[[:space:]]*(\.|source)[[:space:]].*lib\.sh' "$SELF_REPO/flow/core
 else ok "sv2v.sh sources no lib.sh"; fi
 
 echo
-echo "flow/core/sv2v_test.sh: $PASS passed, $FAIL failed"
-[[ $FAIL -eq 0 ]]
+echo "flow/core/sv2v_test.sh: $NPASS passed, $NBAD failed"
+[[ $NBAD -eq 0 ]]
