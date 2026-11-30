@@ -90,26 +90,17 @@ exit 2
 STUB
 chmod +x "$BIN/uvx" "$BIN/yosys" "$BIN/stub-klt"
 
-FA="$W/asap7"
-mkdir -p "$FA/asap7sc7p5t_28" "$FA/asap7_pdk_r1p7"
-for sub in "$FA/asap7sc7p5t_28" "$FA/asap7_pdk_r1p7" "$FA"; do
-  git init -q "$sub"
-  git -C "$sub" -c user.email=t@t -c user.name=t commit -q --allow-empty -m pin
-done
-SHA_UP="$(git -C "$FA" rev-parse HEAD)"
-SHA_CELLS="$(git -C "$FA/asap7sc7p5t_28" rev-parse HEAD)"
-SHA_PDK="$(git -C "$FA/asap7_pdk_r1p7" rev-parse HEAD)"
+SHA_UP=0123456789abcdef0123456789abcdef01234567
+SHA_CELLS=fedcba9876543210fedcba9876543210fedcba98
 
 FX="$W/repo"
 mkdir -p "$FX/flow/core/records" "$FX/spec" "$FX/layout"
 cp "$REPO/flow/lib.sh" "$REPO/flow/record_lib.py" "$FX/flow/"
-mkdir -p "$FX/flow/core"
 cp "$REPO/flow/core/drc.sh" "$REPO/flow/core/record_publish.sh" "$FX/flow/core/"
 chmod +x "$FX/flow/core/drc.sh"
 cat >"$FX/spec/pdk-bringup.md" <<EOF
 | Upstream repo | fake $SHA_UP |
 | Cell library | fake $SHA_CELLS |
-| PDK (DRM | fake $SHA_PDK |
 EOF
 
 # The fixture deck file and the spec that pins it by hash.
