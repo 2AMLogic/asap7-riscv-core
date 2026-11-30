@@ -30,11 +30,9 @@
 set -uo pipefail
 
 SELF_REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PASS=0
-FAIL=0
 
-ok() { PASS=$((PASS + 1)); echo "ok   - $1"; }
-no() { FAIL=$((FAIL + 1)); echo "FAIL - $1"; }
+# shellcheck source=flow/core/test_result.sh
+source "$SELF_REPO/flow/core/test_result.sh"
 
 SCRATCH="$(mktemp -d "${TMPDIR:-/tmp}/asap7-verify-libtest.XXXXXX")"
 cleanup() { rm -rf "$SCRATCH"; }
@@ -208,9 +206,9 @@ fv_case "fv.py exit 17 (startup death) fails" 1 python3 17 "$SCRATCH/fv-ok.json"
 fv_case "fv.py exit 0 (unexpected pass) fails" 1 python3 0 "$SCRATCH/fv-ok.json" "$CORE_FP" "fv.py exit 0"
 
 echo
-if [ "$FAIL" -eq 0 ]; then
-  echo "ALL PASS ($PASS case(s))"
+if [ "$NBAD" -eq 0 ]; then
+  echo "ALL PASS ($NPASS case(s))"
   exit 0
 fi
-echo "FAILURES: $FAIL of $((PASS + FAIL)) case(s)"
+echo "FAILURES: $NBAD of $((NPASS + NBAD)) case(s)"
 exit 1

@@ -22,15 +22,9 @@
 set -uo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-NPASS=0
-NBAD=0
 
-ok() { NPASS=$((NPASS + 1)); echo "ok   - $1"; }
-no() { NBAD=$((NBAD + 1)); echo "not ok - $1"; }
-
-eq() {  # label want got
-  if [[ "$2" == "$3" ]]; then ok "$1"; else no "$1: want '$2', got '$3'"; fi
-}
+# shellcheck source=flow/core/test_result.sh
+source "$REPO/flow/core/test_result.sh"
 
 W="$(mktemp -d "${TMPDIR:-/tmp}/asap7-drctest.XXXXXX")" || exit 1
 cleanup() { rm -rf "$W"; }

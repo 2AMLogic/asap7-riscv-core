@@ -24,15 +24,9 @@
 set -uo pipefail
 
 SELF_REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PASS=0
-FAIL=0
 
-ok() { PASS=$((PASS + 1)); echo "ok   - $1"; }
-no() { FAIL=$((FAIL + 1)); echo "FAIL - $1"; }
-
-eq() {  # label want got
-  if [[ "$2" == "$3" ]]; then ok "$1"; else no "$1: want '$2', got '$3'"; fi
-}
+# shellcheck source=flow/core/test_result.sh
+source "$SELF_REPO/flow/core/test_result.sh"
 
 # Run one helper in a fresh bash with REPO pointed at $1, as the flow scripts
 # call it: set -euo pipefail, plain assignment, `|| exit 1`. Prints the value on
@@ -514,5 +508,5 @@ eq "the smoke driver renders the counter's request through the shared writer" \
   "$(grep -F 'par_request "$DUT" clk "$CELL_LIB" >"$W/par.req.json"' "$SELF_REPO/flow/smoke/run.sh" | sed 's/^ *//')"
 
 echo
-echo "flow/lib_test.sh: $PASS passed, $FAIL failed"
-[[ $FAIL -eq 0 ]]
+echo "flow/lib_test.sh: $NPASS passed, $NBAD failed"
+[[ $NBAD -eq 0 ]]

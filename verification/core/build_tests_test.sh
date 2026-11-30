@@ -21,16 +21,9 @@
 set -uo pipefail
 
 SELF_REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-PASS=0
-FAIL=0
 
-ok() { PASS=$((PASS + 1)); echo "ok   - $1"; }
-no() { FAIL=$((FAIL + 1)); echo "FAIL - $1"; }
-
-eq() {  # label want got
-  local got=${3//$'\n'/ }
-  if [ "$2" = "$got" ]; then ok "$1"; else no "$1: want '$2', got '$got'"; fi
-}
+# shellcheck source=flow/core/test_result.sh
+source "$SELF_REPO/flow/core/test_result.sh"
 
 yes() {  # label command... : passes while command succeeds
   local label=$1; shift
@@ -120,8 +113,8 @@ files() {  # dir -> its entries, sorted, on one line
   find "$1" -mindepth 1 -maxdepth 1 -printf '%f\n' | LC_ALL=C sort | tr '\n' ' ' | sed 's/ $//'
 }
 
-names() {  # tests.json -> one name per line
-  python3 -I -c 'import json, sys; print("\n".join(json.load(open(sys.argv[1]))))' "$1" 2>/dev/null
+names() {  # tests.json -> its names on one line, in order
+  python3 -I -c 'import json, sys; print(" ".join(json.load(open(sys.argv[1]))))' "$1" 2>/dev/null
 }
 
 build() {  # out-dir [builder flags]
@@ -239,9 +232,9 @@ eq "every program is returned" "I-add-01,I-jalr-01,M-add-01,C-add-01" "$(printf 
 eq "the shared manifest lists every program" "$SUITE" "$(names "$BUILD/tests/tests.json")"
 
 echo
-if [ "$FAIL" -eq 0 ]; then
-  echo "ALL PASS ($PASS case(s))"
+if [ "$NBAD" -eq 0 ]; then
+  echo "ALL PASS ($NPASS case(s))"
   exit 0
 fi
-echo "FAILURES: $FAIL of $((PASS + FAIL)) case(s)"
+echo "FAILURES: $NBAD of $((NPASS + NBAD)) case(s)"
 exit 1
