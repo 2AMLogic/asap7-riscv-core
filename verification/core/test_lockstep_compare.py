@@ -22,7 +22,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-from lockstep_compare import (MEPC, MSTATUS, MSCRATCH, MTVEC, MRET_ENC,  # noqa: E402
+from lockstep_compare import (MEPC, MSTATUS, MTVEC, MRET_ENC,  # noqa: E402
                               OBSERVED_CSRS, Lockstep, project_csr)
 
 PASS = FAIL = 0
@@ -309,8 +309,6 @@ m = None
 for o in dut_stream()[:4]:
     m = cmp_.retirement(o) or m
 check(m is None, "a sub-word store's raw rs2 value matches masked to its width")
-cmp_ = Lockstep("t", REF, TOHOST)
-pulses(cmp_)
 CREF = [ref(pc=0x1000, enc=0x0501, len=2, rd=8, rd_val=5),
         ref(pc=0x1002, enc=0x00C02023, stores=[(TOHOST, 1)])]
 cmp_ = Lockstep("t", CREF, TOHOST)
