@@ -199,22 +199,14 @@ record_leak_guard "$STAGE"
 # without replacement, so nothing existing is overwritten and a copy that
 # fails partway leaves no record behind), and a failure removes exactly what
 # this run created.
-CREATED=()
-OUT_MADE=0
-[[ -d "$OUT" ]] || OUT_MADE=1
-publish_rollback() {
-  local f
-  for f in ${CREATED[@]+"${CREATED[@]}"}; do rm -f "$f"; done
-  if [[ $OUT_MADE == 1 ]]; then rmdir "$OUT" 2>/dev/null || true; fi
-  return 0
-}
+record_publish_begin "$OUT"
 publish() {
   mkdir -p "$OUT" || return 1
   record_publish "$STAGE" "$OUT" drc.json tool-versions.txt || return 1
   ( record_leak_guard "$OUT" ) || return 1
 }
 if ! publish; then
-  publish_rollback
+  record_rollback
   die "publishing the record failed; nothing was left published, retry the run" 1
 fi
 
