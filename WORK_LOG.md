@@ -3,8 +3,35 @@
 Chronological record of merged PRs and closed issues, maintained by the Guide
 triage role. Newest first.
 
+### 2026-11-30
+
+- **PR #340**: refactor(test): consolidate the shell self-test runners and drop dead test helpers
+- **Issue #339** (closed): Consolidate duplicated shell self-test runners and remove dead test helpers
+- **PR #338**: refactor(verification): drop dead lockstep-lane state, unused bindings and duplicate checks
+- **Issue #336** (closed): Remove dead observation tracking, unused bindings, and duplicate checks in the lockstep lane
+- **PR #335**: test(flow): assert the asap7 pin values reach tool-versions.txt
+- **Issue #334** (closed): drc_test.sh declares fixture asap7/asap7sc7p5t_28 pins but never asserts they reach the published record
+- **PR #333**: refactor(flow): drop the unused PIN_PDK read from drc.sh and the 3-repo git fixture from drc_test.sh
+- **Issue #332** (closed): Remove unused PIN_PDK read from flow/core/drc.sh and unused ASAP7 git fixture from drc_test.sh
+- **PR #322**: feat(flow): add the core LVS step against the routed netlist, with the blockers to a match attributed
+- **Issue #321** (closed): Ruling: how T1 item 4 (LVS clean) can be met while the core places 11 ASAP7 masters that klt lvs lists as unsupported (follows #30)
+- **PR #315**: docs: point the CLAUDE.md Loom link at 2AMLogic/loom
+- **Issue #313** (closed): CLAUDE.md still points Loom at rjwalters/loom after the resync source moved to 2AMLogic/loom
+- **PR #312**: chore: resync installed Loom surfaces
+
+### 2026-11-29
+
+- **PR #331**: test: pin a compressed add row in disasm's mixed-width fixture
+- **Issue #329** (closed): Pin the compressed add row (4-hex encoding) in disasm's regression fixture
+- **PR #328**: fix: bound disasm's encoding field so the add mnemonic survives
+- **Issue #327** (closed): Preserve the add mnemonic in lockstep disassembly and mismatch messages
+- **PR #326**: refactor(verification): share the ELF toolchain helpers via spike_trace
+- **Issue #325** (closed): Consolidate duplicated ELF toolchain and paths helpers across spike_trace, lockstep, and test_spike_trace
+
 ### 2026-11-28
 
+- **PR #324**: refactor(verification): lockstep-prog runs from its run directory
+- **Issue #323** (closed): Run the lockstep longer program from its run directory
 - **PR #318**: docs: point the AGENTS.md Loom link at 2AMLogic/loom
 - **Issue #314** (closed): AGENTS.md still points Loom at rjwalters/loom (same drift as CLAUDE.md, fixed in #313)
 - **Issue #319** (closed): Loom config resolver passes an oversized defaults.json to jq as one argument, aborting create-pr.sh (exit 126) on fleet workers
