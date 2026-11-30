@@ -90,26 +90,17 @@ exit 2
 STUB
 chmod +x "$BIN/uvx" "$BIN/yosys" "$BIN/stub-klt"
 
-FA="$W/asap7"
-mkdir -p "$FA/asap7sc7p5t_28" "$FA/asap7_pdk_r1p7"
-for sub in "$FA/asap7sc7p5t_28" "$FA/asap7_pdk_r1p7" "$FA"; do
-  git init -q "$sub"
-  git -C "$sub" -c user.email=t@t -c user.name=t commit -q --allow-empty -m pin
-done
-SHA_UP="$(git -C "$FA" rev-parse HEAD)"
-SHA_CELLS="$(git -C "$FA/asap7sc7p5t_28" rev-parse HEAD)"
-SHA_PDK="$(git -C "$FA/asap7_pdk_r1p7" rev-parse HEAD)"
+SHA_UP=0123456789abcdef0123456789abcdef01234567
+SHA_CELLS=fedcba9876543210fedcba9876543210fedcba98
 
 FX="$W/repo"
 mkdir -p "$FX/flow/core/records" "$FX/spec" "$FX/layout"
 cp "$REPO/flow/lib.sh" "$REPO/flow/record_lib.py" "$FX/flow/"
-mkdir -p "$FX/flow/core"
 cp "$REPO/flow/core/drc.sh" "$REPO/flow/core/record_publish.sh" "$FX/flow/core/"
 chmod +x "$FX/flow/core/drc.sh"
 cat >"$FX/spec/pdk-bringup.md" <<EOF
 | Upstream repo | fake $SHA_UP |
 | Cell library | fake $SHA_CELLS |
-| PDK (DRM | fake $SHA_PDK |
 EOF
 
 # The fixture deck file and the spec that pins it by hash.
@@ -235,12 +226,16 @@ eq "the record names the par record that pins the GDS" \
   "flow/core/records/2026-11-22/par.json" "$(j 'd["core_flow"]["input_pin"]["record"]')"
 eq "the report's status is carried through unfiltered" "violations" "$(j 'd["status"]')"
 eq "the violation count is carried through unfiltered" "1" "$(j 'd["violation_count"]')"
-if grep -q "klt:" "$FX/flow/core/records/$FXDATE/tool-versions.txt" \
-  && grep -q "pinned_drc_deck:" "$FX/flow/core/records/$FXDATE/tool-versions.txt"; then
+TV="$FX/flow/core/records/$FXDATE/tool-versions.txt"
+if grep -q "klt:" "$TV" && grep -q "pinned_drc_deck:" "$TV"; then
   ok "tool-versions carries the shared klt row and the deck pin row"
 else
   no "tool-versions carries the shared klt row and the deck pin row"
 fi
+eq "tool-versions records the spec upstream asap7 pin" "$SHA_UP" \
+  "$(sed -n 's/^asap7:[[:space:]]\{1,\}//p' "$TV")"
+eq "tool-versions records the spec asap7sc7p5t_28 pin" "$SHA_CELLS" \
+  "$(sed -n 's/^asap7sc7p5t_28:[[:space:]]\{1,\}//p' "$TV")"
 
 # ---- append-only: a second run for the same date refuses ----------------------
 out="$W/again.err"; rc=0

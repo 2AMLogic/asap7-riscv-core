@@ -63,11 +63,12 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-REPO = HERE.parent.parent
-BUILD = REPO / "verification" / "build"
+sys.path.insert(0, str(HERE))  # run with -I, which drops the script dir
+
+from archtest_common import BUILD, MEM_WORDS, REPO, paths  # noqa: E402
 
 BASE = 0x80000000
-MEM_BYTES = 0x200000
+MEM_BYTES = MEM_WORDS * 4
 ISA = "rv32imc_zicsr"
 
 MTVEC, MEPC = 0x305, 0x341
@@ -294,15 +295,35 @@ def trace_for(elf, tohost, entry=0x80000080, timeout=600):
     return parse(run_spike(elf, timeout), Path(elf).name, entry, tohost)
 
 
-def _symbols(elf):
+def _bin(p, tool):
+    """riscv-none-elf-<tool> from the pinned toolchain paths.env's GCC is in."""
+    return str(Path(p["GCC"]).parent / f"riscv-none-elf-{tool}")
+
+
+def assemble_elf(p, src, elf):
+    """Build bare-metal <src> into <elf> with the pinned GCC and link.ld, the
+    layout build_tests.py links every program at (needs setup.sh)."""
+    subprocess.run(
+        [p["GCC"], "-march=rv32imc_zicsr", "-mabi=ilp32", "-static", "-mcmodel=medany",
+         "-fvisibility=hidden", "-nostdlib", "-nostartfiles", "-w",
+         "-T", str(HERE / "link.ld"), str(src), "-o", str(elf)], check=True)
+
+
+def symbols(p, elf):
     """ELF symbol table via the pinned toolchain's nm (needs setup.sh)."""
-    p = dict(l.split("=", 1) for l in (BUILD / "paths.env").read_text().split())
-    out = subprocess.run([str(Path(p["GCC"]).parent / "riscv-none-elf-nm"), str(elf)],
+    out = subprocess.run([_bin(p, "nm"), str(elf)], check=True, capture_output=True, text=True).stdout
+    return {m.group(2): int(m.group(1), 16)
+            for m in re.finditer(r"^([0-9a-f]+) \w (\w+)$", out, re.M)}
+
+
+def disasm(p, elf) -> dict:
+    """<elf>'s instructions by pc from the pinned toolchain's objdump -d. Each
+    row carries one encoding field of 4 or 8 hex digits; fixing its width keeps
+    a mnemonic made only of hex digits (`add`) out of the field (#327)."""
+    out = subprocess.run([_bin(p, "objdump"), "-d", str(elf)],
                          check=True, capture_output=True, text=True).stdout
-    syms = {}
-    for m in re.finditer(r"^([0-9a-f]+) \w (\w+)$", out, re.M):
-        syms[m.group(2)] = int(m.group(1), 16)
-    return syms
+    return {int(m.group(1), 16): m.group(2).strip()
+            for m in re.finditer(r"^[ \t]*([0-9a-f]+):[ \t]+(?:[0-9a-f]{8}|[0-9a-f]{4})[ \t]+(.*)$", out, re.M)}
 
 
 def main(argv):
@@ -313,9 +334,10 @@ def main(argv):
     if not args:
         print("usage: spike_trace.py [--json OUT] ELF...", file=sys.stderr)
         return 2
+    p = paths()
     all_traces = {}
     for elf in args:
-        syms = _symbols(elf)
+        syms = symbols(p, elf)
         t = trace_for(elf, syms["tohost"])
         exc = sum(1 for r in t if r.get("exception"))
         print(f"{Path(elf).name}: {len(t)} records ({exc} exceptions), "

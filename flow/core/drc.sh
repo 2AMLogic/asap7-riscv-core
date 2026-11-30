@@ -53,7 +53,6 @@ GDS_PATH=layout/cve2_top.gds
 # itself consumes just the GDS and the deck file.
 PIN_UPSTREAM="$(spec_sha 'Upstream repo')" || exit 1
 PIN_CELLS="$(spec_sha 'Cell library')" || exit 1
-PIN_PDK="$(spec_sha 'PDK (DRM')" || exit 1
 PIN_KLT="$(spec_klt_pin)" || exit 1
 PIN_DECK="$(spec_pin 'equal to the pinned hash' 'sha256:[0-9a-f]\{64\}' 1)" || exit 1
 # 267: the deck's declared rule-category count at the decision 0012 pin

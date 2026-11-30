@@ -46,7 +46,6 @@ check_version iverilog \
   "$(iverilog -V 2>/dev/null | sed -n '1s/.*version \([0-9][0-9.]*\).*/\1/p')"
 check_version python \
   "$(python3 -c 'import platform; print(platform.python_version())')"
-command -v iverilog >/dev/null || die "iverilog not found on PATH"
 
 "$HERE/core/setup.sh"
 "$HERE/core/spike_setup.sh"
@@ -69,10 +68,7 @@ mkdir -p "$OUT"
 echo "run dir: $OUT"
 cd "$HERE/core"
 if [ "$NEGATIVE" = 1 ]; then
-  set +e
-  "$VENV/bin/python" -I lockstep.py "$OUT" --negative-control
-  rc=$?
-  set -e
+  rc=0; "$VENV/bin/python" -I lockstep.py "$OUT" --negative-control || rc=$?
   [ -f "$OUT/record.json" ] || die "lockstep.py wrote no record at $OUT/record.json (exit $rc); its output above is the real failure"
   leak_guard "$OUT/record.json"
   [ "$rc" = 0 ] || exit "$rc"

@@ -24,7 +24,10 @@ runs one cocotb test per program (test_lockstep.py) feeding retirements to
 lockstep_compare.Lockstep. The reference trace and the disassembly are
 prepared once per program per invocation, and every simulation of that
 program compares against them (issue #302); nothing is reused across
-invocations. test_lockstep_driver.py self-tests this offline.
+invocations. An invocation's own artifacts stay in <run-dir>: the longer
+program is assembled, traced and simulated from there in both modes, and
+only the full suite touches the shared verification/build/tests, to build
+the corpus in it. test_lockstep_driver.py self-tests this offline.
 
 Writes <run-dir>/results.xml (JUnit, one testcase per program),
 <run-dir>/record.json (programs, retirement counts, runtimes, tools, the
@@ -34,7 +37,6 @@ longer program's identity, negative-control outcome; host paths scrubbed to
 
 import hashlib
 import json
-import re
 import subprocess
 import sys
 import time
@@ -48,11 +50,10 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))  # lockstep.sh runs this with -I, which drops the script dir
 
 import spike_trace as st  # noqa: E402
-from archtest_common import REPO, hex_image, paths  # noqa: E402
+from archtest_common import BUILD, REPO, TOP, hex_image, paths  # noqa: E402
 from fv import scrub  # noqa: E402
+from spike_trace import disasm  # noqa: E402
 
-BUILD = REPO / "verification" / "build"
-TOP = "cve2_rv32imc_wrapper"
 LONG_NAME = "lockstep-prog"
 
 
@@ -71,52 +72,35 @@ def convert_rvfi(p, out: Path) -> Path:
 
 
 def build_long_program(p, out: Path) -> dict:
-    """Assemble verification/core/lockstep_prog.S; return its meta (like
-    build_tests.py's per-test json, plus the elf/hex paths)."""
+    """Assemble verification/core/lockstep_prog.S into out (its elf and hex
+    stay there); return its meta, like build_tests.py's per-test json."""
     gcc_bin = Path(p["GCC"]).parent
     src = HERE / "lockstep_prog.S"
     elf = out / f"{LONG_NAME}.elf"
-    subprocess.run(
-        [p["GCC"], "-march=rv32imc_zicsr", "-mabi=ilp32", "-static", "-mcmodel=medany",
-         "-fvisibility=hidden", "-nostdlib", "-nostartfiles", "-w",
-         "-T", str(HERE / "link.ld"), str(src), "-o", str(elf)], check=True)
+    st.assemble_elf(p, src, elf)
     binf = out / f"{LONG_NAME}.bin"
     subprocess.run([str(gcc_bin / "riscv-none-elf-objcopy"), "-O", "binary",
                     str(elf), str(binf)], check=True)
     (out / f"{LONG_NAME}.hex").write_text(hex_image(binf.read_bytes(), LONG_NAME))
     binf.unlink()
-    syms = subprocess.run([str(gcc_bin / "riscv-none-elf-nm"), str(elf)], check=True,
-                          capture_output=True, text=True).stdout
-    sym = {m.group(2): int(m.group(1), 16)
-           for m in re.finditer(r"^([0-9a-f]+) \w (\w+)$", syms, re.M)}
-    return {"name": LONG_NAME, "elf": elf, "hex": out / f"{LONG_NAME}.hex",
-            "tohost": sym["tohost"], "source": "verification/core/lockstep_prog.S",
+    return {"name": LONG_NAME, "tohost": st.symbols(p, elf)["tohost"],
+            "source": "verification/core/lockstep_prog.S",
             "source_sha256": sha256(src)}
 
 
-def disasm(p, elf) -> dict:
-    gcc_bin = Path(p["GCC"]).parent
-    out = subprocess.run([str(gcc_bin / "riscv-none-elf-objdump"), "-d", str(elf)],
-                         check=True, capture_output=True, text=True).stdout
-    return {int(m.group(1), 16): m.group(2).strip()
-            for m in re.finditer(r"^\s*([0-9a-f]+):\s+(?:[0-9a-f]+\s+)+(.*)$", out, re.M)}
-
-
-def reference_for(elf, tohost):
-    return st.trace_for(elf, tohost)
-
-
-def program_spec(meta, tests_dir) -> dict:
+def program_spec(p, meta, prog_dir) -> dict:
     """What every simulation of one program compares against: its Spike
     reference trace and disassembly, prepared once per program per
-    invocation and shared by all of its runs."""
-    elf = tests_dir / f"{meta['name']}.elf"
+    invocation and shared by all of its runs. prog_dir holds the program's
+    elf and hex: the run directory for the longer program, BUILD/tests for
+    the corpus."""
+    elf = prog_dir / f"{meta['name']}.elf"
     return {"name": meta["name"], "tohost": meta["tohost"],
-            "reference": reference_for(elf, meta["tohost"]),
-            "disasm": {f"{pc:x}": text for pc, text in disasm(paths(), elf).items()}}
+            "reference": st.trace_for(elf, meta["tohost"]),
+            "disasm": {f"{pc:x}": text for pc, text in disasm(p, elf).items()}}
 
 
-def run_one(runner, build_dir, spec, tests_dir, out: Path, inject=None):
+def run_one(runner, build_dir, spec, prog_dir, out: Path, inject=None):
     """One cocotb program run against a prepared spec; returns
     (passed, stats, message, testcases)."""
     j = out / f"{spec['name']}.lockstep.json"
@@ -126,7 +110,7 @@ def run_one(runner, build_dir, spec, tests_dir, out: Path, inject=None):
     xml = out / f"{spec['name']}.xml"
     runner.test(hdl_toplevel="tb_core", test_module="test_lockstep", test_dir=HERE,
                 build_dir=build_dir, results_xml=xml,
-                plusargs=[f"+HEX={tests_dir / (spec['name'] + '.hex')}",
+                plusargs=[f"+HEX={prog_dir / (spec['name'] + '.hex')}",
                           f"+TOHOST={spec['tohost']:x}"],
                 extra_env={"LOCKSTEP_JSON": str(j), "LOCKSTEP_STATS": str(stats_path),
                            "PYTHONPATH": str(HERE)},
@@ -146,11 +130,12 @@ def run_one(runner, build_dir, spec, tests_dir, out: Path, inject=None):
     return bad is None, stats, bad, tcs
 
 
-def negative_control(runner, build_dir, spec, tests_dir, out: Path) -> dict:
+def negative_control(runner, build_dir, spec, out: Path) -> dict:
     """Clean pass required, then the injected run must fail on the exact
     retirement, pc, destination and value (issue #206 acceptance criterion).
     Both runs compare against the one reference trace the corrupted
-    write-back is chosen from."""
+    write-back is chosen from, and load the program from out, where main()
+    assembles the longer program."""
     ref = spec["reference"]
     ordinal = next(i + 1 for i, r in enumerate(ref)
                    if not r.get("exception") and r["rd"] not in (None, 0)
@@ -159,11 +144,11 @@ def negative_control(runner, build_dir, spec, tests_dir, out: Path) -> dict:
     bit = 0
     expect_val, observed_val = rec["rd_val"], rec["rd_val"] ^ (1 << bit)
 
-    ok, stats, _, _ = run_one(runner, build_dir, spec, tests_dir, out)
+    ok, stats, _, _ = run_one(runner, build_dir, spec, out, out)
     if not ok:
         return {"outcome": "clean-run-failed", "ordinal": ordinal}
-    ok, stats2, msg, _ = run_one(runner, build_dir, spec, tests_dir, out,
-                                 inject=f"{ordinal}:{bit}")
+    ok, _, msg, _ = run_one(runner, build_dir, spec, out, out,
+                            inject=f"{ordinal}:{bit}")
     want = [f"retirement {ordinal}", f"{rec['pc']:#010x}", f"x{rec['rd']}",
             f"expected {expect_val:#x} ({expect_val})", f"dut {observed_val:#x} ({observed_val})"]
     return {"outcome": "detected" if (not ok and all(w in (msg or "") for w in want)) else "NOT-DETECTED",
@@ -175,13 +160,7 @@ def negative_control(runner, build_dir, spec, tests_dir, out: Path) -> dict:
 def main(run_dir: Path, negative: bool) -> int:
     run_dir.mkdir(parents=True, exist_ok=True)
     p = paths()
-    tests_dir = BUILD / "tests"
-    tests_dir.mkdir(parents=True, exist_ok=True)
     long_meta = build_long_program(p, run_dir)
-    # The longer program lives beside the built corpus for run_one()'s naming.
-    for ext in ("elf", "hex"):
-        (tests_dir / f"{LONG_NAME}.{ext}").write_bytes((run_dir / f"{LONG_NAME}.{ext}").read_bytes())
-
     converted = convert_rvfi(p, run_dir)
     build_dir = run_dir / "sim_build"
     runner = get_runner("icarus")
@@ -189,8 +168,7 @@ def main(run_dir: Path, negative: bool) -> int:
                  build_dir=build_dir, always=True, build_args=["-g2012"])
 
     if negative:
-        neg = negative_control(runner, build_dir, program_spec(long_meta, tests_dir),
-                               tests_dir, run_dir)
+        neg = negative_control(runner, build_dir, program_spec(p, long_meta, run_dir), run_dir)
         record = {"suite": "spike-lockstep-negative-control",
                   "date_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                   "program": long_meta["source"], "control": scrub(neg, [(str(run_dir), "<scratch>")])}
@@ -198,20 +176,18 @@ def main(run_dir: Path, negative: bool) -> int:
         print(json.dumps(record["control"], indent=2)[:2000])
         return 0 if neg["outcome"] == "detected" else 1
 
+    tests_dir = BUILD / "tests"
     subprocess.run([sys.executable, "-I", str(HERE / "build_tests.py"), str(tests_dir)], check=True)
     names = json.loads((tests_dir / "tests.json").read_text())
     t0 = time.monotonic()
     merged = ET.Element("testsuites")
     suite = ET.SubElement(merged, "testsuite", name="spike-lockstep")
     failed, failures, per_test = 0, [], []
-    long_retirements = 0
-    for meta in [{**json.loads((tests_dir / f"{n}.json").read_text()), "name": n} for n in names] \
-            + [long_meta]:
+    corpus = [{**json.loads((tests_dir / f"{n}.json").read_text()), "name": n} for n in names]
+    for meta, prog_dir in [(m, tests_dir) for m in corpus] + [(long_meta, run_dir)]:
         t1 = time.monotonic()
-        spec = program_spec(meta, tests_dir)
-        if meta["name"] == LONG_NAME:
-            long_retirements = len(spec["reference"])
-        ok, stats, msg, tcs = run_one(runner, build_dir, spec, tests_dir, run_dir)
+        spec = program_spec(p, meta, prog_dir)
+        ok, stats, msg, tcs = run_one(runner, build_dir, spec, prog_dir, run_dir)
         dt = time.monotonic() - t1
         suite.extend(tcs)
         if not ok:
@@ -238,9 +214,8 @@ def main(run_dir: Path, negative: bool) -> int:
         "excluded": json.loads((HERE / "excluded.json").read_text()),
         "longer_program": {"source": long_meta["source"],
                            "source_sha256": long_meta["source_sha256"],
-                           "retirements": long_retirements,
-                           "retired_in_sim": next(t["retirements"] for t in per_test
-                                                  if t["test"] == long_meta["name"])},
+                           "retirements": len(spec["reference"]),
+                           "retired_in_sim": per_test[-1]["retirements"]},
         "runtime_seconds": round(wall, 1),
         "tools": {"iverilog": iv, "cocotb": cocotb.__version__,
                   "spike_commit": st.pin("spike_commit"),

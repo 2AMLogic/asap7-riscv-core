@@ -120,8 +120,6 @@ files() {  # dir -> its entries, sorted, on one line
   find "$1" -mindepth 1 -maxdepth 1 -printf '%f\n' | LC_ALL=C sort | tr '\n' ' ' | sed 's/ $//'
 }
 
-squash() { tr '\n' ' ' | sed 's/ $//'; }
-
 names() {  # tests.json -> one name per line
   python3 -I -c 'import json, sys; print("\n".join(json.load(open(sys.argv[1]))))' "$1" 2>/dev/null
 }
@@ -149,7 +147,7 @@ echo "# 1. the default build is the full suite, in suite order"
 : >"$CALLS"
 build "$SCRATCH/full" >/dev/null || no "the default build exits non-zero"
 eq "tests.json lists every eligible program in suite order" \
-  "$SUITE" "$(names "$SCRATCH/full/tests.json" | squash)"
+  "$SUITE" "$(names "$SCRATCH/full/tests.json")"
 eq "every eligible program is compiled" "4" "$(compiled)"
 eq "Sail runs once per program" "4" "$(sailed)"
 eq "the excluded program reaches no tool" "0" "$(calls 'C-cebreak-01')"
@@ -238,7 +236,7 @@ echo
 echo "# 8. the normal invocation after a control still produces the full manifest"
 after="$(prepare "$SCRATCH/run-after" normal gate)" || no "prepare() exits non-zero after a control"
 eq "every program is returned" "I-add-01,I-jalr-01,M-add-01,C-add-01" "$(printf '%s' "$after" | cut -d'|' -f2)"
-eq "the shared manifest lists every program" "$SUITE" "$(names "$BUILD/tests/tests.json" | squash)"
+eq "the shared manifest lists every program" "$SUITE" "$(names "$BUILD/tests/tests.json")"
 
 echo
 if [ "$FAIL" -eq 0 ]; then

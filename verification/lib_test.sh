@@ -40,27 +40,35 @@ SCRATCH="$(mktemp -d "${TMPDIR:-/tmp}/asap7-verify-libtest.XXXXXX")"
 cleanup() { rm -rf "$SCRATCH"; }
 trap cleanup EXIT
 
-# Run leak_guard on $1 in a fresh bash that sources the real lib.sh under
-# set -euo pipefail, as fv.sh does. Exit status is leak_guard's.
-run_guard() {
+# Run the lib.sh function named $1 on the remaining arguments in a fresh bash
+# that sources the real lib.sh under set -euo pipefail, as run.sh and fv.sh do.
+# Exit status is the function's.
+run_lib() {  # function args...
   VERIFY_LIB="$SELF_REPO/verification/lib.sh" bash -c '
     set -euo pipefail
     . "$VERIFY_LIB"
-    leak_guard "$1"
-  ' leak_guard "$1"
+    "$0" "$@"
+  ' "$@"
 }
 
-guard_case() {  # label want_rc file [want_reason]
-  local got=0 err
-  err="$(run_guard "$3" 2>&1 >/dev/null)" || got=$?
-  if [ "$got" -eq "$2" ]; then ok "$1"; else no "$1: want exit $2, got $got"; fi
-  if [ $# -ge 4 ]; then
-    case "$err" in
-      *"$4"*) ok "$1: names the reason" ;;
-      *) no "$1: expected reason \"$4\", got: $err" ;;
+# One case: run the lib.sh function $4 on $5.. through run_lib, expect exit
+# status $2 and, unless $3 is empty, that the combined output names $3 as the
+# reason.
+lib_case() {  # label want_rc want_reason function args...
+  local label=$1 want=$2 reason=$3 fn=$4
+  shift 4
+  local got=0 out
+  out="$(run_lib "$fn" "$@" 2>&1)" || got=$?
+  if [ "$got" -eq "$want" ]; then ok "$label"; else no "$label: want exit $want, got $got"; fi
+  if [ -n "$reason" ]; then
+    case "$out" in
+      *"$reason"*) ok "$label: names the reason" ;;
+      *) no "$label: expected reason \"$reason\", got: $out" ;;
     esac
   fi
 }
+
+guard_case() { lib_case "$1" "$2" "${4:-}" leak_guard "$3"; }  # label want_rc file [want_reason]
 
 echo "# 1. each of the four host roots fails the guard"
 for root in /home/me /tmp/fv-pos /Users/me /root; do
@@ -118,27 +126,8 @@ printf '<testsuites name="results"><testsuite name="all"></testsuite></testsuite
   >"$SCRATCH/notests.xml"
 printf '<testsuites name="results"><testsuite name="al' >"$SCRATCH/broken.xml"
 
-# Run negative_control_verdict on ($1..$4 = python rc xml fingerprint) in a
-# fresh bash that sources the real lib.sh under set -euo pipefail, as run.sh
-# does. Exit status is the verdict's.
-run_verdict() {
-  VERIFY_LIB="$SELF_REPO/verification/lib.sh" bash -c '
-    set -euo pipefail
-    . "$VERIFY_LIB"
-    negative_control_verdict "$1" "$2" "$3" "$4"
-  ' negative_control_verdict "$1" "$2" "$3" "$4"
-}
-
 verdict_case() {  # label want_rc python rc xml fp [want_reason]
-  local got=0 out
-  out="$(run_verdict "$3" "$4" "$5" "$6" 2>&1)" || got=$?
-  if [ "$got" -eq "$2" ]; then ok "$1"; else no "$1: want exit $2, got $got"; fi
-  if [ $# -ge 7 ]; then
-    case "$out" in
-      *"$7"*) ok "$1: names the reason" ;;
-      *) no "$1: expected reason \"$7\", got: $out" ;;
-    esac
-  fi
+  lib_case "$1" "$2" "${7:-}" negative_control_verdict "$3" "$4" "$5" "$6"
 }
 
 echo
@@ -168,9 +157,10 @@ verdict_case "runner exit 0 (unexpected pass) fails" 1 python3 0 "$SCRATCH/ok-sm
 # fixture is the committed negative-control record -- the exact shape fv.py
 # wrote on 2026-11-05 -- and every case is that record or a small mutation of
 # it, so the pin is against real recorded evidence, not a hand-written shape.
+# The control pins CORE_FP: fv.sh feeds this verdict the same one-word
+# signature fingerprint run.sh's core control pins.
 
 FV_RECORD="$SELF_REPO/verification/records/2026-11-05/klt-fv-core-archtest-negative-control.json"
-FV_FP=': 1/[0-9]+ signature words differ'
 
 fv_mutate() {  # outfile python-statement (applied to a copy of the record)
   python3 - "$FV_RECORD" "$1" "$2" <<'EOF'
@@ -196,45 +186,26 @@ fv_mutate "$SCRATCH/fv-noresults.json" \
   'report["results"] = []'
 printf '{"results": [{"test": "I-add-01"' >"$SCRATCH/fv-broken.json"
 
-# Run fv_negative_control_verdict on ($1..$4 = python rc report fp) in a fresh
-# bash that sources the real lib.sh under set -euo pipefail, as fv.sh does.
-# Exit status is the verdict's.
-run_fv_verdict() {
-  VERIFY_LIB="$SELF_REPO/verification/lib.sh" bash -c '
-    set -euo pipefail
-    . "$VERIFY_LIB"
-    fv_negative_control_verdict "$1" "$2" "$3" "$4"
-  ' fv_negative_control_verdict "$1" "$2" "$3" "$4"
-}
-
 fv_case() {  # label want_rc python rc report fp [want_reason]
-  local got=0 out
-  out="$(run_fv_verdict "$3" "$4" "$5" "$6" 2>&1)" || got=$?
-  if [ "$got" -eq "$2" ]; then ok "$1"; else no "$1: want exit $2, got $got"; fi
-  if [ $# -ge 7 ]; then
-    case "$out" in
-      *"$7"*) ok "$1: names the reason" ;;
-      *) no "$1: expected reason \"$7\", got: $out" ;;
-    esac
-  fi
+  lib_case "$1" "$2" "${7:-}" fv_negative_control_verdict "$3" "$4" "$5" "$6"
 }
 
 echo
 echo "# 7. the recorded one-word mismatch satisfies the FV control"
-fv_case "the committed record's flipped word is detected" 0 python3 1 "$SCRATCH/fv-ok.json" "$FV_FP" "intended mismatch detected"
+fv_case "the committed record's flipped word is detected" 0 python3 1 "$SCRATCH/fv-ok.json" "$CORE_FP" "intended mismatch detected"
 
 echo
 echo "# 8. any other FV outcome never reads as a pass"
-fv_case "the tohost timeout is not the mismatch" 1 python3 1 "$SCRATCH/fv-timeout.json" "$FV_FP" "unrelated failure"
-fv_case "a multi-word mismatch is not the one-word flip" 1 python3 1 "$SCRATCH/fv-multiword.json" "$FV_FP" "unrelated failure"
-fv_case "a failed test with no message fails" 1 python3 1 "$SCRATCH/fv-nomsg.json" "$FV_FP" "unrelated failure"
-fv_case "an all-pass report fails" 1 python3 1 "$SCRATCH/fv-pass.json" "$FV_FP" "undetected"
-fv_case "a klt infrastructure error fails" 1 python3 1 "$SCRATCH/fv-error.json" "$FV_FP" "infrastructure error"
-fv_case "a report naming no test result fails" 1 python3 1 "$SCRATCH/fv-noresults.json" "$FV_FP" "names no test result"
-fv_case "a malformed report fails" 1 python3 1 "$SCRATCH/fv-broken.json" "$FV_FP" "does not read as JSON"
-fv_case "no report fails" 1 python3 1 "$SCRATCH/no-such-fv-report.json" "$FV_FP" "no report at"
-fv_case "fv.py exit 17 (startup death) fails" 1 python3 17 "$SCRATCH/fv-ok.json" "$FV_FP" "fv.py exit 17"
-fv_case "fv.py exit 0 (unexpected pass) fails" 1 python3 0 "$SCRATCH/fv-ok.json" "$FV_FP" "fv.py exit 0"
+fv_case "the tohost timeout is not the mismatch" 1 python3 1 "$SCRATCH/fv-timeout.json" "$CORE_FP" "unrelated failure"
+fv_case "a multi-word mismatch is not the one-word flip" 1 python3 1 "$SCRATCH/fv-multiword.json" "$CORE_FP" "unrelated failure"
+fv_case "a failed test with no message fails" 1 python3 1 "$SCRATCH/fv-nomsg.json" "$CORE_FP" "unrelated failure"
+fv_case "an all-pass report fails" 1 python3 1 "$SCRATCH/fv-pass.json" "$CORE_FP" "undetected"
+fv_case "a klt infrastructure error fails" 1 python3 1 "$SCRATCH/fv-error.json" "$CORE_FP" "infrastructure error"
+fv_case "a report naming no test result fails" 1 python3 1 "$SCRATCH/fv-noresults.json" "$CORE_FP" "names no test result"
+fv_case "a malformed report fails" 1 python3 1 "$SCRATCH/fv-broken.json" "$CORE_FP" "does not read as JSON"
+fv_case "no report fails" 1 python3 1 "$SCRATCH/no-such-fv-report.json" "$CORE_FP" "no report at"
+fv_case "fv.py exit 17 (startup death) fails" 1 python3 17 "$SCRATCH/fv-ok.json" "$CORE_FP" "fv.py exit 17"
+fv_case "fv.py exit 0 (unexpected pass) fails" 1 python3 0 "$SCRATCH/fv-ok.json" "$CORE_FP" "fv.py exit 0"
 
 echo
 if [ "$FAIL" -eq 0 ]; then
