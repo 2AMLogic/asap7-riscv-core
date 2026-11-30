@@ -255,10 +255,10 @@ deck = d.get("provenance", {}).get("deck", {}).get("content_hash")
 if deck != want_deck:
     fail(f"provenance.deck.content_hash is {deck!r}, expected the pin {want_deck!r}")
 env = d.get("environment") or {}
-if env.get("layout_sha256") != "sha256:" + gds_sha:
-    fail(f"environment.layout_sha256 is {env.get('layout_sha256')!r}, expected sha256:{gds_sha} (the checked GDS blob)")
-if env.get("reference_sha256") != "sha256:" + ref_sha:
-    fail(f"environment.reference_sha256 is {env.get('reference_sha256')!r}, expected sha256:{ref_sha} (the routed netlist)")
+if env.get("layout_sha256") != gds_sha:
+    fail(f"environment.layout_sha256 is {env.get('layout_sha256')!r}, expected {gds_sha} (the checked GDS blob)")
+if env.get("reference_sha256") != ref_sha:
+    fail(f"environment.reference_sha256 is {env.get('reference_sha256')!r}, expected {ref_sha} (the routed netlist)")
 if (d.get("reference_conversion") or {}).get("form") != "gate-level-verilog":
     fail(f"reference_conversion.form is {(d.get('reference_conversion') or {}).get('form')!r}, expected 'gate-level-verilog'")
 if d.get("options", {}).get("finfet_bulk") != {"nmos": "VSS", "pmos": "VDD"}:

@@ -115,8 +115,8 @@ report = {
     "environment": {
         "engine": "klayout",
         "engine_version": "0.30.12",
-        "layout_sha256": env.get("STUB_LAYOUT_SHA", "sha256:" + sha(req["layout"]["file"])),
-        "reference_sha256": env.get("STUB_REF_SHA", "sha256:" + sha(req["reference"]["netlist"])),
+        "layout_sha256": env.get("STUB_LAYOUT_SHA", sha(req["layout"]["file"])),
+        "reference_sha256": env.get("STUB_REF_SHA", sha(req["reference"]["netlist"])),
     },
     "power_connectivity": {"status": "unchecked", "finding_count": 0,
                            "findings": [], "reason": "stub"},
@@ -368,8 +368,8 @@ j() {  # jq-style extraction via python: j <py-expr over d>
 }
 eq "the record pins the checked GDS blob by sha256" "$GDS_SHA" "$(j 'd["core_flow"]["input_gds"]["sha256"]')"
 eq "the report's layout hash is the committed GDS blob (the stub hashes the file the request names)" \
-  "sha256:$GDS_SHA" "$(j 'd["environment"]["layout_sha256"]')"
-eq "the report's reference hash is the bundle's routed netlist" "sha256:$REF_SHA" "$(j 'd["environment"]["reference_sha256"]')"
+  "$GDS_SHA" "$(j 'd["environment"]["layout_sha256"]')"
+eq "the report's reference hash is the bundle's routed netlist" "$REF_SHA" "$(j 'd["environment"]["reference_sha256"]')"
 eq "the record names the par record that pins the GDS" "flow/core/records/2026-11-22/par.json" \
   "$(j 'd["core_flow"]["input_pin"]["record"]')"
 eq "the record pins the routed netlist by sha256" "$REF_SHA" "$(j 'd["core_flow"]["reference"]["sha256"]')"
@@ -415,8 +415,8 @@ bad_report() {  # <label> <pattern> <STUB_VAR=value>...
 }
 bad_report "a report naming another deck" "expected the pin" STUB_DECK=sha256:0000000000000000000000000000000000000000000000000000000000000000
 bad_report "an inconclusive compare (no verdict)" "no verdict was reached" STUB_STATUS=inconclusive
-bad_report "a report about another layout" "the checked GDS blob" STUB_LAYOUT_SHA=sha256:0000000000000000000000000000000000000000000000000000000000000000
-bad_report "a report about another reference" "the routed netlist" STUB_REF_SHA=sha256:0000000000000000000000000000000000000000000000000000000000000000
+bad_report "a report about another layout" "the checked GDS blob" STUB_LAYOUT_SHA=0000000000000000000000000000000000000000000000000000000000000000
+bad_report "a report about another reference" "the routed netlist" STUB_REF_SHA=0000000000000000000000000000000000000000000000000000000000000000
 bad_report "a report whose reference is not gate-level" "expected 'gate-level-verilog'" STUB_FORM=plain-element
 bad_report "a report that does not echo the bulk policy" "the recorded policy" STUB_POLICY='{"nmos":"VDD","pmos":"VSS"}'
 bad_report "a report that does not disclose the bulk tie" "not disclosed" STUB_NO_BULK=1
