@@ -226,12 +226,16 @@ eq "the record names the par record that pins the GDS" \
   "flow/core/records/2026-11-22/par.json" "$(j 'd["core_flow"]["input_pin"]["record"]')"
 eq "the report's status is carried through unfiltered" "violations" "$(j 'd["status"]')"
 eq "the violation count is carried through unfiltered" "1" "$(j 'd["violation_count"]')"
-if grep -q "klt:" "$FX/flow/core/records/$FXDATE/tool-versions.txt" \
-  && grep -q "pinned_drc_deck:" "$FX/flow/core/records/$FXDATE/tool-versions.txt"; then
+TV="$FX/flow/core/records/$FXDATE/tool-versions.txt"
+if grep -q "klt:" "$TV" && grep -q "pinned_drc_deck:" "$TV"; then
   ok "tool-versions carries the shared klt row and the deck pin row"
 else
   no "tool-versions carries the shared klt row and the deck pin row"
 fi
+eq "tool-versions records the spec upstream asap7 pin" "$SHA_UP" \
+  "$(sed -n 's/^asap7:[[:space:]]\{1,\}//p' "$TV")"
+eq "tool-versions records the spec asap7sc7p5t_28 pin" "$SHA_CELLS" \
+  "$(sed -n 's/^asap7sc7p5t_28:[[:space:]]\{1,\}//p' "$TV")"
 
 # ---- append-only: a second run for the same date refuses ----------------------
 out="$W/again.err"; rc=0
