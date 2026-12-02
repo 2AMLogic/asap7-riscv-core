@@ -25,11 +25,6 @@ SELF_REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 # shellcheck source=flow/core/test_result.sh
 source "$SELF_REPO/flow/core/test_result.sh"
 
-yes() {  # label command... : passes while command succeeds
-  local label=$1; shift
-  if "$@"; then ok "$label"; else no "$label"; fi
-}
-
 SCRATCH="$(mktemp -d "${TMPDIR:-/tmp}/asap7-buildtest.XXXXXX")" || exit 1
 cleanup() { rm -rf "$SCRATCH"; }
 trap cleanup EXIT
@@ -187,7 +182,7 @@ eq "the shared directory holds the four programs" \
   "$(for n in C-add-01 I-add-01 I-jalr-01 M-add-01; do printf '%s ' "$n.elf" "$n.hex" "$n.json" "$n.sail.sig"; done)tests.json" \
   "$(files "$BUILD/tests")"
 eq "no conversion runs for the gate-level DUT" "0" "$(calls '^sv2v.sh ')"
-yes "no tests directory is left in the run dir" test ! -e "$SCRATCH/run-normal/tests"
+ok_if "no tests directory is left in the run dir" test ! -e "$SCRATCH/run-normal/tests"
 
 echo
 echo "# 6. prepare(): a negative control builds one program into the run directory"
@@ -201,15 +196,15 @@ eq "one program is compiled" "1" "$(compiled)"
 eq "Sail runs once" "1" "$(sailed)"
 eq "no conversion runs for the gate-level DUT" "0" "$(calls '^sv2v.sh ')"
 eq "no tool is pointed at the shared tests directory" "0" "$(calls " $BUILD/tests/")"
-yes "the shared manifest is not replaced" cmp -s "$SCRATCH/shared.json" "$BUILD/tests/tests.json"
+ok_if "the shared manifest is not replaced" cmp -s "$SCRATCH/shared.json" "$BUILD/tests/tests.json"
 
 # fv.sh accepts an explicit output directory, including verification/build.
 negative="$(prepare "$BUILD" negative rtl)" || no "prepare() exits non-zero with the build directory as output"
 control_tests="${negative%%|*}"
-yes "the control stores its program under the supplied output" test "$(dirname "$control_tests")" = "$BUILD"
-yes "the control has its own tests directory" test ! "$control_tests" -ef "$BUILD/tests"
+ok_if "the control stores its program under the supplied output" test "$(dirname "$control_tests")" = "$BUILD"
+ok_if "the control has its own tests directory" test ! "$control_tests" -ef "$BUILD/tests"
 eq "the control manifest names only the first program" "I-add-01" "$(names "$control_tests/tests.json")"
-yes "the explicit output preserves the full manifest byte for byte" cmp -s "$SCRATCH/shared.json" "$BUILD/tests/tests.json"
+ok_if "the explicit output preserves the full manifest byte for byte" cmp -s "$SCRATCH/shared.json" "$BUILD/tests/tests.json"
 
 echo
 echo "# 7. prepare(): an RTL run gets the converted closure from either build"
@@ -218,7 +213,7 @@ rtl_negative="$(prepare "$SCRATCH/run-rtl-negative" negative rtl)" \
   || no "prepare() exits non-zero for the RTL negative control"
 eq "the negative control: run-local tests, one program, the converted closure" \
   "$SCRATCH/run-rtl-negative/tests|I-add-01|$SCRATCH/run-rtl-negative/cve2_rv32imc_wrapper.v" "$rtl_negative"
-yes "the control's conversion ran" test -s "$SCRATCH/run-rtl-negative/cve2_rv32imc_wrapper.v"
+ok_if "the control's conversion ran" test -s "$SCRATCH/run-rtl-negative/cve2_rv32imc_wrapper.v"
 rtl_normal="$(prepare "$SCRATCH/run-rtl-normal" normal rtl)" \
   || no "prepare() exits non-zero for the RTL normal run"
 eq "a normal run: shared tests, every program, the converted closure" \

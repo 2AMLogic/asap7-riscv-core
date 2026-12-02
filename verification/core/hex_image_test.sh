@@ -28,11 +28,6 @@ source "$SELF_REPO/flow/core/test_result.sh"
 
 flat() { tr '\n' ' '; }
 
-yes() {  # label command... : passes while command succeeds
-  local label=$1; shift
-  if "$@"; then ok "$label"; else no "$label"; fi
-}
-
 # rejects label reason command... : passes while command exits non-zero and
 # its stderr names the reason.
 rejects() {
@@ -186,17 +181,17 @@ eq "build_tests.py: a partial final word" $'@20\n03020100\n00000004' "$(arch_hex
 eq "lockstep.py: a partial final word" $'@20\n03020100\n00000004' "$(lock_hex 5)"
 eq "build_tests.py: at the limit, byte for byte" "$LIMIT_SHA" "$(arch_hex "$LIMIT" | sha)"
 eq "lockstep.py: at the limit, byte for byte" "$LIMIT_SHA" "$(lock_hex "$LIMIT" | sha)"
-yes "at the limit the two hex files are byte-identical" \
+ok_if "at the limit the two hex files are byte-identical" \
   cmp "$SCRATCH/arch/I-add-01.hex" "$SCRATCH/lock/lockstep-prog.hex"
 
 echo
 echo "# 4. both builders reject an image one byte over"
 rejects "build_tests.py rejects it, naming the program" \
   "I-add-01 does not fit in memory" arch_hex $((LIMIT + 1))
-yes "build_tests.py writes no hex file for it" test ! -e "$SCRATCH/arch/I-add-01.hex"
+ok_if "build_tests.py writes no hex file for it" test ! -e "$SCRATCH/arch/I-add-01.hex"
 rejects "lockstep.py rejects it, naming the program" \
   "lockstep-prog does not fit in memory" lock_hex $((LIMIT + 1))
-yes "lockstep.py writes no hex file for it" test ! -e "$SCRATCH/lock/lockstep-prog.hex"
+ok_if "lockstep.py writes no hex file for it" test ! -e "$SCRATCH/lock/lockstep-prog.hex"
 
 echo
 echo "# 5. the same limit under optimized Python (python -O strips asserts)"
@@ -206,10 +201,10 @@ PYOPT=-O rejects "-O: one byte over the limit is rejected, naming the program" \
   "prog does not fit in memory" image $((LIMIT + 1))
 PYOPT=-O rejects "-O: build_tests.py rejects one byte over, naming the program" \
   "I-add-01 does not fit in memory" arch_hex $((LIMIT + 1))
-yes "-O: build_tests.py writes no hex file for it" test ! -e "$SCRATCH/arch/I-add-01.hex"
+ok_if "-O: build_tests.py writes no hex file for it" test ! -e "$SCRATCH/arch/I-add-01.hex"
 PYOPT=-O rejects "-O: lockstep.py rejects one byte over, naming the program" \
   "lockstep-prog does not fit in memory" lock_hex $((LIMIT + 1))
-yes "-O: lockstep.py writes no hex file for it" test ! -e "$SCRATCH/lock/lockstep-prog.hex"
+ok_if "-O: lockstep.py writes no hex file for it" test ! -e "$SCRATCH/lock/lockstep-prog.hex"
 
 echo
 if [ "$NBAD" -eq 0 ]; then

@@ -25,7 +25,7 @@
 # of a plain redirect in the dated directory (same umask and default ACL).
 #
 # Needs the caller's W (its scratch directory), BIN (its stub directory, on
-# the driver's PATH) and the assertion helpers ok, no and eq. Every dated
+# the driver's PATH) and the assertion helpers ok, no, eq and ok_if. Every dated
 # directory it creates is removed on return, so the records root is as the
 # caller left it.
 #
@@ -75,15 +75,14 @@ STUB
     eq "$1: record mode exits 1" 1 "$rc"
     eq "$1: the partial copy was written in a private directory inside the dated directory" \
       "$root/$2" "$(dirname "$(dirname "$(cat "$seen")")")"
-    [[ ! -e "$(cat "$seen")" ]] && ok "$1: the partial copy is removed" || no "$1: the partial copy is removed"
-    [[ ! -e "$root/$2" ]] && ok "$1: the dated directory the run created is removed" || no "$1: the dated directory the run created is removed"
+    ok_if "$1: the partial copy is removed" test ! -e "$(cat "$seen")"
+    ok_if "$1: the dated directory the run created is removed" test ! -e "$root/$2"
     after_failure "$2" "" "$1"
   }
   partial_copy "a $record copy that fails partway" 2026-12-10 "$record"
   partial_copy "a tool-versions.txt copy that fails partway" 2026-12-11 tool-versions.txt
-  [[ ! -e "$root/2026-12-11/$record" ]] \
-    && ok "a failed tool-versions.txt copy rolls back the completed $record with it" \
-    || no "a failed tool-versions.txt copy rolls back the completed $record with it"
+  ok_if "a failed tool-versions.txt copy rolls back the completed $record with it" \
+    test ! -e "$root/2026-12-11/$record"
   rm "$BIN/cat"
   retry_date "a failed $record copy" 2026-12-10
   retry_date "a failed tool-versions.txt copy" 2026-12-11
@@ -101,11 +100,7 @@ STUB
   printf '%s' 'competitor-tool-versions' >"$W/competitor.want"
   rc=0; STUB_SQUAT_FILE="$squat" STUB_SQUAT_CONTENT="competitor-tool-versions" "$run" 2026-12-12 "$W/competed.err" || rc=$?
   eq "a competing tool-versions.txt: record mode exits 1" 1 "$rc"
-  if cmp -s "$W/competitor.want" "$squat"; then
-    ok "a competing tool-versions.txt: the other writer's bytes survive"
-  else
-    no "a competing tool-versions.txt: the other writer's bytes survive"
-  fi
+  ok_if "a competing tool-versions.txt: the other writer's bytes survive" cmp -s "$W/competitor.want" "$squat"
   after_failure 2026-12-12 "tool-versions.txt" "a competing tool-versions.txt"
   rm "$squat"
   retry_date "a competing file" 2026-12-12
@@ -130,16 +125,9 @@ STUB
   printf '%s' '{"path":"/tmp/competitor"}' >"$W/leaker.want"
   rc=0; STUB_SQUAT_FILE="$squat" STUB_SQUAT_CONTENT='{"path":"/tmp/competitor"}' "$run" 2026-12-14 "$W/leaked_dir.err" || rc=$?
   eq "a leaking competing record: record mode exits 1" 1 "$rc"
-  if grep -q "leaks an absolute host path" "$W/leaked_dir.err"; then
-    ok "a leaking competing record: the published-record leak check fails the run"
-  else
-    no "a leaking competing record: the published-record leak check fails the run"
-  fi
-  if cmp -s "$W/leaker.want" "$squat"; then
-    ok "a leaking competing record: the other writer's bytes survive"
-  else
-    no "a leaking competing record: the other writer's bytes survive"
-  fi
+  ok_if "a leaking competing record: the published-record leak check fails the run" \
+    grep -q "leaks an absolute host path" "$W/leaked_dir.err"
+  ok_if "a leaking competing record: the other writer's bytes survive" cmp -s "$W/leaker.want" "$squat"
   after_failure 2026-12-14 "competitor.json" "a leaking competing record"
   rm "$squat"
   retry_date "a leaking competing record" 2026-12-14

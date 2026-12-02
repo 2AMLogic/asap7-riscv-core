@@ -23,6 +23,10 @@
 #                      naming both. A value that reaches eq with newlines is
 #                      compared with them: a caller that wants them gone
 #                      flattens them where the value is made.
+#   ok_if <label> <command...>
+#                      ok when the command exits 0, else no. For a check that
+#                      is one command (a grep, a cmp, a test), in place of the
+#                      five-line if/else that repeats the label twice.
 #
 # Nothing here stops the calling script or writes anywhere but stdout.
 
@@ -34,4 +38,9 @@ no() { NBAD=$((NBAD + 1)); echo "not ok - $1"; }
 
 eq() {  # label want got
   if [[ "$2" == "$3" ]]; then ok "$1"; else no "$1: want '$2', got '$3'"; fi
+}
+
+ok_if() {  # label command... : ok when the command exits 0
+  local label="$1"; shift
+  if "$@"; then ok "$label"; else no "$label"; fi
 }
