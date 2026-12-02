@@ -231,41 +231,121 @@ guard_case "an unreadable record dies with its own reason (grep exit 2)" \
   1 "$d" 'grep failed' --not 'leaks an absolute host path'
 
 echo
-echo "# 6. the four-root substitution order: a checkout path tags <asap7-checkout>, never <home>/..."
+echo "# 6. record_write: direct-argument redaction across 3-, 4- and 5-root drivers"
 
 FH="$(mktemp -d "$SCRATCH/home.XXXXXX")"
 FS="$(mktemp -d "$SCRATCH/scratch.XXXXXX")"
 FR="$(mktemp -d "$SCRATCH/repo.XXXXXX")"
 FOUT="$(mktemp -d "$SCRATCH/out.XXXXXX")"
 FA="$FH/asap7"  # the checkout normally lives under the operator's home
+FE="$FR/export"  # an LVS routed export may live under the repository root
 
-# The write-through pair synth.sh uses: record_subs in the smoke order, then
-# flow/record_lib.py write. make_record <scratch> <asap7> <repo> <home> <dest>
-# [smoke|wrong] -- "wrong" puts $ASAP7 after $HOME, the mis-tagging trap.
-make_record() {  # scratch asap7 repo home dest [order]
+# Build valid JSON input with Python's encoder so quotes and special characters
+# in paths reach record_write intact, then run the production write helper.
+write_fixture() {  # dest json-payload [record_write root args...]
+  local dest="$1" payload="$2"; shift 2
   bash -c 'set -euo pipefail
-    REPO="$1"; S="$2"; A="$3"; R="$4"; H="$5"; DEST="$6"
+    REPO="$1"; DEST="$2"; PAYLOAD="$3"; shift 3
     source "$REPO_LIB"
-    if [[ "${7:-smoke}" == smoke ]]; then
-      record_subs "$S/subs.json" "$S=<scratch>" "$A=<asap7-checkout>" "$R=<repo>" "$H=<home>"
-    else
-      record_subs "$S/subs.json" "$S=<scratch>" "$R=<repo>" "$H=<home>" "$A=<asap7-checkout>"
-    fi
-    printf "%s\n" "{\"liberty\":\"$A/LIB/x.lib\",\"scratch\":\"$S/w\",\"repo\":\"$R/flow\",\"home\":\"$H/.cache\"}" \
-      | python3 -I "$REPO/flow/record_lib.py" write "$DEST" "$S/subs.json"
-  ' _ "$SELF_REPO" "$1" "$2" "$3" "$4" "$5" "${6:-smoke}"
+    printf "%s\n" "$PAYLOAD" | record_write "$DEST" "$@"
+  ' _ "$SELF_REPO" "$dest" "$payload" "$@"
 }
 
-make_record "$FS" "$FA" "$FR" "$FH" "$FOUT/synth.json"
+json_obj() {  # key value [key value]... -> JSON object on stdout
+  python3 -I - "$@" <<'PY'
+import json, sys
+it = iter(sys.argv[1:])
+print(json.dumps(dict(zip(it, it))))
+PY
+}
+
+# Four-root ordinary fixture (smoke, synth, ff_simple_check, par): byte-identical
+# JSON output (indent=2, sorted keys, trailing newline), checkout under home
+# tagged <asap7-checkout>, never <home>/asap7.
+ORD_IN="$(json_obj liberty "$FA/LIB/x.lib" scratch "$FS/w" repo "$FR/flow" home "$FH/.cache")"
+write_fixture "$FOUT/synth.json" "$ORD_IN" --scratch "$FS" --asap7 "$FA" --repo "$FR" --home "$FH" \
+  || no "ordinary 4-root record_write exited non-zero"
+cat >"$FS/expected-ordinary.json" <<'JSON'
+{
+  "home": "<home>/.cache",
+  "liberty": "<asap7-checkout>/LIB/x.lib",
+  "repo": "<repo>/flow",
+  "scratch": "<scratch>/w"
+}
+JSON
+ok_if "ordinary 4-root fixture produces byte-identical JSON (including trailing newline)" \
+  cmp -s "$FS/expected-ordinary.json" "$FOUT/synth.json"
 eq "checkout under home: tagged <asap7-checkout>" "1" "$(grep -c '<asap7-checkout>' "$FOUT/synth.json")"
 eq "checkout path not mis-tagged <home>/asap7" "0" "$(grep -c '<home>/asap7' "$FOUT/synth.json" || true)"
 eq "no host root anywhere in the redacted record" "0" "$(grep -cE '/home/|/tmp/|/Users/|/root/' "$FOUT/synth.json")"
 
-# Contrast only: with $ASAP7 after $HOME the same input mis-tags into
-# <home>/asap7, which the four-root grep cannot catch -- why the order is
-# load-bearing.
-make_record "$FS" "$FA" "$FR" "$FH" "$FOUT/synth.json" wrong
-eq "contrast: wrong order yields <home>/asap7 (grep-invisible)" "1" "$(grep -c '<home>/asap7' "$FOUT/synth.json")"
+# Canonical order lives in flow/record_lib.py: even if flags arrive with --home
+# before --asap7, <asap7-checkout> still wins over <home>.
+write_fixture "$FOUT/reordered.json" "$ORD_IN" --home "$FH" --repo "$FR" --asap7 "$FA" --scratch "$FS" \
+  || no "reordered-flag record_write exited non-zero"
+ok_if "canonical replacement order holds regardless of flag order" \
+  cmp -s "$FS/expected-ordinary.json" "$FOUT/reordered.json"
+
+# Unusual checkout names that broke the old subs.json file: '=' split at the
+# first equals sign; '"' broke shell-interpolated JSON decoding.
+A_EQ="/fixture/chip=rev"
+EQ_IN="$(json_obj lef "$A_EQ/cell.lef")"
+if write_fixture "$FOUT/eq.json" "$EQ_IN" --scratch "$FS" --asap7 "$A_EQ" --repo "$FR" --home "$FH"; then
+  eq "checkout containing '=' redacts to <asap7-checkout>/cell.lef" \
+    "<asap7-checkout>/cell.lef" \
+    "$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["lef"])' "$FOUT/eq.json")"
+else
+  no "checkout containing '=' failed record_write"
+fi
+
+A_QUOTE='/fixture/chip"rev'
+QUOTE_IN="$(json_obj lef "$A_QUOTE/cell.lef")"
+if write_fixture "$FOUT/quote.json" "$QUOTE_IN" --scratch "$FS" --asap7 "$A_QUOTE" --repo "$FR" --home "$FH"; then
+  eq 'checkout containing double quote redacts to <asap7-checkout>/cell.lef' \
+    "<asap7-checkout>/cell.lef" \
+    "$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["lef"])' "$FOUT/quote.json")"
+else
+  no 'checkout containing double quote failed record_write'
+fi
+
+# Three-root fixture (DRC: scratch, repo, home): omits --asap7 and --routed-export,
+# redacts all three roots and preserves unrelated text.
+DRC_IN="$(json_obj scratch "$FS/drc.out" repo "$FR/layout/cve2_top.gds" home "$FH/.klt" note "unrelated clean text")"
+if write_fixture "$FOUT/drc.json" "$DRC_IN" --scratch "$FS" --repo "$FR" --home "$FH"; then
+  eq "DRC 3-root fixture redacts scratch, repo and home and preserves unrelated text" \
+    "<scratch>/drc.out|<repo>/layout/cve2_top.gds|<home>/.klt|unrelated clean text" \
+    "$(python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); print("|".join([d["scratch"],d["repo"],d["home"],d["note"]]))' "$FOUT/drc.json")"
+  eq "DRC 3-root record leaks no host root" "0" "$(grep -cE '/home/|/tmp/|/Users/|/root/' "$FOUT/drc.json")"
+else
+  no "DRC 3-root fixture failed record_write"
+fi
+
+# Empty optional roots must be omitted from the replacement loop so "" never
+# inserts tags throughout unrelated text.
+if write_fixture "$FOUT/drc-empty-opt.json" "$DRC_IN" --scratch "$FS" --asap7 "" --routed-export "" --repo "$FR" --home "$FH"; then
+  ok_if "empty optional roots produce the same output as omitted optional roots" \
+    cmp -s "$FOUT/drc.json" "$FOUT/drc-empty-opt.json"
+else
+  no "record_write with empty optional roots failed"
+fi
+
+# Five-root fixture (LVS: scratch, asap7, routed-export nested under repo, repo, home):
+# both nested paths receive their more specific tag.
+LVS_IN="$(json_obj scratch "$FS/lvs.out" cdl "$FA/asap7.cdl" netlist "$FE/cve2_top.v" repo "$FR/layout/cve2_top.gds" home "$FH/.klt")"
+if write_fixture "$FOUT/lvs.json" "$LVS_IN" --scratch "$FS" --asap7 "$FA" --routed-export "$FE" --repo "$FR" --home "$FH"; then
+  eq "LVS 5-root fixture gives nested checkout and nested export their specific tags" \
+    "<scratch>/lvs.out|<asap7-checkout>/asap7.cdl|<routed-export>/cve2_top.v|<repo>/layout/cve2_top.gds|<home>/.klt" \
+    "$(python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); print("|".join([d["scratch"],d["cdl"],d["netlist"],d["repo"],d["home"]]))' "$FOUT/lvs.json")"
+  eq "LVS 5-root record leaks no host root" "0" "$(grep -cE '/home/|/tmp/|/Users/|/root/' "$FOUT/lvs.json")"
+else
+  no "LVS 5-root fixture failed record_write"
+fi
+
+# Refusal: missing a required root exits 2 and writes no file.
+MISS_RC=0
+write_fixture "$FS/should-not-exist.json" "$DRC_IN" --scratch "$FS" --repo "$FR" >/dev/null 2>&1 || MISS_RC=$?
+eq "record_write without required --home exits 2" "2" "$MISS_RC"
+ok_if "refused record_write leaves no destination file" test ! -e "$FS/should-not-exist.json"
 
 # ff_simple_check.sh's record-assembly pipeline: sources the shared production
 # helper beside the driver, so a synthetic check.json carrying a path under
@@ -275,8 +355,8 @@ ff_pipeline() {  # scratch asap7 repo home src pin upstream dest
     REPO="$1"; S="$2"; A="$3"; R="$4"; H="$5"; SRC="$6"; PIN="$7"; UPSTREAM="$8"; DEST="$9"
     source "$REPO_LIB"
     source "$REPO/flow/core/ff_simple_record.sh"
-    record_subs "$S/subs.json" "$S=<scratch>" "$A=<asap7-checkout>" "$R=<repo>" "$H=<home>"
-    ff_simple_write_record "$SRC" "$PIN" "$UPSTREAM" "$S/subs.json" "$DEST"
+    ff_simple_write_record "$SRC" "$PIN" "$UPSTREAM" "$DEST" \
+      --scratch "$S" --asap7 "$A" --repo "$R" --home "$H"
   ' _ "$SELF_REPO" "$1" "$2" "$3" "$4" "$5" "$6" "$7" "$8"
 }
 
@@ -303,22 +383,34 @@ else
   no "ff pipeline fails when the analysis JSON is missing: rc=$FF_RC out='${FF_ERR:0:120}'"
 fi
 ok_if "failed ff pipeline leaves no destination record" test ! -e "$FS/missing-ff.json"
-eq "flow/core/ff_simple_check.sh writes through the shared helper" \
-  'ff_simple_write_record "$SCRATCH/check.json" "$PIN_CELLS" "$UPSTREAM" "$SCRATCH/subs.json" "$OUT/ff-simple-check.json"' \
-  "$(grep -F 'ff_simple_write_record ' "$SELF_REPO/flow/core/ff_simple_check.sh" | sed 's/^ *//')"
+if grep -qF 'ff_simple_write_record "$SCRATCH/check.json" "$PIN_CELLS" "$UPSTREAM" "$OUT/ff-simple-check.json"' \
+     "$SELF_REPO/flow/core/ff_simple_check.sh"; then
+  ok "flow/core/ff_simple_check.sh writes through the shared helper"
+else
+  no "flow/core/ff_simple_check.sh does not write through ff_simple_write_record"
+fi
 
 echo
-echo "# 7. every record_subs call site lists the same four roots, in the smoke flow's order"
+echo "# 7. all six flow drivers write through the direct-argument interface (no subs.json)"
 
-subs_args() {  # flow-script -- the roots of its record_subs call, verbatim
-  grep -h 'record_subs "\$SCRATCH/subs.json"' "$SELF_REPO/$1" \
-    | sed 's/^record_subs "\$SCRATCH\/subs.json" //'
-}
+OLD_SUBS="$(grep -l --exclude='*_test.sh' -E 'record_subs|subs\.json' \
+  "$SELF_REPO"/flow/*.sh "$SELF_REPO"/flow/*/*.sh "$SELF_REPO"/flow/*.py 2>/dev/null || true)"
+eq "no flow script or writer still uses record_subs or subs.json" "" "$OLD_SUBS"
 
-WANT='"$SCRATCH=<scratch>" "$ASAP7=<asap7-checkout>" "$REPO=<repo>" "$HOME=<home>"'
-eq "flow/smoke/run.sh (the reference order)" "$WANT" "$(subs_args flow/smoke/run.sh)"
-eq "flow/core/synth.sh matches the reference" "$WANT" "$(subs_args flow/core/synth.sh)"
-eq "flow/core/ff_simple_check.sh matches the reference" "$WANT" "$(subs_args flow/core/ff_simple_check.sh)"
+for f in flow/smoke/run.sh flow/core/synth.sh flow/core/par.sh flow/core/drc.sh flow/core/lvs.sh; do
+  if grep -q 'record_write ' "$SELF_REPO/$f"; then
+    ok "$f invokes record_write"
+  else
+    no "$f does not invoke record_write"
+  fi
+done
+eq "flow/smoke/run.sh routes both record writes through record_write" \
+  "2" "$(grep -c 'record_write ' "$SELF_REPO/flow/smoke/run.sh")"
+if grep -q 'record_write ' "$SELF_REPO/flow/core/ff_simple_record.sh"; then
+  ok "flow/core/ff_simple_record.sh invokes record_write"
+else
+  no "flow/core/ff_simple_record.sh does not invoke record_write"
+fi
 
 for f in flow/core/synth.sh flow/core/ff_simple_check.sh; do
   ok_if "$f calls record_leak_guard on the record dir" grep -q 'record_leak_guard "\$OUT"' "$SELF_REPO/$f"

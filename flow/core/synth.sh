@@ -131,10 +131,9 @@ fi
 
 cp "$NETLIST" "$OUT/netlist.v"
 
-# The record is assembled here and redacted and written by flow/record_lib.py,
-# the one path to flow/*/records/ (shared with flow/smoke/run.sh).
-record_subs "$SCRATCH/subs.json" "$SCRATCH=<scratch>" "$ASAP7=<asap7-checkout>" "$REPO=<repo>" "$HOME=<home>"
-python3 -I - "$SCRATCH/synth.out" "$(sha "$NETLIST")" <<'PY' | python3 -I "$REPO/flow/record_lib.py" write "$OUT/synth.json" "$SCRATCH/subs.json"
+# The record is assembled here and redacted and written by record_write
+# (flow/lib.sh -> flow/record_lib.py), the one path to flow/*/records/.
+python3 -I - "$SCRATCH/synth.out" "$(sha "$NETLIST")" <<'PY' | record_write "$OUT/synth.json" --scratch "$SCRATCH" --asap7 "$ASAP7" --repo "$REPO" --home "$HOME"
 import json, sys
 src, netlist_sha = sys.argv[1:3]
 d = json.load(open(src))

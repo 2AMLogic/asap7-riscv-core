@@ -257,8 +257,7 @@ fi
 # record_leak_guard before creating flow/core/records/$DATE, so a redaction
 # miss or tool error never leaves published outputs behind.
 STAGE="$SCRATCH/record"; mkdir -p "$STAGE"
-record_subs "$SCRATCH/subs.json" "$SCRATCH=<scratch>" "$ASAP7=<asap7-checkout>" "$EXPORT=<routed-export>" "$REPO=<repo>" "$HOME=<home>"
-python3 -I - "$SCRATCH/lvs.out" "$GDS_SHA" "$PIN_PAR" "$INPUT_REV" "$REF_NAME" "$REF_SHA" "$EXPORT_REV" "$CDL_PATH" "$PIN_CDL" <<'PY' | python3 -I "$REPO/flow/record_lib.py" write "$STAGE/lvs.json" "$SCRATCH/subs.json"
+python3 -I - "$SCRATCH/lvs.out" "$GDS_SHA" "$PIN_PAR" "$INPUT_REV" "$REF_NAME" "$REF_SHA" "$EXPORT_REV" "$CDL_PATH" "$PIN_CDL" <<'PY' | record_write "$STAGE/lvs.json" --scratch "$SCRATCH" --asap7 "$ASAP7" --routed-export "$EXPORT" --repo "$REPO" --home "$HOME"
 import json, sys
 
 src, gds_sha, pin_par, input_rev = sys.argv[1:5]

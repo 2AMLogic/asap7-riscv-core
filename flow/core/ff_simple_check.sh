@@ -53,9 +53,9 @@ if [[ "${NO_UPSTREAM:-0}" != 1 ]] && git -C "$CELLS" fetch -q origin 2>/dev/null
 fi
 
 # The record is assembled and written redacted through the shared helper
-# (flow/core/ff_simple_record.sh -> flow/record_lib.py write);
+# (flow/core/ff_simple_record.sh -> record_write -> flow/record_lib.py write);
 # record_leak_guard then checks what landed.
-record_subs "$SCRATCH/subs.json" "$SCRATCH=<scratch>" "$ASAP7=<asap7-checkout>" "$REPO=<repo>" "$HOME=<home>"
-ff_simple_write_record "$SCRATCH/check.json" "$PIN_CELLS" "$UPSTREAM" "$SCRATCH/subs.json" "$OUT/ff-simple-check.json"
+ff_simple_write_record "$SCRATCH/check.json" "$PIN_CELLS" "$UPSTREAM" "$OUT/ff-simple-check.json" \
+  --scratch "$SCRATCH" --asap7 "$ASAP7" --repo "$REPO" --home "$HOME"
 record_leak_guard "$OUT"
 echo "ok    wrote ${OUT#"$REPO"/}/ff-simple-check.json"

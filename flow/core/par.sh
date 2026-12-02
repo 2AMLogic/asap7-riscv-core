@@ -386,8 +386,7 @@ fi
 # a redaction miss or tool error never leaves published outputs behind.
 STAGE="$SCRATCH/record"; mkdir -p "$STAGE"
 GDS_SHA="$(sha "$PR/$TOP.gds")"
-record_subs "$SCRATCH/subs.json" "$SCRATCH=<scratch>" "$ASAP7=<asap7-checkout>" "$REPO=<repo>" "$HOME=<home>"
-python3 -I - "$SCRATCH/par.out" "$GDS_SHA" "$NETLIST_SRC" "$NETLIST_SHA" <<'PY' | python3 -I "$REPO/flow/record_lib.py" write "$STAGE/par.json" "$SCRATCH/subs.json"
+python3 -I - "$SCRATCH/par.out" "$GDS_SHA" "$NETLIST_SRC" "$NETLIST_SHA" <<'PY' | record_write "$STAGE/par.json" --scratch "$SCRATCH" --asap7 "$ASAP7" --repo "$REPO" --home "$HOME"
 import json, sys
 src, gds_sha, netlist_path, netlist_sha = sys.argv[1:5]
 d = json.load(open(src, encoding="utf-8"))

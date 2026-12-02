@@ -34,8 +34,9 @@
 #   newest_record_with <root> <file>     newest directory under <root> holding <file> as a regular
 #                                        file (trailing slash included); empty output, non-zero,
 #                                        when none does
-#   record_subs <dest> <path>=<tag>...   write the host-path substitution list every record is
-#                                        redacted with, for flow/record_lib.py
+#   record_write <dest> --scratch <dir> [--asap7 <dir>] [--routed-export <dir>] --repo <dir> --home <dir>
+#                                        redact host paths on stdin JSON in flow/record_lib.py's
+#                                        canonical order and write <dest>
 #   record_leak_guard <record-dir>       die if any *.json in <dir> -- plus tool-versions.txt, when
 #                                        present -- names a host path; fails closed on no *.json
 #   sha <file>                           first hex field of the file's sha256sum
@@ -142,16 +143,11 @@ newest_record_with() {  # records-root filename -- print the newest directory ho
   return 1
 }
 
-record_subs() {  # dest path=tag...
-  # The one convention for naming the host paths a record may not contain: a
-  # JSON array of "<path>=<tag>" strings, applied by flow/record_lib.py in the
-  # order given, so a path that is a prefix of another is listed first.
-  local dest="$1" sep="" p; shift
-  {
-    printf '['
-    for p in "$@"; do printf '%s"%s"' "$sep" "$p"; sep=","; done
-    printf ']'
-  } >"$dest"
+record_write() {  # dest --scratch <dir> [--asap7 <dir>] [--routed-export <dir>] --repo <dir> --home <dir>
+  # The one shared record writer: forward <dest> and each raw host root as
+  # separately quoted arguments to flow/record_lib.py write, which owns the
+  # path-to-tag pairing and canonical replacement order.
+  python3 -I "$REPO/flow/record_lib.py" write "$@"
 }
 
 sha() {  # file -- first hex field of the file's sha256sum
