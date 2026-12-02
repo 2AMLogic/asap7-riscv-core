@@ -7,25 +7,26 @@
 #
 # ASAP7 is a predictive PDK; nothing here is fabricated or measured.
 #
-# Needs the caller's REPO pointing to the repository root so this helper can
-# invoke $REPO/flow/record_lib.py.
+# Needs the caller's REPO pointing to the repository root and flow/lib.sh
+# sourced so this helper can invoke record_write.
 #
 # Provides:
-#   ff_simple_write_record <analysis-json> <cell-pin> <upstream-text> <subs-json> <dest-json>
+#   ff_simple_write_record <analysis-json> <cell-pin> <upstream-text> <dest-json> <root-args...>
 #       load <analysis-json>, attach pinned_asap7sc7p5t_28 and
 #       later_upstream_check, and pipe the assembled JSON through
-#       flow/record_lib.py write <dest-json> <subs-json> under pipefail so a
+#       record_write <dest-json> <root-args...> under pipefail so a
 #       failure on either side of the pipeline propagates non-zero.
 
-ff_simple_write_record() {  # analysis-json cell-pin upstream-text subs-json dest-json
-  [[ $# -eq 5 ]] || {
-    echo "usage: ff_simple_write_record <analysis-json> <cell-pin> <upstream-text> <subs-json> <dest-json>" >&2
+ff_simple_write_record() {  # analysis-json cell-pin upstream-text dest-json root-args...
+  [[ $# -ge 4 ]] || {
+    echo "usage: ff_simple_write_record <analysis-json> <cell-pin> <upstream-text> <dest-json> --scratch <dir> [--asap7 <dir>] [--routed-export <dir>] --repo <dir> --home <dir>" >&2
     return 2
   }
-  local src="$1" pin="$2" upstream="$3" subs="$4" dest="$5"
+  local src="$1" pin="$2" upstream="$3" dest="$4"
+  shift 4
   (
     set -euo pipefail
-    python3 -I - "$src" "$pin" "$upstream" <<'PY' | python3 -I "$REPO/flow/record_lib.py" write "$dest" "$subs"
+    python3 -I - "$src" "$pin" "$upstream" <<'PY' | record_write "$dest" "$@"
 import json, sys
 src, pin, upstream = sys.argv[1:]
 with open(src, encoding="utf-8") as f:

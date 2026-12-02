@@ -101,7 +101,6 @@ rec["smoke"] = {
 }
 print(json.dumps(rec))
 PY
-record_subs "$SCRATCH/subs.json" "$SCRATCH=<scratch>" "$ASAP7=<asap7-checkout>" "$REPO=<repo>" "$HOME=<home>"
 
 V_PIN="$("${KLT[@]}" version 2>&1 | head -1 || true)"
 # mkrecord.py derives klt_build from these two pins through the environment.
@@ -144,7 +143,7 @@ step() {
     STEP_OK=1
     extra="$(python3 -I -c 'import json,sys; print(json.dumps({"exit_code":int(sys.argv[1]),**json.loads(sys.argv[2])}))' "$rc" "${STEP_EXTRA:-{\}}")"
     python3 -I "$SCRATCH/mkrecord.py" "$name" ran "$note" "${RAN_ISSUES:-}" "$input" "$out" "$extra" \
-      | python3 -I "$REPO/flow/record_lib.py" write "$OUT/$name.json" "$SCRATCH/subs.json"
+      | record_write "$OUT/$name.json" --scratch "$SCRATCH" --asap7 "$ASAP7" --repo "$REPO" --home "$HOME"
     return
   fi
   local pin_err; pin_err="$(errmsg "$out" "$err" "$rc")"
@@ -159,7 +158,7 @@ not_run() {
   local extra
   extra="$(python3 -I -c 'import json,sys; print(json.dumps({"failed_attempts":json.loads(sys.argv[1]),**json.loads(sys.argv[2])}))' "$4" "${STEP_EXTRA:-{\}}")"
   python3 -I "$SCRATCH/mkrecord.py" "$1" not_run "$5" "$3" "$2" - "$extra" \
-    | python3 -I "$REPO/flow/record_lib.py" write "$OUT/$1.json" "$SCRATCH/subs.json"
+    | record_write "$OUT/$1.json" --scratch "$SCRATCH" --asap7 "$ASAP7" --repo "$REPO" --home "$HOME"
   STEP_OK=0
   if [[ -z "$3" ]]; then
     echo "run.sh: WARNING: $1 is not_run with no klayout-tools issue recorded: file one for this gap" >&2
