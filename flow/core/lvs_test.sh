@@ -355,8 +355,11 @@ if grep -q "klt:" "$REC/tool-versions.txt" && grep -q "pinned_lvs_deck:" "$REC/t
 else
   no "tool-versions carries the shared klt row, the deck pin row and the reference row"
 fi
-ok_if "the summary names the status and the power-connectivity status" \
-  grep -q -- "power_connectivity.status=unchecked" "$out"
+if grep -q -- "power_connectivity.status=unchecked" "$out" 2>/dev/null; then
+  ok "the summary names the status and the power-connectivity status"
+else
+  no "the summary names the status and the power-connectivity status: 'power_connectivity.status=unchecked' not in $out"
+fi
 
 # ---- append-only: a second run for the same date refuses ----------------------
 expect_refusal "$W/again.err" 2 "a second run for the same date refuses (exit 2)" "" "" run_lvs

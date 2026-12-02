@@ -6,7 +6,7 @@
 # every `git ls-files '*_test.sh'` skips it (the convention of
 # flow/core/test_result.sh and flow/core/record_publish_contract.sh).
 #
-# Needs the caller's test_result.sh helpers (eq, ok_if) and, for the functions
+# Needs the caller's test_result.sh helpers (ok, no, eq) and, for the functions
 # that use them, BIN, FA, FX, and JSON_DEFAULT.
 #
 # Provides:
@@ -95,7 +95,13 @@ expect_refusal() {  # [-F] <log> <exit> <exit-label> <label> <pattern> [VAR=valu
     "$@"
   ) >"$log" 2>&1 || rc=$?
   eq "$exit_label" "$want" "$rc"
-  [[ -z "$label" ]] || ok_if "$label" grep -q ${fixed:+"$fixed"} -- "$pattern" "$log"
+  if [[ -n "$label" ]]; then
+    if grep -q ${fixed:+"$fixed"} -- "$pattern" "$log" 2>/dev/null; then
+      ok "$label"
+    else
+      no "$label: '$pattern' not in $log"
+    fi
+  fi
 }
 
 j() {  # jq-style extraction via python: j <py-expr over d> [file]
