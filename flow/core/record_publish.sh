@@ -46,6 +46,19 @@
 #   record_install <staged-file> <dest>  install one file exclusively: non-zero when the copy or
 #                                        the link fails; <dest> joins CREATED once the link
 #                                        succeeded; the private directory never does
+#   record_date_gate <subdir>           the append-only preflight of a records-only driver: set
+#                                        RECORD_DATE (default: today, UTC), DATE and
+#                                        OUT=flow/<subdir>/records/<DATE>, and exit 2 when that
+#                                        directory already holds records. The directory is not
+#                                        created here but by record_publish_dir, so a refused or
+#                                        failed run leaves no empty dated directory behind (unlike
+#                                        flow/lib.sh's new_record_dir, which creates it up front)
+#   record_publish_dir <stage-dir> <record-dir> <name>...
+#                                        a records-only publication: begin, create <record-dir>,
+#                                        install the names in order, then leak-check the published
+#                                        directory (flow/lib.sh's record_leak_guard, in a subshell);
+#                                        on any failure roll back and exit 1, so the driver that
+#                                        publishes nothing but its record needs no wrapper of its own
 
 record_publish_begin() {  # record-dir -- empty the rollback list; note whether the record directory existed
   CREATED=()
@@ -79,4 +92,23 @@ record_install() {  # staged-file dest-pathname -- install exclusively, owning d
   if ! ln -T -- "$tmp" "$dest"; then rm -rf -- "$tmpd"; return 1; fi
   CREATED+=("$dest")
   rm -rf -- "$tmpd" || return 1
+}
+
+record_date_gate() {  # <subdir> -- set RECORD_DATE, DATE and OUT; exit 2 when the dated directory already has records
+  RECORD_DATE="${RECORD_DATE:-$(date -u +%Y-%m-%d)}"
+  DATE="$RECORD_DATE"
+  OUT="$REPO/flow/$1/records/$DATE"
+  if compgen -G "$OUT/*.json" >/dev/null; then
+    die "records already exist in flow/$1/records/$DATE; set RECORD_DATE to a new label (records are append-only evidence)" 2
+  fi
+}
+
+record_publish_dir() {  # stage-dir record-dir name... -- publish a records-only dated directory, or roll it back and exit 1
+  local stage="$1" dir="$2"
+  shift 2
+  record_publish_begin "$dir"
+  if ! { mkdir -p "$dir" && record_publish "$stage" "$dir" "$@" && ( record_leak_guard "$dir" ); }; then
+    record_rollback
+    die "publishing the record failed; nothing was left published, retry the run" 1
+  fi
 }

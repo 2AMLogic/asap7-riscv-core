@@ -1,9 +1,10 @@
 # shellcheck shell=bash
 # Publication fault-injection contract of the dated-record drivers, shared by
-# flow/core/par_test.sh and flow/core/drc_test.sh. Sourced, never executed,
-# once a self-test has built its fixture repository and stub tools: it has no
-# driver of its own. Its name deliberately does not end in _test.sh, so the
-# CI step that runs every `git ls-files '*_test.sh'` skips it.
+# flow/core/par_test.sh, flow/core/drc_test.sh and flow/core/lvs_test.sh.
+# Sourced, never executed, once a self-test has built its fixture repository
+# and stub tools: it has no driver of its own. Its name deliberately does not
+# end in _test.sh, so the CI step that runs every `git ls-files '*_test.sh'`
+# skips it.
 #
 # Every case runs the driver's real entry point with a fault a stubbed tool
 # injects after preflight, and asserts one clause of the rollback contract in
