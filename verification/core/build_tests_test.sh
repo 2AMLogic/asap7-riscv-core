@@ -26,8 +26,7 @@ SELF_REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$SELF_REPO/flow/core/test_result.sh"
 
 SCRATCH="$(mktemp -d "${TMPDIR:-/tmp}/asap7-buildtest.XXXXXX")" || exit 1
-cleanup() { rm -rf "$SCRATCH"; }
-trap cleanup EXIT
+trap 'rm -rf "$SCRATCH"' EXIT
 
 CORE_SRC="$SELF_REPO/verification/core"
 TREE="$SCRATCH/tree"
@@ -227,9 +226,4 @@ eq "every program is returned" "I-add-01,I-jalr-01,M-add-01,C-add-01" "$(printf 
 eq "the shared manifest lists every program" "$SUITE" "$(names "$BUILD/tests/tests.json")"
 
 echo
-if [ "$NBAD" -eq 0 ]; then
-  echo "ALL PASS ($NPASS case(s))"
-  exit 0
-fi
-echo "FAILURES: $NBAD of $((NPASS + NBAD)) case(s)"
-exit 1
+test_summary verification/core/build_tests_test.sh

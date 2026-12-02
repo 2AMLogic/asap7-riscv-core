@@ -207,9 +207,4 @@ PYOPT=-O rejects "-O: lockstep.py rejects one byte over, naming the program" \
 ok_if "-O: lockstep.py writes no hex file for it" test ! -e "$SCRATCH/lock/lockstep-prog.hex"
 
 echo
-if [ "$NBAD" -eq 0 ]; then
-  echo "ALL PASS ($NPASS case(s))"
-  exit 0
-fi
-echo "FAILURES: $NBAD of $((NPASS + NBAD)) case(s)"
-exit 1
+test_summary verification/core/hex_image_test.sh

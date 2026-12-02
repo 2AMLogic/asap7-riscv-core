@@ -292,5 +292,4 @@ else
 fi
 rm -f "$BIN/git" "$BIN/git.moved"
 
-echo "1..$((NPASS + NBAD)) pass=$NPASS fail=$NBAD"
-[[ $NBAD -eq 0 ]]
+test_summary flow/core/drc_test.sh

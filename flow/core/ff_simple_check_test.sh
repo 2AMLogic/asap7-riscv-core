@@ -118,5 +118,4 @@ scenario "rise/fall kind change reports false" false \
 scenario "extra FF table reports false" false \
   A_ASAP7_75t_R:cell_rise:10:cell_fall:10 B_ASAP7_75t_R:cell_rise:10
 
-echo "1..$((NPASS + NBAD)) pass=$NPASS fail=$NBAD"
-[[ "$NBAD" -eq 0 ]]
+test_summary flow/core/ff_simple_check_test.sh

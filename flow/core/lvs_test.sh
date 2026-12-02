@@ -432,5 +432,4 @@ contract_run() {  # <date> <log>: the fixture driver with a matching report, for
 source "$REPO/flow/core/record_publish_contract.sh"
 record_publish_contract contract_run lvs.json "$FX/flow/core/records"
 
-echo "$NPASS passed, $NBAD failed"
-((NBAD == 0))
+test_summary flow/core/lvs_test.sh

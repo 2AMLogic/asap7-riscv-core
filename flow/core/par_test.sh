@@ -75,8 +75,7 @@ if par_request_of cve2_rv32imc_wrapper clk_i >"$req" \
   ok "request template renders to valid JSON"
 else
   no "request template renders to valid JSON"
-  echo "1..$((NPASS + NBAD)) pass=$NPASS fail=$NBAD"
-  exit 1
+  test_summary flow/core/par_test.sh || exit 1
 fi
 
 JSON_DEFAULT="$req"
@@ -799,5 +798,4 @@ CREATED_LIST="$(bash -c 'source "$1"; CREATED=(); record_install "$2" "$3" || ex
 eq "a successful install lists only the final pathname for rollback" "$OWN/rec/a.json" "$CREATED_LIST"
 eq "a successful install leaves no private name behind" "a.json" "$(ls -A "$OWN/rec")"
 
-echo "1..$((NPASS + NBAD)) pass=$NPASS fail=$NBAD"
-[[ "$NBAD" -eq 0 ]]
+test_summary flow/core/par_test.sh

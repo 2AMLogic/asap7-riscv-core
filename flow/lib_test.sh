@@ -161,75 +161,74 @@ recdir() {  # [name=content]...
   printf '%s\n' "$d"
 }
 
-# Run record_leak_guard on $1 in a fresh shell, as the flow scripts call it;
-# combined output in GUARD_OUT, its exit status in GUARD_RC.
-run_guard() {  # dir
-  GUARD_RC=0
-  GUARD_OUT="$(bash -c 'set -euo pipefail; REPO="$1"; source "$REPO_LIB"; record_leak_guard "$2"' \
-    _ "$SELF_REPO" "$1" 2>&1)" || GUARD_RC=$?
+# Run record_leak_guard on <dir> in a fresh shell, as the flow scripts call it,
+# checking its exit status and any required (or, after --not, forbidden) output
+# substrings.
+guard_case() {  # label want-rc dir [must-match... [--not forbid-match...]]
+  local label="$1" want="$2" dir="$3" rc=0 out forbid=0 arg
+  shift 3
+  out="$(bash -c 'set -euo pipefail; REPO="$1"; source "$REPO_LIB"; record_leak_guard "$2"' \
+    _ "$SELF_REPO" "$dir" 2>&1)" || rc=$?
+  if [[ "$rc" -ne "$want" ]]; then
+    no "$label: want rc=$want, got rc=$rc out='${out:0:80}'"
+    return
+  fi
+  for arg in "$@"; do
+    if [[ "$arg" == --not ]]; then
+      forbid=1
+      continue
+    fi
+    if [[ $forbid -eq 0 ]]; then
+      if ! grep -qF -- "$arg" <<<"$out"; then
+        no "$label: missing '$arg' in rc=$rc out='${out:0:80}'"
+        return
+      fi
+    else
+      if grep -qF -- "$arg" <<<"$out"; then
+        no "$label: unexpected '$arg' in rc=$rc out='${out:0:80}'"
+        return
+      fi
+    fi
+  done
+  ok "$label"
 }
 
 CLEAN='{"step":"synth","predicted":true}'
 
-d="$(recdir "synth.json=$CLEAN")"
-run_guard "$d"
-eq "clean *.json, no tool-versions.txt (ff_simple_check.sh's real shape): passes" "0" "$GUARD_RC"
+guard_case "clean *.json, no tool-versions.txt (ff_simple_check.sh's real shape): passes" \
+  0 "$(recdir "synth.json=$CLEAN")"
 
 for root in /home/ /tmp/ /Users/ /root/; do
-  d="$(recdir "synth.json={\"tool\":\"$root bin/tool\"}")"
-  run_guard "$d"
-  if [[ $GUARD_RC -ne 0 ]] && grep -qF 'synth.json' <<<"$GUARD_OUT" \
-     && grep -qF 'leaks an absolute host path' <<<"$GUARD_OUT"; then
-    ok "planted $root dies naming the file"
-  else
-    no "planted $root: rc=$GUARD_RC out='${GUARD_OUT:0:80}'"
-  fi
+  guard_case "planted $root dies naming the file" \
+    1 "$(recdir "synth.json={\"tool\":\"$root bin/tool\"}")" \
+    'synth.json' 'leaks an absolute host path'
 done
 
-d="$(recdir "synth.json=$CLEAN" "tool-versions.txt=klt: klayout-tools==0.9.0")"
-run_guard "$d"
-eq "clean *.json + clean tool-versions.txt: passes" "0" "$GUARD_RC"
+guard_case "clean *.json + clean tool-versions.txt: passes" \
+  0 "$(recdir "synth.json=$CLEAN" "tool-versions.txt=klt: klayout-tools==0.9.0")"
 
-d="$(recdir "synth.json=$CLEAN" "tool-versions.txt=iverilog: /home/ubuntu/bin/iverilog")"
-run_guard "$d"
-if [[ $GUARD_RC -ne 0 ]] && grep -qF 'tool-versions.txt' <<<"$GUARD_OUT" \
-   && grep -qF 'leaks an absolute host path' <<<"$GUARD_OUT"; then
-  ok "leaking tool-versions.txt beside a clean record dies, naming it"
-else
-  no "leaking tool-versions.txt: rc=$GUARD_RC out='${GUARD_OUT:0:80}'"
-fi
+guard_case "leaking tool-versions.txt beside a clean record dies, naming it" \
+  1 "$(recdir "synth.json=$CLEAN" "tool-versions.txt=iverilog: /home/ubuntu/bin/iverilog")" \
+  'tool-versions.txt' 'leaks an absolute host path'
 
 # The guard reads bytes, not JSON structure: a path inside a nested array dies.
-d="$(recdir 'synth.json={"a":["clean",{"b":["/Users/ops/x"]},["/root/y"]]}')"
-run_guard "$d"
-eq "host path only inside a nested array dies" "1" "$GUARD_RC"
+guard_case "host path only inside a nested array dies" \
+  1 "$(recdir 'synth.json={"a":["clean",{"b":["/Users/ops/x"]},["/root/y"]]}')"
 
 # Fails closed: no *.json at all -- including when a tool-versions.txt exists.
-d="$(recdir "tool-versions.txt=klt: klayout-tools==0.9.0")"
-run_guard "$d"
-if [[ $GUARD_RC -ne 0 ]] && grep -qF 'no *.json record' <<<"$GUARD_OUT" \
-   && ! grep -qF 'leaks an absolute host path' <<<"$GUARD_OUT"; then
-  ok "a record dir holding only tool-versions.txt dies with its own reason"
-else
-  no "json-less dir with tool-versions.txt: rc=$GUARD_RC out='${GUARD_OUT:0:80}'"
-fi
+guard_case "a record dir holding only tool-versions.txt dies with its own reason" \
+  1 "$(recdir "tool-versions.txt=klt: klayout-tools==0.9.0")" \
+  'no *.json record' --not 'leaks an absolute host path'
 
-d="$(recdir)"
-run_guard "$d"
-eq "an empty record dir dies too" "1" "$GUARD_RC"
+guard_case "an empty record dir dies too" 1 "$(recdir)"
 
 # Fails closed: a candidate grep cannot read dies rather than passing (grep
 # exits 2; note this case assumes a non-root runner, as chmod 000 is a no-op
 # for root).
 d="$(recdir "synth.json=$CLEAN")"
 chmod 000 "$d/synth.json"
-run_guard "$d"
-if [[ $GUARD_RC -ne 0 ]] && grep -qF 'grep failed' <<<"$GUARD_OUT" \
-   && ! grep -qF 'leaks an absolute host path' <<<"$GUARD_OUT"; then
-  ok "an unreadable record dies with its own reason (grep exit 2)"
-else
-  no "unreadable record: rc=$GUARD_RC out='${GUARD_OUT:0:80}'"
-fi
+guard_case "an unreadable record dies with its own reason (grep exit 2)" \
+  1 "$d" 'grep failed' --not 'leaks an absolute host path'
 
 echo
 echo "# 6. the four-root substitution order: a checkout path tags <asap7-checkout>, never <home>/..."
@@ -259,11 +258,7 @@ make_record() {  # scratch asap7 repo home dest [order]
 
 make_record "$FS" "$FA" "$FR" "$FH" "$FOUT/synth.json"
 eq "checkout under home: tagged <asap7-checkout>" "1" "$(grep -c '<asap7-checkout>' "$FOUT/synth.json")"
-if grep -q '<home>/asap7' "$FOUT/synth.json"; then
-  no "checkout path mis-tagged under <home>"
-else
-  ok "checkout path not mis-tagged <home>/asap7"
-fi
+eq "checkout path not mis-tagged <home>/asap7" "0" "$(grep -c '<home>/asap7' "$FOUT/synth.json" || true)"
 eq "no host root anywhere in the redacted record" "0" "$(grep -cE '/home/|/tmp/|/Users/|/root/' "$FOUT/synth.json")"
 
 # Contrast only: with $ASAP7 after $HOME the same input mis-tags into
@@ -299,8 +294,7 @@ eq "ff pipeline keeps the pinned-sha field" \
 eq "ff pipeline keeps the later-upstream field" \
   "\"later_upstream_check\": \"$FF_UPSTREAM\"," \
   "$(grep -F 'later_upstream_check' "$FOUT/ff-simple-check.json" | sed 's/^ *//')"
-run_guard "$FOUT"
-eq "and the written record passes record_leak_guard" "0" "$GUARD_RC"
+guard_case "and the written record passes record_leak_guard" 0 "$FOUT"
 FF_ERR="$(ff_pipeline "$FS" "$FA" "$FR" "$FH" "$FS/no-such-check.json" "$FF_PIN" "$FF_UPSTREAM" "$FS/missing-ff.json" 2>&1)"
 FF_RC=$?
 if [[ $FF_RC -ne 0 ]] && grep -qF 'no-such-check.json' <<<"$FF_ERR"; then
@@ -327,11 +321,7 @@ eq "flow/core/synth.sh matches the reference" "$WANT" "$(subs_args flow/core/syn
 eq "flow/core/ff_simple_check.sh matches the reference" "$WANT" "$(subs_args flow/core/ff_simple_check.sh)"
 
 for f in flow/core/synth.sh flow/core/ff_simple_check.sh; do
-  if grep -q 'record_leak_guard "\$OUT"' "$SELF_REPO/$f"; then
-    ok "$f calls record_leak_guard on the record dir"
-  else
-    no "$f does not call record_leak_guard"
-  fi
+  ok_if "$f calls record_leak_guard on the record dir" grep -q 'record_leak_guard "\$OUT"' "$SELF_REPO/$f"
 done
 echo
 
@@ -515,5 +505,4 @@ eq "the smoke driver renders the counter's request through the shared writer" \
   "$(grep -F 'par_request "$DUT" clk "$CELL_LIB" >"$W/par.req.json"' "$SELF_REPO/flow/smoke/run.sh" | sed 's/^ *//')"
 
 echo
-echo "flow/lib_test.sh: $NPASS passed, $NBAD failed"
-[[ $NBAD -eq 0 ]]
+test_summary flow/lib_test.sh

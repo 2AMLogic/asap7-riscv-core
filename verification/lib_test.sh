@@ -35,8 +35,7 @@ SELF_REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$SELF_REPO/flow/core/test_result.sh"
 
 SCRATCH="$(mktemp -d "${TMPDIR:-/tmp}/asap7-verify-libtest.XXXXXX")"
-cleanup() { rm -rf "$SCRATCH"; }
-trap cleanup EXIT
+trap 'rm -rf "$SCRATCH"' EXIT
 
 # Run the lib.sh function named $1 on the remaining arguments in a fresh bash
 # that sources the real lib.sh under set -euo pipefail, as run.sh and fv.sh do.
@@ -206,9 +205,4 @@ fv_case "fv.py exit 17 (startup death) fails" 1 python3 17 "$SCRATCH/fv-ok.json"
 fv_case "fv.py exit 0 (unexpected pass) fails" 1 python3 0 "$SCRATCH/fv-ok.json" "$CORE_FP" "fv.py exit 0"
 
 echo
-if [ "$NBAD" -eq 0 ]; then
-  echo "ALL PASS ($NPASS case(s))"
-  exit 0
-fi
-echo "FAILURES: $NBAD of $((NPASS + NBAD)) case(s)"
-exit 1
+test_summary verification/lib_test.sh

@@ -62,15 +62,21 @@ lock "$GOOD" "$SA" "$SB"
 lock "$BAD_LATE" "$SA" "$ZERO"
 lock "$BAD_FIRST" "$ZERO" "$SB"
 
-fetch() {  # <lock> <base-url> <out-dir>; the out-dir is always fetch.sh's $1 --
-  # never its git-ignored default, which a rm -rf would take to. Its output
-  # lands in the scratch dir: wording is not part of the contract under test.
-  local rc=0
-  CVE2_LOCK="$1" CVE2_BASE_URL="$2" "$REPO/flow/core/fetch.sh" "$3" \
-    >"$W/last-run.log" 2>&1 || rc=$?
-  return "$rc"
-}
 show_log() { sed 's/^/        /' "$W/last-run.log"; }
+
+expect_fetch() {  # <want-rc> <label> <lock> <base-url> <out-dir>
+  # The out-dir is always fetch.sh's $1 -- never its git-ignored default,
+  # which a rm -rf would take to. Its output lands in the scratch dir:
+  # wording is not part of the contract under test.
+  local want="$1" label="$2" rc=0
+  CVE2_LOCK="$3" CVE2_BASE_URL="$4" "$REPO/flow/core/fetch.sh" "$5" \
+    >"$W/last-run.log" 2>&1 || rc=$?
+  if [[ $rc -eq $want ]]; then
+    ok "$label"
+  else
+    no "$label: want exit $want, got $rc"; show_log
+  fi
+}
 
 tree_sha() {  # <dir> -> an order-independent content fingerprint, or empty
   # if the directory does not exist; comparing two empties would look equal,
@@ -80,70 +86,34 @@ tree_sha() {  # <dir> -> an order-independent content fingerprint, or empty
 
 echo "# 1. a good lock fetches every file to its upstream-relative path"
 OUT1="$W/out"
-rc=0; fetch "$GOOD" "file://$W/root" "$OUT1" || rc=$?
-if [[ $rc -eq 0 ]]; then
-  ok "success exits 0"
-else
-  no "success exited $rc"; show_log
-fi
+expect_fetch 0 "success exits 0" "$GOOD" "file://$W/root" "$OUT1"
 if [[ -f "$OUT1/rtl/a.sv" && -f "$OUT1/rtl/b.sv" ]]; then
   ok "the out-dir holds both files at their upstream-relative paths"
 else
   no "the out-dir is missing a file:"; show_log; find "$OUT1" 2>/dev/null | sed 's/^/        /'
 fi
-if cmp -s "$OUT1/rtl/a.sv" "$W/root/$COMMIT/rtl/a.sv" \
-   && cmp -s "$OUT1/rtl/b.sv" "$W/root/$COMMIT/rtl/b.sv"; then
-  ok "the fetched contents are the fixtures, byte for byte"
-else
-  no "fetched contents differ from the fixtures"
-fi
+ok_if "the fetched contents are the fixtures, byte for byte" \
+  diff -rq "$OUT1" "$W/root/$COMMIT"
 
 echo
 echo "# 2. a bad pin on the last file fails closed; the good tree survives"
 BEFORE="$(tree_sha "$OUT1")"
-rc=0; fetch "$BAD_LATE" "file://$W/root" "$OUT1" || rc=$?
-if [[ $rc -eq 1 ]]; then
-  ok "a zeroed sha256 exits 1"
-else
-  no "a zeroed sha256 exited $rc"; show_log
-fi
+expect_fetch 1 "a zeroed sha256 exits 1" "$BAD_LATE" "file://$W/root" "$OUT1"
 AFTER="$(tree_sha "$OUT1")"
-if [[ -n "$BEFORE" && "$BEFORE" == "$AFTER" ]]; then
-  ok "the pre-existing out-dir is unchanged after the failure (contents compared)"
-else
-  no "the pre-existing out-dir changed across the failure"
-fi
+eq "the pre-existing out-dir is unchanged after the failure (contents compared)" \
+  "${BEFORE:-<missing>}" "$AFTER"
 
 echo
 echo "# 3. a bad pin on the first file fails closed on a fresh out-dir"
 OUT2="$W/out2"
-rc=0; fetch "$BAD_FIRST" "file://$W/root" "$OUT2" || rc=$?
-if [[ $rc -eq 1 ]]; then
-  ok "a zeroed sha256 on the first file exits 1"
-else
-  no "a zeroed sha256 on the first file exited $rc"; show_log
-fi
-if [[ ! -e "$OUT2" ]]; then
-  ok "no out-dir is created on the failure"
-else
-  no "a fresh out-dir appeared on the failure"
-fi
+expect_fetch 1 "a zeroed sha256 on the first file exits 1" "$BAD_FIRST" "file://$W/root" "$OUT2"
+ok_if "no out-dir is created on the failure" test ! -e "$OUT2"
 
 echo
 echo "# 4. an unreachable base URL fails closed"
 OUT3="$W/out3"
-rc=0; fetch "$GOOD" "file://$W/no-such-root" "$OUT3" || rc=$?
-if [[ $rc -eq 1 ]]; then
-  ok "a download failure exits 1"
-else
-  no "a download failure exited $rc"; show_log
-fi
-if [[ ! -e "$OUT3" ]]; then
-  ok "no out-dir is created on the failure"
-else
-  no "a fresh out-dir appeared on the failure"
-fi
+expect_fetch 1 "a download failure exits 1" "$GOOD" "file://$W/no-such-root" "$OUT3"
+ok_if "no out-dir is created on the failure" test ! -e "$OUT3"
 
 echo
-echo "flow/core/fetch_test.sh: $NPASS passed, $NBAD failed"
-[[ $NBAD -eq 0 ]]
+test_summary flow/core/fetch_test.sh
