@@ -90,7 +90,7 @@ SHA_CELLS=fedcba9876543210fedcba9876543210fedcba98
 FX="$W/repo"
 mkdir -p "$FX/flow/core/records" "$FX/spec" "$FX/layout"
 cp "$REPO/flow/lib.sh" "$REPO/flow/record_lib.py" "$FX/flow/"
-cp "$REPO/flow/core/drc.sh" "$REPO/flow/core/record_publish.sh" "$FX/flow/core/"
+cp "$REPO/flow/core/drc.sh" "$REPO/flow/core/record_publish.sh" "$REPO/flow/core/committed_gds.sh" "$FX/flow/core/"
 chmod +x "$FX/flow/core/drc.sh"
 cat >"$FX/spec/pdk-bringup.md" <<EOF
 | Upstream repo | fake $SHA_UP |
@@ -154,6 +154,22 @@ if grep -q "input pin mismatch" "$out"; then
   ok "moved-input refusal names the pin mismatch"
 else
   no "moved-input refusal names the pin mismatch"
+fi
+
+# A par record that pins no GDS digest is a broken record, refused before
+# anything runs; the refusal names the one pin this driver reads.
+cat >"$FX/flow/core/records/2026-11-22/par.json" <<EOF
+{"core_flow":{"gds":{"path":"layout/cve2_top.gds"}}}
+EOF
+fx_commit "par record without the GDS digest"
+out="$W/nopinsha.err"; rc=0
+( run_drc ) >"$out" 2>&1 || rc=$?
+eq "a par record without core_flow.gds.sha256 refuses (exit 1)" 1 "$rc"
+FX_REV="$(git -C "$FX" rev-parse HEAD)"
+if grep -qF -- "cannot read core_flow.gds.sha256 from flow/core/records/2026-11-22/par.json at ${FX_REV:0:12} (a committed par.json without it is a broken record)" "$out"; then
+  ok "the broken-record refusal names the missing pin and the record"
+else
+  no "the broken-record refusal names the missing pin and the record"
 fi
 
 cat >"$FX/flow/core/records/2026-11-22/par.json" <<EOF

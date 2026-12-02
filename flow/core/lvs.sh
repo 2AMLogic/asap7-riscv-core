@@ -60,6 +60,8 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$REPO/flow/lib.sh"
 # shellcheck source=flow/core/record_publish.sh
 source "$REPO/flow/core/record_publish.sh"
+# shellcheck source=flow/core/committed_gds.sh
+source "$REPO/flow/core/committed_gds.sh"
 TOP=cve2_rv32imc_wrapper
 GDS_PATH=layout/cve2_top.gds
 CELL_LIB=asap7sc7p5t_28
@@ -105,52 +107,20 @@ CDL_SHA="$(sha "$CDL")"
   || die "$CDL_PATH in the checkout is sha256:$CDL_SHA, not the pin $PIN_CDL (spec/pdk-bringup.md)" 2
 
 # ---- mode gate: append-only records, one pinned date ---------------------
-RECORD_DATE="${RECORD_DATE:-$(date -u +%Y-%m-%d)}"
-DATE="$RECORD_DATE"
-OUT="$REPO/flow/core/records/$DATE"
-if compgen -G "$OUT/*.json" >/dev/null; then
-  die "records already exist in flow/core/records/$DATE; set RECORD_DATE to a new label (records are append-only evidence)" 2
-fi
+record_date_gate core
 
 klt_cmd "$PIN_KLT"
 
 setup_scratch corelvs
 
-# ---- input: the committed routed GDS, byte-bound -------------------------
-# Captured once from one Git revision, as flow/core/drc.sh does: the GDS at
-# HEAD, read as a blob, so the bytes hashed for the record are the bytes the
-# deck extracts, and neither read can pick up a layout from a later commit
-# than the routing record below.
-INPUT_REV="$(git -C "$REPO" rev-parse --verify 'HEAD^{commit}')" \
-  || die "cannot resolve HEAD to select the committed GDS" 2
-GDS_REF="$INPUT_REV:$GDS_PATH"
-git -C "$REPO" cat-file -e "$GDS_REF" 2>/dev/null \
-  || die "no committed HEAD:$GDS_PATH to check (T1 item 2 has not landed)" 2
-W="$SCRATCH/work"; mkdir -p "$W"
-GDS_IN="$W/$TOP.gds"
-git -C "$REPO" cat-file blob "$GDS_REF" >"$GDS_IN" \
-  || die "cannot read $GDS_PATH at $INPUT_REV" 1
-[[ -s "$GDS_IN" ]] || die "committed $GDS_PATH is empty" 1
-GDS_SHA="$(sha "$GDS_IN")"
-
-# ---- input pin: the route the newest committed par.json records ----------
-# The record must bind to the GDS the committed place-and-route record pins
-# in core_flow.gds.sha256, and the reference must be routed from the netlist
-# that record pins in core_flow.input_netlist: a re-route (a new par record
-# and a new GDS) cannot leave this LVS record describing a superseded layout,
-# and a netlist from any other route cannot serve as its reference.
-PIN_PAR="$(git -C "$REPO" ls-tree -r --name-only "$INPUT_REV" -- flow/core/records/ \
-  | grep -E '^flow/core/records/[^/]+/par\.json$' | LC_ALL=C sort | tail -n 1)" || true
-[[ -n "$PIN_PAR" ]] || die "no committed flow/core/records/<date>/par.json at HEAD: nothing pins the GDS this run would check" 2
-if ! IFS=$'\t' read -r PIN_GDS_SHA PIN_NL_PATH PIN_NL_SHA <<<"$(git -C "$REPO" cat-file blob "$INPUT_REV:$PIN_PAR" \
-  | python3 -I -c 'import json,sys; c=json.load(sys.stdin)["core_flow"]; print(c["gds"]["sha256"], c["input_netlist"]["path"], c["input_netlist"]["sha256"], sep="\t")' 2>/dev/null)"; then
-  die "cannot read core_flow.gds.sha256 and core_flow.input_netlist from $PIN_PAR at ${INPUT_REV:0:12} (a committed par.json without them is a broken record)" 1
-fi
-[[ -n "$PIN_GDS_SHA" && -n "$PIN_NL_PATH" && -n "$PIN_NL_SHA" ]] \
-  || die "cannot read core_flow.gds.sha256 and core_flow.input_netlist from $PIN_PAR at ${INPUT_REV:0:12} (a committed par.json without them is a broken record)" 1
-if [[ "$PIN_GDS_SHA" != "$GDS_SHA" ]]; then
-  die "input pin mismatch: HEAD:$GDS_PATH is sha256:$GDS_SHA but the newest committed record $PIN_PAR pins sha256:$PIN_GDS_SHA; land the new par record first (run flow/core/par.sh), then rerun this script" 1
-fi
+# ---- input: the committed routed GDS, byte-bound, and the route's pins ---
+# The GDS blob at the resolved commit, never the working tree, bound to the
+# GDS the newest committed par.json pins, as flow/core/drc.sh does
+# (flow/core/committed_gds.sh, which also states why both reads name the
+# captured commit). With --with-netlist the same record's
+# core_flow.input_netlist pins the netlist the reference must have been
+# routed from, so a netlist from any other route cannot serve as it.
+capture_committed_gds --with-netlist
 
 # ---- reference: the routed netlist of that route, through its manifest ---
 # The bundle's manifest names the GDS it was exported against and the input
@@ -331,16 +301,7 @@ record_leak_guard "$STAGE"
 # without replacement, so nothing existing is overwritten and a copy that
 # fails partway leaves no record behind), and a failure removes exactly what
 # this run created.
-record_publish_begin "$OUT"
-publish() {
-  mkdir -p "$OUT" || return 1
-  record_publish "$STAGE" "$OUT" lvs.json tool-versions.txt || return 1
-  ( record_leak_guard "$OUT" ) || return 1
-}
-if ! publish; then
-  record_rollback
-  die "publishing the record failed; nothing was left published, retry the run" 1
-fi
+record_publish_dir "$STAGE" "$OUT" lvs.json tool-versions.txt
 
 # ---- summary ----------------------------------------------------------------
 echo "lvs.sh: records -> flow/core/records/$DATE" >&2

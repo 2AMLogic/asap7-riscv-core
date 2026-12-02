@@ -15,7 +15,9 @@
 # publication invariants in a scratch fixture repository with a stubbed klt
 # (record published with the input pins written, redaction of host paths
 # before anything is published, nothing published by a failed or refused
-# run, the append-only refusal on a second run).
+# run, the append-only refusal on a second run, and nothing of a failed
+# publication left behind when a record copy fails partway or another
+# writer holds a record pathname).
 #
 # ASAP7 is a predictive PDK; nothing here is fabricated or measured, and
 # this script makes no claim about any design.
@@ -158,7 +160,7 @@ SHA_PDK="$(git -C "$FA/asap7_pdk_r1p7" rev-parse HEAD)"
 FX="$W/repo"
 mkdir -p "$FX/flow/core/records" "$FX/spec" "$FX/layout" "$FX/flow/core"
 cp "$REPO/flow/lib.sh" "$REPO/flow/record_lib.py" "$FX/flow/"
-cp "$REPO/flow/core/lvs.sh" "$REPO/flow/core/record_publish.sh" "$FX/flow/core/"
+cp "$REPO/flow/core/lvs.sh" "$REPO/flow/core/record_publish.sh" "$REPO/flow/core/committed_gds.sh" "$FX/flow/core/"
 chmod +x "$FX/flow/core/lvs.sh"
 cat >"$FX/spec/pdk-bringup.md" <<EOF
 | Item | Pin |
@@ -286,6 +288,19 @@ out="$W/pinmove.err"; rc=0
 ( run_lvs ) >"$out" 2>&1 || rc=$?
 eq "a GDS the par pin does not name refuses (exit 1)" 1 "$rc"
 has "moved-input refusal names the pin mismatch" "input pin mismatch" "$out"
+
+# A par record that pins the GDS but no input netlist is a broken record for
+# this driver, which reads both pins from the one record.
+cat >"$FX/flow/core/records/2026-11-22/par.json" <<EOF
+{"core_flow":{"gds":{"path":"layout/cve2_top.gds","sha256":"$GDS_SHA"}}}
+EOF
+fx_commit "par record without the input netlist pins"
+out="$W/nopinnl.err"; rc=0
+( run_lvs ) >"$out" 2>&1 || rc=$?
+eq "a par record without core_flow.input_netlist refuses (exit 1)" 1 "$rc"
+FX_REV="$(git -C "$FX" rev-parse HEAD)"
+has "the broken-record refusal names both pins and the record" \
+  "cannot read core_flow.gds.sha256 and core_flow.input_netlist from flow/core/records/2026-11-22/par.json at ${FX_REV:0:12} (a committed par.json without them is a broken record)" "$out"
 
 cat >"$FX/flow/core/records/2026-11-22/par.json" <<EOF
 {"core_flow":{"gds":{"path":"layout/cve2_top.gds","sha256":"$GDS_SHA"},
@@ -451,6 +466,17 @@ out="$W/retry.out"; rc=0
 eq "the same date records cleanly once the report is valid (exit 0)" 0 "$rc"
 eq "the date holds exactly the two records" "lvs.json tool-versions.txt" \
   "$(ls -A "$REC" | LC_ALL=C sort | tr '\n' ' ' | sed 's/ $//')"
+
+# ---- publication faults: the shared contract ----------------------------------
+# A record copy that fails partway, or a record pathname another writer holds
+# (issue #286), through this driver's real entry point and its stub's
+# STUB_SQUAT_FILE hook: flow/core/record_publish_contract.sh.
+contract_run() {  # <date> <log>: the fixture driver with a matching report, for <date>
+  ( FXDATE="$1" run_lvs ) >"$2" 2>&1
+}
+# shellcheck source=flow/core/record_publish_contract.sh
+source "$REPO/flow/core/record_publish_contract.sh"
+record_publish_contract contract_run lvs.json "$FX/flow/core/records"
 
 echo "$NPASS passed, $NBAD failed"
 ((NBAD == 0))
