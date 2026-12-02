@@ -307,7 +307,7 @@ printf '{"squat.json": true}\n' >"$REC/squat.json"
 # exactly as the driver's call forwards it (flow/lib.sh's die prints that
 # argument). Compared whole, so a dropped or altered status fails here.
 OCCUPIED="lvs.sh: records already exist in flow/core/records/$FXDATE; set RECORD_DATE to a new label (records are append-only evidence) 2"
-expect_refusal "$W/exists.err" 2 "records already existing for the date refuse (exit 2)" "" "" run_lvs
+expect_run "$W/exists.err" 2 "records already existing for the date refuse (exit 2)" run_lvs
 ok_if "the occupied-date refusal is the whole diagnostic line ending in the status 2" \
   grep -Fx -- "$OCCUPIED" "$W/exists.err"
 rm "$REC/squat.json"
@@ -318,9 +318,9 @@ REQ="$W/lvs-request.json"
 JSON_DEFAULT="$REC/lvs.json"
 QUOTED_FA="$W/chip\"rev"
 cp -a "$FA" "$QUOTED_FA"
-out="$W/ok.out"; rc=0
-( FA="$QUOTED_FA" STUB_REQ_COPY="$REQ" run_lvs ) >"$out" 2>&1 || rc=$?
-eq "a usable report records cleanly with a quote in the checkout path (exit 0)" 0 "$rc"
+out="$W/ok.out"
+expect_run "$out" 0 "a usable report records cleanly with a quote in the checkout path (exit 0)" \
+  FA="$QUOTED_FA" STUB_REQ_COPY="$REQ" run_lvs
 if [[ -s "$REQ" ]]; then
   eq "the request names the LVS schema" klt.lvs.request/1 "$(j 'd["schema"]' "$REQ")"
   eq "the request names the KLayout engine" klayout "$(j 'd["engine"]' "$REQ")"
@@ -381,7 +381,7 @@ else
 fi
 
 # ---- append-only: a second run for the same date refuses ----------------------
-expect_refusal "$W/again.err" 2 "a second run for the same date refuses (exit 2)" "" "" run_lvs
+expect_run "$W/again.err" 2 "a second run for the same date refuses (exit 2)" run_lvs
 ok_if "the second-run refusal is the same whole diagnostic line ending in the status 2" \
   grep -Fx -- "$OCCUPIED" "$W/again.err"
 rm -rf "$REC"
@@ -402,14 +402,12 @@ bad_report "a report about another reference" "the routed netlist" STUB_REF_SHA=
 bad_report "a report whose reference is not gate-level" "expected 'gate-level-verilog'" STUB_FORM=plain-element
 bad_report "a report that does not echo the bulk policy" "the recorded policy" STUB_POLICY='{"nmos":"VDD","pmos":"VSS"}'
 bad_report "a report that does not disclose the bulk tie" "not disclosed" STUB_NO_BULK=1
-expect_refusal "$W/leak.err" 1 "a report leaking a host path refuses (exit 1)" "" "" STUB_LEAK=1 run_lvs
+expect_run "$W/leak.err" 1 "a report leaking a host path refuses (exit 1)" STUB_LEAK=1 run_lvs
 ok_if "the leaking run published no record" test ! -e "$REC/lvs.json"
 
 # A mismatch is a usable verdict (the expected first core outcome): it publishes
 # with its status carried through, not refused as inconclusive.
-out="$W/mismatch.out"; rc=0
-( STUB_STATUS=mismatch run_lvs ) >"$out" 2>&1 || rc=$?
-eq "a mismatch report is recorded (exit 0)" 0 "$rc"
+expect_run "$W/mismatch.out" 0 "a mismatch report is recorded (exit 0)" STUB_STATUS=mismatch run_lvs
 if [[ -s "$REC/lvs.json" ]]; then
   eq "the mismatch status is carried through" mismatch "$(j 'd["status"]')"
 else
@@ -422,11 +420,9 @@ expect_refusal "$W/kltfail.err" 1 "a klt lvs application error refuses (exit 1)"
 ok_if "the failed klt run published no record" test ! -e "$REC/lvs.json"
 
 # ---- a usable report after the refused ones still records ----------------------
-out="$W/retry.out"; rc=0
-( run_lvs ) >"$out" 2>&1 || rc=$?
-eq "the same date records cleanly once the report is valid (exit 0)" 0 "$rc"
+expect_run "$W/retry.out" 0 "the same date records cleanly once the report is valid (exit 0)" run_lvs
 eq "the date holds exactly the two records" "lvs.json tool-versions.txt" \
-  "$(ls -A "$REC" | LC_ALL=C sort | tr '\n' ' ' | sed 's/ $//')"
+  "$(dir_entries "$REC")"
 
 # ---- publication faults: the shared contract ----------------------------------
 # A record copy that fails partway, or a record pathname another writer holds

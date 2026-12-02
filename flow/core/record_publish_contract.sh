@@ -25,9 +25,9 @@
 # of a plain redirect in the dated directory (same umask and default ACL).
 #
 # Needs the caller's W (its scratch directory), BIN (its stub directory, on
-# the driver's PATH) and the assertion helpers ok, no, eq and ok_if. Every dated
-# directory it creates is removed on return, so the records root is as the
-# caller left it.
+# the driver's PATH), the assertion helpers ok, no, eq and ok_if, and
+# dir_entries (from flow/core/core_test_lib.sh). Every dated directory it
+# creates is removed on return, so the records root is as the caller left it.
 #
 # Provides:
 #   record_publish_contract <run> <record-json> <records-root> [<preserved>]
@@ -55,17 +55,14 @@ exec "$REAL_CAT" "\$@"
 STUB
   chmod +x "$BIN/cat"
 
-  dated() {  # <date>: every entry of the dated directory, hidden names included
-    ls -A "$root/$1" 2>/dev/null | LC_ALL=C sort | tr '\n' ' ' | sed 's/ $//'
-  }
   after_failure() {  # <date> <entries> <label>: what a failed run left in the dated directory, and elsewhere
-    eq "$3: the dated directory holds exactly those entries, hidden names included" "$2" "$(dated "$1")"
+    eq "$3: the dated directory holds exactly those entries, hidden names included" "$2" "$(dir_entries "$root/$1")"
     [[ -z "$preserved" ]] || "$preserved" "$3"
   }
   retry_date() {  # <label> <date>: once the fault is cleared, the same date publishes both records
     rc=0; "$run" "$2" "$W/retry_$2.err" || rc=$?
     eq "$1: the same date retries cleanly" 0 "$rc"
-    eq "$1: the retried date holds exactly the two records" "$record tool-versions.txt" "$(dated "$2")"
+    eq "$1: the retried date holds exactly the two records" "$record tool-versions.txt" "$(dir_entries "$root/$2")"
   }
 
   # A record copy that fails partway.
@@ -112,7 +109,7 @@ STUB
   rc=0; "$run" 2026-12-13 "$W/dirsquat.err" || rc=$?
   eq "a directory at tool-versions.txt: record mode exits 1" 1 "$rc"
   eq "a directory at tool-versions.txt: it gains no file" "inner" \
-    "$(ls -A "$squat" | tr '\n' ' ' | sed 's/ $//')"
+    "$(dir_entries "$squat")"
   eq "a directory at tool-versions.txt: its own file is untouched" "keep-me" "$(cat "$squat/inner")"
   after_failure 2026-12-13 "tool-versions.txt" "a directory at tool-versions.txt"
   rm "$squat/inner"; rmdir "$squat"

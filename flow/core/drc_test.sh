@@ -154,7 +154,7 @@ fx_commit "records already exist for the date"
 # exactly as the driver's call forwards it (flow/lib.sh's die prints that
 # argument). Compared whole, so a dropped or altered status fails here.
 OCCUPIED="drc.sh: records already exist in flow/core/records/$FXDATE; set RECORD_DATE to a new label (records are append-only evidence) 2"
-expect_refusal "$W/exists.err" 2 "records already existing for the date refuse (exit 2)" "" "" run_drc
+expect_run "$W/exists.err" 2 "records already existing for the date refuse (exit 2)" run_drc
 ok_if "the occupied-date refusal is the whole diagnostic line ending in the status 2" \
   grep -Fx -- "$OCCUPIED" "$W/exists.err"
 rm "$FX/flow/core/records/$FXDATE/squat.json"
@@ -176,10 +176,9 @@ print(json.dumps({
 }))
 PY
 )"
-out="$W/ok.out"; rc=0
 args="$W/drc-args"; mkdir -p "$args"
-( STUB_ARGS_DIR="$args" STUB_REPORT_JSON="$VALID_REPORT" run_drc ) >"$out" 2>&1 || rc=$?
-eq "a usable report records cleanly (exit 0)" 0 "$rc"
+expect_run "$W/ok.out" 0 "a usable report records cleanly (exit 0)" \
+  STUB_ARGS_DIR="$args" STUB_REPORT_JSON="$VALID_REPORT" run_drc
 eq "klt drc receives the KLayout engine" klayout "$(cat "$args/engine" 2>/dev/null)"
 eq "klt drc expects decision 0012's category count" 267 "$(cat "$args/expect-rule-categories" 2>/dev/null)"
 eq "klt drc receives the JSON format" json "$(cat "$args/format" 2>/dev/null)"
@@ -210,7 +209,7 @@ eq "tool-versions records the spec asap7sc7p5t_28 pin" "$SHA_CELLS" \
   "$(sed -n 's/^asap7sc7p5t_28:[[:space:]]\{1,\}//p' "$TV")"
 
 # ---- append-only: a second run for the same date refuses ----------------------
-expect_refusal "$W/again.err" 2 "a second run for the same date refuses (exit 2)" "" "" run_drc
+expect_run "$W/again.err" 2 "a second run for the same date refuses (exit 2)" run_drc
 ok_if "the second-run refusal is the same whole diagnostic line ending in the status 2" \
   grep -Fx -- "$OCCUPIED" "$W/again.err"
 
@@ -218,7 +217,7 @@ ok_if "the second-run refusal is the same whole diagnostic line ending in the st
 LEAK_REPORT="${VALID_REPORT/\"status\": \"violations\"/\"status\": \"violations\", \"file\": \"/home/leak/x.gds\"}"
 rm -rf "$FX/flow/core/records/$FXDATE"
 fx_commit "date directory free for the leak probe" >/dev/null 2>&1 || true
-expect_refusal "$W/leak.err" 1 "a report leaking a host path refuses (exit 1)" "" "" \
+expect_run "$W/leak.err" 1 "a report leaking a host path refuses (exit 1)" \
   STUB_REPORT_JSON="$LEAK_REPORT" run_drc
 ok_if "the leaking run published no record" test ! -e "$FX/flow/core/records/$FXDATE/drc.json"
 
@@ -270,10 +269,10 @@ fi
 STUB
 chmod +x "$BIN/git"
 GITARGS="$W/moved.gitargs"; : >"$GITARGS"
-out="$W/moved.out"; rc=0
-( REAL_GIT="$REAL_GIT" STUB_REPO="$FX" STUB_NEXT_REV="$NEXT_REV" STUB_GIT_LOG="$GITARGS" \
-    STUB_REPORT_JSON="$VALID_REPORT" run_drc ) >"$out" 2>&1 || rc=$?
-eq "a checkout advancing after the input commit is resolved records cleanly (exit 0)" 0 "$rc"
+expect_run "$W/moved.out" 0 \
+  "a checkout advancing after the input commit is resolved records cleanly (exit 0)" \
+  REAL_GIT="$REAL_GIT" STUB_REPO="$FX" STUB_NEXT_REV="$NEXT_REV" STUB_GIT_LOG="$GITARGS" \
+  STUB_REPORT_JSON="$VALID_REPORT" run_drc
 eq "the fixture checkout advanced to the later commit during the run" "$NEXT_REV" "$(git -C "$FX" rev-parse HEAD)"
 eq "both GDS reads name the captured commit" 2 \
   "$(grep -c -- " $FX_HEAD:layout/cve2_top.gds\$" "$GITARGS")"
