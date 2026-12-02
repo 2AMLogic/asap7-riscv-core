@@ -31,8 +31,9 @@ for project in "$primary" "$separate" "$separate_linked"; do
   hooks="$project/.loom/hooks"
   mkdir -p "$hooks"
   cp "$repo/.loom/hooks/hook-wiring.sh" "$hooks/"
-  # An echo of the payload proves dispatch, even on a noexec temp filesystem.
-  ln -s "$(type -P cat)" "$hooks/gh-front-env.sh"
+  # Invoke cat by its own name so multicall implementations can dispatch it.
+  printf '%s\n' '#!/bin/sh' 'exec cat' > "$hooks/gh-front-env.sh"
+  chmod +x "$hooks/gh-front-env.sh"
 done
 
 for project in "$linked" "$separate" "$separate_linked"; do
