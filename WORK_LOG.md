@@ -7,6 +7,8 @@ triage role. Newest first.
 
 ### 2026-12-02
 
+- **PR #375**: refactor(flow): share par.sh's date gate, drop lvs.sh's JSON unpack
+- **Issue #373** (closed): Use record_date_gate in flow/core/par.sh and drop redundant Python JSON unpack calls in flow/core/lvs.sh
 - **PR #370**: refactor: extract shared core self-test helpers into core_test_lib.sh
 - **Issue #365** (closed): Share duplicated fixture setup, refusal, and JSON helpers across par_test.sh, drc_test.sh, and lvs_test.sh
 - **PR #369**: refactor(flow): share SIMPLE FF record writer between driver and test
