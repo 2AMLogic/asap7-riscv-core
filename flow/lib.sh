@@ -58,6 +58,10 @@
 #                                        the klt place-and-route request both flow drivers send (the
 #                                        smoke flow's counter, the core wrapper), on stdout, with
 #                                        <toplevel>_synth.v as its netlist
+#   lvs_request <layout> <top> <netlist> [pin-order-cdl]
+#                                        write the klt LVS request to stdout. A routed Verilog
+#                                        netlist needs the cell CDL for pin order. A direct CDL
+#                                        reference needs only the netlist and top.
 
 die() { echo "$(basename "$0"): $*" >&2; exit "${2:-2}"; }
 
@@ -328,4 +332,26 @@ par_request() {  # toplevel clock-port cell-lib -- the klt place-and-route reque
  "output_dbu_um":0.00025,
  "seed":1,"target_stage":"route"}
 EOF
+}
+
+lvs_request() {
+  python3 -I - "$1" "$2" "$3" "${4:-}" <<'PY'
+import json
+import sys
+
+layout, top, netlist, pin_order_cdl = sys.argv[1:]
+reference = {"netlist": netlist, "top": top}
+if pin_order_cdl:
+    reference["form"] = "gate-level-verilog"
+    reference["pin_order_files"] = [pin_order_cdl]
+
+request = {
+    "schema": "klt.lvs.request/1",
+    "engine": "klayout",
+    "layout": {"file": layout, "deck": "asap7", "top": top},
+    "reference": reference,
+    "options": {"finfet_bulk": {"nmos": "VSS", "pmos": "VDD"}, "flatten_layout": True},
+}
+print(json.dumps(request))
+PY
 }

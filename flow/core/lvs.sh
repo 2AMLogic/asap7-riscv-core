@@ -201,12 +201,7 @@ cp "$EXPORT/$REF_NAME" "$W/$REF_NAME" || die "cannot copy the routed netlist int
 # The compare has no deadline: an expired options.compare_timeout_s yields
 # status "inconclusive", which is no verdict and is refused below.
 echo "lvs.sh: comparing $GDS_PATH (sha256:$GDS_SHA) against the routed netlist $REF_NAME (sha256:$REF_SHA)" >&2
-cat >"$W/lvs.req.json" <<EOF
-{"schema":"klt.lvs.request/1","engine":"klayout",
-  "layout":{"file":"$GDS_IN","deck":"asap7","top":"$TOP"},
-  "reference":{"netlist":"$W/$REF_NAME","form":"gate-level-verilog","top":"$TOP","pin_order_files":["$CDL"]},
-  "options":{"finfet_bulk":{"nmos":"VSS","pmos":"VDD"},"flatten_layout":true}}
-EOF
+lvs_request "$GDS_IN" "$TOP" "$W/$REF_NAME" "$CDL" >"$W/lvs.req.json"
 rc=0
 "${KLT[@]}" lvs "$W/lvs.req.json" --format json >"$SCRATCH/lvs.out" 2>"$SCRATCH/lvs.err" || rc=$?
 if ! python3 -I "$REPO/flow/record_lib.py" usable "$SCRATCH/lvs.out"; then
