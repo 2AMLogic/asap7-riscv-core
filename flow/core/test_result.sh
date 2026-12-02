@@ -13,9 +13,7 @@
 # the others.
 #
 # Provides:
-#   NPASS, NBAD        the counters, both 0 once sourced. A self-test runs
-#                      every case, reports the two in its last lines and
-#                      exits non-zero when NBAD is non-zero.
+#   NPASS, NBAD        the counters, both 0 once sourced.
 #   ok <label>         counts a pass and prints `ok   - <label>`.
 #   no <label>         counts a failure and prints `not ok - <label>`.
 #   eq <label> <want> <got>
@@ -27,6 +25,9 @@
 #                      ok when the command exits 0, else no. For a check that
 #                      is one command (a grep, a cmp, a test), in place of the
 #                      five-line if/else that repeats the label twice.
+#   test_summary <name>
+#                      prints `<name>: <NPASS> passed, <NBAD> failed` and
+#                      returns 0 when NBAD is 0, else 1.
 #
 # Nothing here stops the calling script or writes anywhere but stdout.
 
@@ -43,4 +44,9 @@ eq() {  # label want got
 ok_if() {  # label command... : ok when the command exits 0
   local label="$1"; shift
   if "$@"; then ok "$label"; else no "$label"; fi
+}
+
+test_summary() {  # name : print the totals and return non-zero if any failed
+  echo "$1: $NPASS passed, $NBAD failed"
+  [[ $NBAD -eq 0 ]]
 }

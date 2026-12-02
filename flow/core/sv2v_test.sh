@@ -64,13 +64,9 @@ run_ensure() {  # tree -> the two pins on stdout; exit status as a caller sees
 }
 
 expect_fail() {  # label tree want-substring [nopipefail]
-  local out err rc
+  local out err rc=0
   err="$2/run.err"
-  if [[ "${4:-}" == nopipefail ]]; then
-    out="$(env NO_PIPEFAIL=1 bash "$2/drive.sh" "$2" "$2/stub" "$2/build" 2>"$err")"; rc=$?
-  else
-    out="$(bash "$2/drive.sh" "$2" "$2/stub" "$2/build" 2>"$err")"; rc=$?
-  fi
+  out="$(NO_PIPEFAIL="${4:+1}" run_ensure "$2" 2>"$err")" || rc=$?
   if [[ $rc -eq 1 && -z "$out" ]] && grep -q "$3" "$err"; then
     ok "$1"
   else
@@ -125,15 +121,10 @@ expect_fail "no sha: exits 1 naming the sha pin" "$NOSHA" "no sha256"
 
 echo
 echo "# 6. sv2v.sh stays self-contained: no lib.sh sourced, no foreign failure helper"
-if bash -n "$SELF_REPO/flow/core/sv2v.sh"; then ok "bash -n parses sv2v.sh"
-else no "bash -n fails on sv2v.sh"; fi
-if grep -q 'die' "$SELF_REPO/flow/core/sv2v.sh"; then
-  no "sv2v.sh mentions a foreign failure helper (die)"
-else ok "no die in sv2v.sh"; fi
-if grep -Eq '^[[:space:]]*(\.|source)[[:space:]].*lib\.sh' "$SELF_REPO/flow/core/sv2v.sh"; then
-  no "sv2v.sh sources a lib.sh"
-else ok "sv2v.sh sources no lib.sh"; fi
+ok_if "bash -n parses sv2v.sh" bash -n "$SELF_REPO/flow/core/sv2v.sh"
+eq "no die in sv2v.sh" "0" "$(grep -c 'die' "$SELF_REPO/flow/core/sv2v.sh" || true)"
+eq "sv2v.sh sources no lib.sh" "0" \
+  "$(grep -cE '^[[:space:]]*(\.|source)[[:space:]].*lib\.sh' "$SELF_REPO/flow/core/sv2v.sh" || true)"
 
 echo
-echo "flow/core/sv2v_test.sh: $NPASS passed, $NBAD failed"
-[[ $NBAD -eq 0 ]]
+test_summary flow/core/sv2v_test.sh
