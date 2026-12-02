@@ -11,7 +11,9 @@
 # and publication invariants in a
 # scratch fixture repository with stubbed router/provenance tools (--check
 # against HEAD:layout/cve2_top.gds even on a dirty working tree, response
-# validation in both modes, staging + leak-guarding records before publishing
+# validation in both modes, the shared record-date gate (an occupied date
+# refuses record mode and is never consulted by --check), staging +
+# leak-guarding records before publishing
 # outputs, record publication that leaves nothing of the run behind when a
 # copy fails partway or another writer holds a record pathname, and the
 # --check --export bundle: routed DEF and routed Verilog published with a
@@ -242,6 +244,41 @@ STUB_GDS_CONTENT="committed-gds-v1" STUB_RESPONSE_JSON="$VALID_RESP" \
   run_par bash "$FX/flow/core/par.sh" "$FA" --check >"$W/dirtyheadmatch.err" 2>&1 || rc=$?
 eq "--check with dirty working tree exits 0 when router matches HEAD" 0 "$rc"
 eq "--check leaves dirty working-tree layout untouched" "router-gds-v2" "$(cat "$FX/layout/cve2_top.gds")"
+
+# 3b. The record date is the shared date gate's (flow/core/record_publish.sh,
+# as drc.sh and lvs.sh use it): a second record run for the now-occupied
+# fixture date refuses with exit 2 and the diagnostic alone -- no status
+# appended, unlike DRC and LVS -- and --check, which writes no record, neither
+# selects a date nor is refused for one: it passes against the matching
+# committed GDS under the same occupied RECORD_DATE, and never calls `date`
+# when RECORD_DATE is unset. The whole line is compared, so an appended status
+# fails here.
+expect_refusal "$W/occupied.err" 2 "a second record run for an occupied date refuses (exit 2)" "" "" \
+  RECORD_DATE=2026-11-22 STUB_GDS_CONTENT="second-run-gds" "STUB_RESPONSE_JSON=$VALID_RESP" \
+  run_par bash "$FX/flow/core/par.sh" "$FA"
+ok_if "the occupied-date refusal is the whole diagnostic line, no status appended" \
+  grep -Fx -- "par.sh: records already exist in flow/core/records/2026-11-22; set RECORD_DATE to a new label (records are append-only evidence)" \
+  "$W/occupied.err"
+eq "the refused second run leaves the layout it found" "router-gds-v2" "$(cat "$FX/layout/cve2_top.gds")"
+eq "the refused second run leaves the date's records as they were" "par.json tool-versions.txt" \
+  "$(ls -A "$FX/flow/core/records/2026-11-22" | LC_ALL=C sort | tr '\n' ' ' | sed 's/ $//')"
+rc=0
+RECORD_DATE=2026-11-22 STUB_GDS_CONTENT="committed-gds-v1" STUB_RESPONSE_JSON="$VALID_RESP" \
+  run_par bash "$FX/flow/core/par.sh" "$FA" --check >"$W/occupiedcheck.err" 2>&1 || rc=$?
+eq "--check under an occupied RECORD_DATE exits 0 when the GDS matches HEAD" 0 "$rc"
+REAL_DATE="$(command -v date)"
+cat >"$BIN/date" <<'STUB'
+#!/usr/bin/env bash
+: >"$STUB_DATE_CALLED"
+exec "$REAL_DATE" "$@"
+STUB
+chmod +x "$BIN/date"
+rc=0
+REAL_DATE="$REAL_DATE" STUB_DATE_CALLED="$W/date-called" STUB_GDS_CONTENT="committed-gds-v1" STUB_RESPONSE_JSON="$VALID_RESP" \
+  run_par env -u RECORD_DATE bash "$FX/flow/core/par.sh" "$FA" --check >"$W/checknodate.err" 2>&1 || rc=$?
+rm "$BIN/date"
+eq "--check with no RECORD_DATE set exits 0" 0 "$rc"
+ok_if "--check selects no record date (never calls date)" test ! -e "$W/date-called"
 
 # Restore clean working-tree layout for the rejected-run suite.
 git -C "$FX" checkout -q -- layout/cve2_top.gds

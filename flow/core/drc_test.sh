@@ -149,7 +149,14 @@ expect_refusal "$W/wrongdeck.err" 1 "a deck file that is not the pin refuses (ex
 mkdir -p "$FX/flow/core/records/$FXDATE"
 printf '{"squat.json": true}\n' >"$FX/flow/core/records/$FXDATE/squat.json"
 fx_commit "records already exist for the date"
+# The refusal is flow/core/record_publish.sh's shared date gate, and the whole
+# line is this driver's contract: the diagnostic with the status 2 appended,
+# exactly as the driver's call forwards it (flow/lib.sh's die prints that
+# argument). Compared whole, so a dropped or altered status fails here.
+OCCUPIED="drc.sh: records already exist in flow/core/records/$FXDATE; set RECORD_DATE to a new label (records are append-only evidence) 2"
 expect_refusal "$W/exists.err" 2 "records already existing for the date refuse (exit 2)" "" "" run_drc
+ok_if "the occupied-date refusal is the whole diagnostic line ending in the status 2" \
+  grep -Fx -- "$OCCUPIED" "$W/exists.err"
 rm "$FX/flow/core/records/$FXDATE/squat.json"
 fx_commit "date directory free again"
 
@@ -204,6 +211,8 @@ eq "tool-versions records the spec asap7sc7p5t_28 pin" "$SHA_CELLS" \
 
 # ---- append-only: a second run for the same date refuses ----------------------
 expect_refusal "$W/again.err" 2 "a second run for the same date refuses (exit 2)" "" "" run_drc
+ok_if "the second-run refusal is the same whole diagnostic line ending in the status 2" \
+  grep -Fx -- "$OCCUPIED" "$W/again.err"
 
 # ---- a leaking report publishes nothing ----------------------------------------
 LEAK_REPORT="${VALID_REPORT/\"status\": \"violations\"/\"status\": \"violations\", \"file\": \"/home/leak/x.gds\"}"

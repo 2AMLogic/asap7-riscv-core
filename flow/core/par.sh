@@ -139,14 +139,14 @@ klt_cmd "$PIN_KLT"
 setup_scratch corepar
 
 # ---- mode gate: immutable --check baseline or append-only precheck ----------
-# Pin RECORD_DATE once so a run crossing UTC midnight checks and writes the
-# same directory, and defer creating $OUT until the staged record passes every
-# check so a rejected run leaves neither a partial record dir nor a replaced
-# layout behind. Capture HEAD once so the reference GDS, netlist and P&R
-# record come from the same commit even if the checkout advances mid-run.
-RECORD_DATE="${RECORD_DATE:-$(date -u +%Y-%m-%d)}"
-DATE="$RECORD_DATE"
-OUT="$REPO/flow/core/records/$DATE"
+# Record mode takes its date from the shared gate (flow/core/record_publish.sh,
+# the same selection and occupied-directory refusal as drc.sh and lvs.sh,
+# refusing with exit 2 and the diagnostic alone) and defers creating $OUT
+# until the staged record passes every check, so a rejected run leaves
+# neither a partial record dir nor a replaced layout behind. --check writes
+# no record: it selects no date and is never refused for one. Capture HEAD
+# once so the reference GDS, netlist and P&R record come from the same commit
+# even if the checkout advances mid-run.
 INPUT_REV="$(git -C "$REPO" rev-parse --verify 'HEAD^{commit}')" \
   || die "cannot resolve HEAD to select the committed routing inputs" 2
 if [[ $CHECK == 1 ]]; then
@@ -158,9 +158,7 @@ if [[ $CHECK == 1 ]]; then
   [[ -s "$COMMITTED_GDS" ]] \
     || die "committed HEAD:layout/cve2_top.gds is empty" 2
 else
-  if compgen -G "$OUT/*.json" >/dev/null; then
-    die "records already exist in flow/core/records/$DATE; set RECORD_DATE to a new label (records are append-only evidence)"
-  fi
+  record_date_gate core
 fi
 
 # ---- input: the committed gate-level netlist -----------------------------
