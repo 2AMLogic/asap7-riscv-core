@@ -107,7 +107,10 @@ CDL_SHA="$(sha "$CDL")"
   || die "$CDL_PATH in the checkout is sha256:$CDL_SHA, not the pin $PIN_CDL (spec/pdk-bringup.md)" 2
 
 # ---- mode gate: append-only records, one pinned date ---------------------
-record_date_gate core
+# The shared date gate (flow/core/record_publish.sh) with this driver's
+# refusal forwarded as it has always been emitted: the diagnostic, then the
+# status 2 (flow/lib.sh's die prints it).
+record_date_gate core 2
 
 klt_cmd "$PIN_KLT"
 
@@ -128,7 +131,14 @@ capture_committed_gds --with-netlist
 # netlist on disk must hash to the manifest's digest. The verified bytes are
 # then copied into scratch and hashed again, so the reference hash in the
 # record is the hash of the bytes the tool compared.
-if ! REF_JSON="$(python3 -I - "$EXPORT/manifest.json" "$EXPORT" "$TOP" "$GDS_SHA" "$PIN_NL_PATH" "$PIN_NL_SHA" <<'PY'
+# The validator hands back the verified digest and the bundle revision in one
+# line, digest first and a colon between: the digest is 64 hex digits and
+# cannot hold a colon, so the first colon is the boundary however many colons,
+# tabs or embedded newlines the revision carries, and splitting once on it is
+# lossless where a line-oriented read would keep only the revision's first
+# line. The command substitution strips trailing newlines, as the JSON
+# unpack it replaces did.
+if ! REF_ROW="$(python3 -I - "$EXPORT/manifest.json" "$EXPORT" "$TOP" "$GDS_SHA" "$PIN_NL_PATH" "$PIN_NL_SHA" <<'PY'
 import hashlib, json, os, sys
 
 manifest, export, top, gds_sha, nl_path, nl_sha = sys.argv[1:7]
@@ -169,14 +179,14 @@ except OSError as e:
     fail(f"cannot read the routed netlist {path}: {e}")
 if h.hexdigest() != want:
     fail(f"the routed netlist {top}.v is sha256:{h.hexdigest()}, not the manifest's sha256:{want}")
-print(json.dumps({"netlist": top + ".v", "sha256": want, "input_rev": m.get("input_rev")}))
+print(want, m.get("input_rev"), sep=":")
 PY
 )"; then
   exit 2
 fi
-REF_NAME="$(python3 -I -c 'import json,sys; print(json.loads(sys.argv[1])["netlist"])' "$REF_JSON")"
-REF_SHA="$(python3 -I -c 'import json,sys; print(json.loads(sys.argv[1])["sha256"])' "$REF_JSON")"
-EXPORT_REV="$(python3 -I -c 'import json,sys; print(json.loads(sys.argv[1])["input_rev"])' "$REF_JSON")"
+REF_NAME="$TOP.v"
+REF_SHA="${REF_ROW%%:*}"
+EXPORT_REV="${REF_ROW#*:}"
 cp "$EXPORT/$REF_NAME" "$W/$REF_NAME" || die "cannot copy the routed netlist into scratch" 1
 [[ "$(sha "$W/$REF_NAME")" == "$REF_SHA" ]] \
   || die "the routed netlist changed while it was being copied: rerun flow/core/par.sh --check --export" 1

@@ -13,10 +13,11 @@
 # report validation (deck pin, layout and reference hashes, reference form,
 # echoed bulk policy and its disclosure, a verdict), and the staging +
 # publication invariants in a scratch fixture repository with a stubbed klt
-# (record published with the input pins written, redaction of host paths
-# before anything is published, nothing published by a failed or refused
-# run, the append-only refusal on a second run, and nothing of a failed
-# publication left behind when a record copy fails partway or another
+# (record published with the input pins written, the bundle revision carried
+# through its single handoff with an embedded newline intact, redaction of
+# host paths before anything is published, nothing published by a failed or
+# refused run, the append-only refusal on a second run, and nothing of a
+# failed publication left behind when a record copy fails partway or another
 # writer holds a record pathname).
 #
 # ASAP7 is a predictive PDK; nothing here is fabricated or measured, and
@@ -173,7 +174,10 @@ EXPORT="$W/export"; mkdir -p "$EXPORT"
 printf 'module %s; endmodule\n' "$TOP" >"$EXPORT/$TOP.v"
 REF_SHA="$(sha256sum "$EXPORT/$TOP.v" | cut -d' ' -f1)"
 printf 'stub def\n' >"$EXPORT/$TOP.def"
-BUNDLE_REV="0000000000000000000000000000000000000000"
+# The revision reaches the record through one handoff from the manifest
+# validator, so the fixture pins it lossless: an embedded newline, a colon
+# and a tab all survive into the published lvs.json.
+BUNDLE_REV=$'first\nsecond:\tend'
 NL_PATH=flow/core/records/2026-11-20/netlist.v
 NL_SHA="$(printf 'stub synthesized netlist\n' | sha256sum | cut -d' ' -f1)"
 cat >"$W/manifest.py" <<'PY'
@@ -298,7 +302,14 @@ cp "$W/keep.v" "$EXPORT/$TOP.v"
 
 mkdir -p "$REC"
 printf '{"squat.json": true}\n' >"$REC/squat.json"
+# The refusal is flow/core/record_publish.sh's shared date gate, and the whole
+# line is this driver's contract: the diagnostic with the status 2 appended,
+# exactly as the driver's call forwards it (flow/lib.sh's die prints that
+# argument). Compared whole, so a dropped or altered status fails here.
+OCCUPIED="lvs.sh: records already exist in flow/core/records/$FXDATE; set RECORD_DATE to a new label (records are append-only evidence) 2"
 expect_refusal "$W/exists.err" 2 "records already existing for the date refuse (exit 2)" "" "" run_lvs
+ok_if "the occupied-date refusal is the whole diagnostic line ending in the status 2" \
+  grep -Fx -- "$OCCUPIED" "$W/exists.err"
 rm "$REC/squat.json"
 fx_commit "date directory free again" >/dev/null 2>&1 || true
 
@@ -338,7 +349,8 @@ eq "the report's reference hash is the bundle's routed netlist" "$REF_SHA" "$(j 
 eq "the record names the par record that pins the GDS" "flow/core/records/2026-11-22/par.json" \
   "$(j 'd["core_flow"]["input_pin"]["record"]')"
 eq "the record pins the routed netlist by sha256" "$REF_SHA" "$(j 'd["core_flow"]["reference"]["sha256"]')"
-eq "the record names the routed netlist's bundle revision" "$BUNDLE_REV" "$(j 'd["core_flow"]["reference"]["routed_export"]["input_rev"]')"
+eq "the record carries the bundle revision exactly: an embedded newline, colon and tab survive the handoff" \
+  "$BUNDLE_REV" "$(j 'd["core_flow"]["reference"]["routed_export"]["input_rev"]')"
 eq "the record pins the CDL by sha256" "$CDL_SHA" "$(j 'd["core_flow"]["pin_order_source"]["sha256"]')"
 eq "the report's status is carried through unfiltered" match "$(j 'd["status"]')"
 eq "the report's layout path is redacted to the scratch tag" "<scratch>/work/$TOP.gds" "$(j 'd["layout"]')"
@@ -363,6 +375,8 @@ fi
 
 # ---- append-only: a second run for the same date refuses ----------------------
 expect_refusal "$W/again.err" 2 "a second run for the same date refuses (exit 2)" "" "" run_lvs
+ok_if "the second-run refusal is the same whole diagnostic line ending in the status 2" \
+  grep -Fx -- "$OCCUPIED" "$W/again.err"
 rm -rf "$REC"
 
 # ---- a report that is not the acceptance check publishes nothing -----------------

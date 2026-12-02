@@ -63,7 +63,10 @@ PIN_DECK="$(spec_pin 'equal to the pinned hash' 'sha256:[0-9a-f]\{64\}' 1)" || e
 EXPECT_CATEGORIES=267
 
 # ---- mode gate: append-only records, one pinned date ---------------------
-record_date_gate core
+# The shared date gate (flow/core/record_publish.sh) with this driver's
+# refusal forwarded as it has always been emitted: the diagnostic, then the
+# status 2 (flow/lib.sh's die prints it).
+record_date_gate core 2
 
 klt_cmd "$PIN_KLT"
 setup_scratch coredrc
