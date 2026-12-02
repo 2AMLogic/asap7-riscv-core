@@ -30,10 +30,8 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 
 # shellcheck source=flow/core/test_result.sh
 source "$REPO/flow/core/test_result.sh"
-
-has() {  # label pattern file
-  if grep -q -- "$2" "$3" 2>/dev/null; then ok "$1"; else no "$1: '$2' not in $3"; fi
-}
+# shellcheck source=flow/core/core_test_lib.sh
+source "$REPO/flow/core/core_test_lib.sh"
 
 TOP=cve2_rv32imc_wrapper
 W="$(mktemp -d "${TMPDIR:-/tmp}/asap7-lvstest.XXXXXX")" || exit 1
@@ -41,20 +39,8 @@ cleanup() { rm -rf "$W"; }
 trap cleanup EXIT
 
 # ---- fixture tools ------------------------------------------------------------
-BIN="$W/bin"; mkdir -p "$BIN"
-cat >"$BIN/uvx" <<'STUB'
-#!/usr/bin/env bash
-set -euo pipefail
-case "$*" in
-  *--version*) echo "uvx 0.0-stub" ;;
-  *py7zr.__version__*) echo "1.0-stub" ;;
-  *) cat >/dev/null ;;
-esac
-STUB
-cat >"$BIN/yosys" <<'STUB'
-#!/usr/bin/env bash
-echo "Yosys 0.67-stub"
-STUB
+BIN="$W/bin"
+write_tool_stubs
 # The stub answers `version`, and for `lvs <request> --format json` it
 # copies the request to $STUB_REQ_COPY, writes a report whose layout,
 # reference, pin-order and option fields echo the request and whose hashes
@@ -141,20 +127,14 @@ PY
 fi
 exit 2
 STUB
-chmod +x "$BIN/uvx" "$BIN/yosys" "$BIN/stub-klt"
+chmod +x "$BIN/stub-klt"
 
 # ---- fixture checkout at the pins ---------------------------------------------
 FA="$W/asap7"
 mkdir -p "$FA/asap7sc7p5t_28/CDL/LVS" "$FA/asap7_pdk_r1p7"
 printf '.SUBCKT stub cell CDL\n' >"$FA/asap7sc7p5t_28/CDL/LVS/asap7sc7p5t_28_R.cdl"
 CDL_SHA="$(sha256sum "$FA/asap7sc7p5t_28/CDL/LVS/asap7sc7p5t_28_R.cdl" | cut -d' ' -f1)"
-for sub in "$FA/asap7sc7p5t_28" "$FA/asap7_pdk_r1p7" "$FA"; do
-  git init -q "$sub"
-  git -C "$sub" -c user.email=t@t -c user.name=t commit -q --allow-empty -m pin
-done
-SHA_UP="$(git -C "$FA" rev-parse HEAD)"
-SHA_CELLS="$(git -C "$FA/asap7sc7p5t_28" rev-parse HEAD)"
-SHA_PDK="$(git -C "$FA/asap7_pdk_r1p7" rev-parse HEAD)"
+init_asap7_fixture
 
 # ---- fixture repository ----------------------------------------------------------
 FX="$W/repo"
@@ -183,10 +163,6 @@ cat >"$FX/spec/core.md" <<EOF
   \`sha256:$DECK_SHA\`
 EOF
 
-fx_commit() {  # commit the fixture working tree
-  git -C "$FX" add -A
-  git -C "$FX" -c user.email=t@t -c user.name=t commit -q -m "$1"
-}
 git init -q "$FX"
 fx_commit "empty fixture"
 
@@ -243,20 +219,6 @@ run_lvs() {  # the fixture driver with the stub klt, the bundle and the pinned k
     PATH="$BIN:$PATH" bash "$FX/flow/core/lvs.sh" "$FA" "$EXPORT"
 }
 REC="$FX/flow/core/records/$FXDATE"
-
-# expect_refusal <log> <exit> <exit-label> <label> <pattern> [VAR=value...] <command...>:
-# runs the driver to <log> with the VAR=value knobs exported, and asserts it
-# exits <exit>; an empty <label> skips the check that the log names <pattern>.
-expect_refusal() {
-  local log="$1" want="$2" exit_label="$3" label="$4" pattern="$5"; shift 5
-  local kv rc=0
-  (
-    while [[ $# -gt 1 && "$1" == *=* ]]; do kv="$1"; export "${kv?}"; shift; done
-    "$@"
-  ) >"$log" 2>&1 || rc=$?
-  eq "$exit_label" "$want" "$rc"
-  [[ -z "$label" ]] || has "$label" "$pattern" "$log"
-}
 
 # ---- refusals (nothing written) --------------------------------------------------
 expect_refusal "$W/usage.err" 2 "a missing export directory refuses (exit 2)" \
@@ -342,9 +304,7 @@ fx_commit "date directory free again" >/dev/null 2>&1 || true
 
 # ---- happy path with the stub klt ---------------------------------------------
 REQ="$W/lvs-request.json"
-j() {  # jq-style extraction via python: j <py-expr over d> [file]
-  python3 -I -c "import json,sys; d=json.load(open(sys.argv[1])); print($1)" "${2:-$REC/lvs.json}"
-}
+JSON_DEFAULT="$REC/lvs.json"
 out="$W/ok.out"; rc=0
 ( STUB_REQ_COPY="$REQ" run_lvs ) >"$out" 2>&1 || rc=$?
 eq "a usable report records cleanly (exit 0)" 0 "$rc"
@@ -395,7 +355,8 @@ if grep -q "klt:" "$REC/tool-versions.txt" && grep -q "pinned_lvs_deck:" "$REC/t
 else
   no "tool-versions carries the shared klt row, the deck pin row and the reference row"
 fi
-has "the summary names the status and the power-connectivity status" "power_connectivity.status=unchecked" "$out"
+ok_if "the summary names the status and the power-connectivity status" \
+  grep -q -- "power_connectivity.status=unchecked" "$out"
 
 # ---- append-only: a second run for the same date refuses ----------------------
 expect_refusal "$W/again.err" 2 "a second run for the same date refuses (exit 2)" "" "" run_lvs

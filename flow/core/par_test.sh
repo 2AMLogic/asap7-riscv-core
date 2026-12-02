@@ -35,6 +35,8 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 
 # shellcheck source=flow/core/test_result.sh
 source "$REPO/flow/core/test_result.sh"
+# shellcheck source=flow/core/core_test_lib.sh
+source "$REPO/flow/core/core_test_lib.sh"
 
 W="$(mktemp -d "${TMPDIR:-/tmp}/asap7-partest.XXXXXX")"
 cleanup() { rm -rf "$W"; }
@@ -43,21 +45,18 @@ trap cleanup EXIT
 PAR="$REPO/flow/core/par.sh"
 
 # ---- refusals (nothing written before the checkout gate) -------------------
-out="$W/usage.err"; rc=0
-( env -u ASAP7_DIR bash "$PAR" ) >"$out" 2>&1 || rc=$?
-eq "no argument and no ASAP7_DIR refuses (exit 2)" 2 "$rc"
+expect_refusal "$W/usage.err" 2 "no argument and no ASAP7_DIR refuses (exit 2)" "" "" \
+  env -u ASAP7_DIR bash "$PAR"
 
-out="$W/notgit.err"; rc=0
-( env -u ASAP7_DIR bash "$PAR" "$W" ) >"$out" 2>&1 || rc=$?
-eq "a directory that is not a git checkout refuses (exit 2)" 2 "$rc"
-ok_if "non-checkout refusal names the git check" grep -q "not a git checkout" "$W/notgit.err"
+expect_refusal "$W/notgit.err" 2 "a directory that is not a git checkout refuses (exit 2)" \
+  "non-checkout refusal names the git check" "not a git checkout" \
+  env -u ASAP7_DIR bash "$PAR" "$W"
 
 git init -q "$W/wrongpin"
 git -C "$W/wrongpin" -c user.email=t@t -c user.name=t commit -q --allow-empty -m x
-out="$W/wrongpin.err"; rc=0
-( env -u ASAP7_DIR bash "$PAR" "$W/wrongpin" ) >"$out" 2>&1 || rc=$?
-eq "a checkout at the wrong pin refuses (exit 2)" 2 "$rc"
-ok_if "wrong-pin refusal names the spec pin" grep -q "spec/pdk-bringup.md pins" "$W/wrongpin.err"
+expect_refusal "$W/wrongpin.err" 2 "a checkout at the wrong pin refuses (exit 2)" \
+  "wrong-pin refusal names the spec pin" "spec/pdk-bringup.md pins" \
+  env -u ASAP7_DIR bash "$PAR" "$W/wrongpin"
 
 # ---- the request template's invariants --------------------------------------
 # Render the request through the shared writer both flow drivers call
@@ -78,9 +77,7 @@ else
   exit 1
 fi
 
-j() {  # jq-style extraction via python: j <py-expr over d> [file]
-  python3 -I -c "import json,sys; d=json.load(open(sys.argv[1])); print($1)" "${2:-$req}"
-}
+JSON_DEFAULT="$req"
 
 eq "floorplan utilisation is decision 0004's 60%" "60" "$(j 'd["floorplan"]["utilization_pct"]')"
 eq "floorplan aspect ratio is decision 0004's 1.0" "1.0" "$(j 'd["floorplan"]["aspect_ratio"]')"
@@ -117,28 +114,8 @@ eq "counter clock port is the counter's clk" "clk" "$(j 'd["constraints"]["clock
 eq "counter cell library is the same RVT overlay key" "asap7sc7p5t_28_R" "$(j 'd["pdk"]["cell_library"]' "$creq")"
 
 # ---- verification & publication invariants (PDK-free fixture repo) ----------
-BIN="$W/bin"; mkdir -p "$BIN"
-cat >"$BIN/uvx" <<'STUB'
-#!/usr/bin/env bash
-set -euo pipefail
-case "$*" in
-  *--version*) echo "uvx 0.0-stub" ;;
-  *py7zr.__version__*) echo "1.0-stub" ;;
-  *)
-    cat >/dev/null
-    dest="${*: -2:1}"
-    mkdir -p "$dest"
-    for g in AO INVBUF OA SEQ SIMPLE; do
-      printf 'library (stub_%s) {\n  cell (C_%s) {}\n}\n' "$g" "$g" \
-        >"$dest/asap7sc7p5t_${g}_RVT_SS_nldm_stub.lib"
-    done
-    ;;
-esac
-STUB
-cat >"$BIN/yosys" <<'STUB'
-#!/usr/bin/env bash
-echo "Yosys 0.67-stub"
-STUB
+BIN="$W/bin"
+write_tool_stubs --extract-ss
 cat >"$BIN/openroad" <<'STUB'
 #!/usr/bin/env bash
 echo "${STUB_OPENROAD_VERSION:-26Q3-1510-g6cb3f2b704}"
@@ -171,7 +148,7 @@ if [[ "${1:-}" == "place-and-route" ]]; then
 fi
 exit 2
 STUB
-chmod +x "$BIN/uvx" "$BIN/yosys" "$BIN/openroad" "$BIN/stub-klt"
+chmod +x "$BIN/openroad" "$BIN/stub-klt"
 
 # Minimal pinned ASAP7 checkout + submodules matching the fixture spec.
 FA="$W/asap7"
@@ -188,13 +165,7 @@ printf 'stubcellgds' >"$FA/asap7sc7p5t_28/GDS/asap7sc7p5t_28_R_220121a.gds"
 printf 'VERSION 5.8 ;\n' >"$FA/asap7sc7p5t_28/techlef_misc/asap7_tech_1x_201209.lef"
 printf '# layermap\n' >"$FA/asap7_pdk_r1p7/cdslib/asap7_TechLib_10/asap7_fromAPR.layermap"
 
-for sub in "$FA/asap7sc7p5t_28" "$FA/asap7_pdk_r1p7" "$FA"; do
-  git init -q "$sub"
-  git -C "$sub" -c user.email=t@t -c user.name=t commit -q --allow-empty -m pin
-done
-SHA_UP="$(git -C "$FA" rev-parse HEAD)"
-SHA_CELLS="$(git -C "$FA/asap7sc7p5t_28" rev-parse HEAD)"
-SHA_PDK="$(git -C "$FA/asap7_pdk_r1p7" rev-parse HEAD)"
+init_asap7_fixture
 
 FX="$W/repo"
 mkdir -p "$FX/flow/core/records/2026-11-20" "$FX/spec" "$FX/layout"
@@ -213,8 +184,7 @@ printf 'module cve2_rv32imc_wrapper(input clk_i);\nendmodule\n' \
   >"$FX/flow/core/records/2026-11-20/netlist.v"
 
 git init -q "$FX"
-git -C "$FX" add .
-git -C "$FX" -c user.email=t@t -c user.name=t commit -q -m "fixture without committed layout"
+fx_commit "fixture without committed layout"
 
 VALID_RESP='{"status":"ok","stage_reached":"route","power":{"pdn":true,"tapcell_master":"TAPCELL_ASAP7_75t_R"}}'
 
@@ -225,16 +195,15 @@ run_par() {  # extra env/args: runs $FX/flow/core/par.sh with stubbed tools
 # 1. --check refuses (exit 2) when HEAD has no committed layout, even if an
 # untracked layout/cve2_top.gds exists in the working tree.
 printf 'untracked-only' >"$FX/layout/cve2_top.gds"
-rc=0
-STUB_GDS_CONTENT="untracked-only" STUB_RESPONSE_JSON="$VALID_RESP" \
-  run_par bash "$FX/flow/core/par.sh" "$FA" --check >"$W/uncommitted.err" 2>&1 || rc=$?
-eq "--check with only an untracked layout/cve2_top.gds refuses (exit 2)" 2 "$rc"
-ok_if "--check refusal names HEAD:layout/cve2_top.gds" grep -q "HEAD:layout/cve2_top.gds" "$W/uncommitted.err"
+expect_refusal "$W/uncommitted.err" 2 \
+  "--check with only an untracked layout/cve2_top.gds refuses (exit 2)" \
+  "--check refusal names HEAD:layout/cve2_top.gds" "HEAD:layout/cve2_top.gds" \
+  STUB_GDS_CONTENT="untracked-only" STUB_RESPONSE_JSON="$VALID_RESP" \
+  run_par bash "$FX/flow/core/par.sh" "$FA" --check
 
 # Commit the baseline layout at HEAD.
 printf 'committed-gds-v1' >"$FX/layout/cve2_top.gds"
-git -C "$FX" add layout/cve2_top.gds
-git -C "$FX" -c user.email=t@t -c user.name=t commit -q -m "commit baseline layout"
+fx_commit "commit baseline layout" layout/cve2_top.gds
 
 # 2. Clean baseline: --check passes when regenerated GDS matches HEAD and response is valid.
 rm -f "$W/seen.req.json"
@@ -418,8 +387,7 @@ printf '{"core_flow":{"input_netlist":{"path":"flow/core/records/2026-11-03/netl
   >"$FX/flow/core/records/2026-11-21/par.json"
 printf '{"core_flow":{"input_netlist":{"path":"flow/core/records/2026-11-20/netlist.v","sha256":"%s"}}}\n' "$NL_SHA" \
   >"$FX/flow/core/records/2026-11-22/par.json"
-git -C "$FX" add flow/core/records/2026-11-21/par.json flow/core/records/2026-11-22/par.json
-git -C "$FX" -c user.email=t@t -c user.name=t commit -q -m "commit two par records"
+fx_commit "commit two par records" flow/core/records/2026-11-21/par.json flow/core/records/2026-11-22/par.json
 rm -f "$W/seen10b.sha"
 rc=0
 STUB_GDS_CONTENT="committed-gds-v1" STUB_RESPONSE_JSON="$VALID_RESP" \
@@ -434,8 +402,7 @@ mkdir -p "$FX/flow/core/records/2026-11-24"
 printf 'module cve2_rv32imc_wrapper_resynth(input clk_i);\nendmodule\n' \
   >"$FX/flow/core/records/2026-11-24/netlist.v"
 NEW_NL_SHA="$(sha256sum "$FX/flow/core/records/2026-11-24/netlist.v" | cut -d' ' -f1)"
-git -C "$FX" add flow/core/records/2026-11-24/netlist.v
-git -C "$FX" -c user.email=t@t -c user.name=t commit -q -m "commit newer netlist"
+fx_commit "commit newer netlist" flow/core/records/2026-11-24/netlist.v
 rm -f "$W/seen10c.sha"
 rc=0
 STUB_GDS_CONTENT="committed-gds-v1" STUB_RESPONSE_JSON="$VALID_RESP" \
@@ -468,8 +435,7 @@ if grep -q "$NEW_NL_SHA" "$FX/flow/core/records/2026-12-01/par.json" \
 else
   no "the refreshed par.json pins the new input"
 fi
-git -C "$FX" add flow/core/records/2026-12-01 layout/cve2_top.gds
-git -C "$FX" -c user.email=t@t -c user.name=t commit -q -m "commit refreshed record and layout"
+fx_commit "commit refreshed record and layout" flow/core/records/2026-12-01 layout/cve2_top.gds
 rc=0
 STUB_GDS_CONTENT="router-gds-v4" STUB_RESPONSE_JSON="$VALID_RESP" \
   run_par bash "$FX/flow/core/par.sh" "$FA" --check >"$W/pin_rematch.err" 2>&1 || rc=$?
@@ -479,13 +445,12 @@ eq "--check exits 0 again once the newest par.json re-pins the input" 0 "$rc"
 # --check fails closed instead of silently skipping the pin comparison.
 mkdir -p "$FX/flow/core/records/2026-12-02"
 printf '{"note":"not a par record"}\n' >"$FX/flow/core/records/2026-12-02/par.json"
-git -C "$FX" add flow/core/records/2026-12-02/par.json
-git -C "$FX" -c user.email=t@t -c user.name=t commit -q -m "commit broken par record"
-rc=0
-STUB_GDS_CONTENT="router-gds-v4" STUB_RESPONSE_JSON="$VALID_RESP" \
-  run_par bash "$FX/flow/core/par.sh" "$FA" --check >"$W/pin_broken.err" 2>&1 || rc=$?
-eq "--check fails closed on a par.json without core_flow.input_netlist" 1 "$rc"
-ok_if "broken-record refusal names the par.json" grep -q "2026-12-02/par.json" "$W/pin_broken.err"
+fx_commit "commit broken par record" flow/core/records/2026-12-02/par.json
+expect_refusal "$W/pin_broken.err" 1 \
+  "--check fails closed on a par.json without core_flow.input_netlist" \
+  "broken-record refusal names the par.json" "2026-12-02/par.json" \
+  STUB_GDS_CONTENT="router-gds-v4" STUB_RESPONSE_JSON="$VALID_RESP" \
+  run_par bash "$FX/flow/core/par.sh" "$FA" --check
 
 # 11. --export (issue #283): --check --export <dir> publishes the routed DEF,
 # the matching routed Verilog and a provenance manifest as one directory, only
@@ -496,13 +461,9 @@ ok_if "broken-record refusal names the par.json" grep -q "2026-12-02/par.json" "
 mkdir -p "$FX/flow/core/records/2026-12-03"
 printf '{"core_flow":{"input_netlist":{"path":"flow/core/records/2026-11-24/netlist.v","sha256":"%s"}}}\n' "$NEW_NL_SHA" \
   >"$FX/flow/core/records/2026-12-03/par.json"
-git -C "$FX" add flow/core/records/2026-12-03/par.json
-git -C "$FX" -c user.email=t@t -c user.name=t commit -q -m "commit good pin record"
+fx_commit "commit good pin record" flow/core/records/2026-12-03/par.json
 FX_HEAD="$(git -C "$FX" rev-parse HEAD)"
 
-mj() {  # mj <export-dir> <py-expr over m>: one value from a bundle's manifest.json
-  python3 -I -c "import json,sys; m=json.load(open(sys.argv[1]+'/manifest.json',encoding='utf-8')); print($2)" "$1"
-}
 bundle_consistent() {  # <dir>: every artifacts row matches the bytes on disk, and vice versa
   python3 -I - "$1" <<'PY'
 import hashlib, json, os, sys
@@ -521,23 +482,20 @@ PY
 
 # Refusals: --export without --check, without a value, and onto an existing
 # destination are all exit 2; the existing-destination one fires before routing.
-rc=0
-run_par bash "$FX/flow/core/par.sh" "$FA" --export "$W/exp-nocheck" >"$W/exp_nocheck.err" 2>&1 || rc=$?
-eq "--export without --check refuses (exit 2)" 2 "$rc"
-ok_if "no-check export refusal names --check" grep -q "rerun with --check" "$W/exp_nocheck.err"
+expect_refusal "$W/exp_nocheck.err" 2 "--export without --check refuses (exit 2)" \
+  "no-check export refusal names --check" "rerun with --check" \
+  run_par bash "$FX/flow/core/par.sh" "$FA" --export "$W/exp-nocheck"
 ok_if "no-check export refusal publishes nothing" test ! -e "$W/exp-nocheck"
 
-rc=0
-run_par bash "$FX/flow/core/par.sh" "$FA" --check --export >"$W/exp_noval.err" 2>&1 || rc=$?
-eq "--export without a directory argument refuses (exit 2)" 2 "$rc"
+expect_refusal "$W/exp_noval.err" 2 "--export without a directory argument refuses (exit 2)" "" "" \
+  run_par bash "$FX/flow/core/par.sh" "$FA" --check --export
 
 mkdir -p "$W/exp-taken"
 rm -f "$W/seen11r.sha"
-rc=0
-STUB_GDS_CONTENT="router-gds-v4" STUB_RESPONSE_JSON="$VALID_RESP" STUB_NETLIST_SEEN="$W/seen11r.sha" \
-  run_par bash "$FX/flow/core/par.sh" "$FA" --check --export "$W/exp-taken" >"$W/exp_taken.err" 2>&1 || rc=$?
-eq "--export to an existing destination refuses (exit 2)" 2 "$rc"
-ok_if "existing-destination refusal names the destination" grep -q "already exists" "$W/exp_taken.err"
+expect_refusal "$W/exp_taken.err" 2 "--export to an existing destination refuses (exit 2)" \
+  "existing-destination refusal names the destination" "already exists" \
+  STUB_GDS_CONTENT="router-gds-v4" STUB_RESPONSE_JSON="$VALID_RESP" STUB_NETLIST_SEEN="$W/seen11r.sha" \
+  run_par bash "$FX/flow/core/par.sh" "$FA" --check --export "$W/exp-taken"
 ok_if "existing-destination refusal fires before routing" test ! -e "$W/seen11r.sha"
 
 # Successful export after normal scratch cleanup: the run's TMPDIR is a
@@ -569,13 +527,13 @@ fi
 eq "export holds exactly the DEF, the routed Verilog and the manifest" \
    "cve2_rv32imc_wrapper.def cve2_rv32imc_wrapper.v manifest.json" \
    "$(ls "$EXP" | LC_ALL=C sort | tr '\n' ' ' | sed 's/ $//')"
-eq "manifest schema_version is 1" "1" "$(mj "$EXP" 'm["schema_version"]')"
-eq "manifest top_cell is the wrapper" "cve2_rv32imc_wrapper" "$(mj "$EXP" 'm["top_cell"]')"
-eq "manifest input_rev is the fixture's HEAD commit" "$FX_HEAD" "$(mj "$EXP" 'm["input_rev"]')"
-eq "manifest input_netlist path is the routed input" "flow/core/records/2026-11-24/netlist.v" "$(mj "$EXP" 'm["input_netlist"]["path"]')"
-eq "manifest input_netlist sha256 is the routed input" "$NEW_NL_SHA" "$(mj "$EXP" 'm["input_netlist"]["sha256"]')"
-eq "manifest gds path is the committed layout" "layout/cve2_top.gds" "$(mj "$EXP" 'm["gds"]["path"]')"
-eq "manifest gds sha256 is the byte-compared GDS" "$(printf '%s' 'router-gds-v4' | sha256sum | cut -d' ' -f1)" "$(mj "$EXP" 'm["gds"]["sha256"]')"
+eq "manifest schema_version is 1" "1" "$(j 'd["schema_version"]' "$EXP/manifest.json")"
+eq "manifest top_cell is the wrapper" "cve2_rv32imc_wrapper" "$(j 'd["top_cell"]' "$EXP/manifest.json")"
+eq "manifest input_rev is the fixture's HEAD commit" "$FX_HEAD" "$(j 'd["input_rev"]' "$EXP/manifest.json")"
+eq "manifest input_netlist path is the routed input" "flow/core/records/2026-11-24/netlist.v" "$(j 'd["input_netlist"]["path"]' "$EXP/manifest.json")"
+eq "manifest input_netlist sha256 is the routed input" "$NEW_NL_SHA" "$(j 'd["input_netlist"]["sha256"]' "$EXP/manifest.json")"
+eq "manifest gds path is the committed layout" "layout/cve2_top.gds" "$(j 'd["gds"]["path"]' "$EXP/manifest.json")"
+eq "manifest gds sha256 is the byte-compared GDS" "$(printf '%s' 'router-gds-v4' | sha256sum | cut -d' ' -f1)" "$(j 'd["gds"]["sha256"]' "$EXP/manifest.json")"
 ok_if "manifest artifact rows match the exported bytes, with nothing unlisted" bundle_consistent "$EXP"
 
 # An ODB produced by the pinned run accompanies the DEF; without one, the
@@ -642,10 +600,9 @@ exec "$REAL_SHA256SUM" "$@"
 STUB
 chmod +x "$BIN/sha256sum"
 EXP_SHA="$W/exp-checksum"
-rc=0
-REAL_SHA256SUM="$REAL_SHA256SUM" STUB_GDS_CONTENT="router-gds-v4" STUB_RESPONSE_JSON="$VALID_RESP" \
-  run_par bash "$FX/flow/core/par.sh" "$FA" --check --export "$EXP_SHA" >"$W/exp_checksum.err" 2>&1 || rc=$?
-eq "an unreadable routed GDS checksum fails the export" 1 "$rc"
+expect_refusal "$W/exp_checksum.err" 1 "an unreadable routed GDS checksum fails the export" "" "" \
+  REAL_SHA256SUM="$REAL_SHA256SUM" STUB_GDS_CONTENT="router-gds-v4" STUB_RESPONSE_JSON="$VALID_RESP" \
+  run_par bash "$FX/flow/core/par.sh" "$FA" --check --export "$EXP_SHA"
 ok_if "checksum failure publishes nothing" test ! -e "$EXP_SHA"
 rm "$BIN/sha256sum"
 rc=0
@@ -657,11 +614,11 @@ eq "the export can be retried after checksum failure" 0 "$rc"
 # rename -- fails the export, removes the staging directory and leaves the
 # squatter untouched.
 EXP4="$W/exp-raced"
-rc=0
-STUB_GDS_CONTENT="router-gds-v4" STUB_RESPONSE_JSON="$VALID_RESP" STUB_MKDIR_AT="$EXP4" \
-  run_par bash "$FX/flow/core/par.sh" "$FA" --check --export "$EXP4" >"$W/exp_raced.err" 2>&1 || rc=$?
-eq "--check --export exits 1 when the destination appears mid-run" 1 "$rc"
-ok_if "mid-run destination failure names the destination" grep -q "the destination exists" "$W/exp_raced.err"
+expect_refusal "$W/exp_raced.err" 1 \
+  "--check --export exits 1 when the destination appears mid-run" \
+  "mid-run destination failure names the destination" "the destination exists" \
+  STUB_GDS_CONTENT="router-gds-v4" STUB_RESPONSE_JSON="$VALID_RESP" STUB_MKDIR_AT="$EXP4" \
+  run_par bash "$FX/flow/core/par.sh" "$FA" --check --export "$EXP4"
 if compgen -G "$EXP4.export.*" >/dev/null; then
   no "a failed export leaves no staging directory behind"
 else
@@ -729,10 +686,9 @@ fi
 # Retry: the failed attempt left the destination free, so the retry at the
 # same path publishes the bundle.
 EXP5="$W/exp-retry"
-rc=0
-STUB_GDS_CONTENT="router-gds-mismatch" STUB_RESPONSE_JSON="$VALID_RESP" \
-  run_par bash "$FX/flow/core/par.sh" "$FA" --check --export "$EXP5" >"$W/exp_retryfail.err" 2>&1 || rc=$?
-eq "a failed export attempt exits 1" 1 "$rc"
+expect_refusal "$W/exp_retryfail.err" 1 "a failed export attempt exits 1" "" "" \
+  STUB_GDS_CONTENT="router-gds-mismatch" STUB_RESPONSE_JSON="$VALID_RESP" \
+  run_par bash "$FX/flow/core/par.sh" "$FA" --check --export "$EXP5"
 ok_if "the failed attempt leaves the destination free" test ! -e "$EXP5"
 rc=0
 STUB_GDS_CONTENT="router-gds-v4" STUB_RESPONSE_JSON="$VALID_RESP" \
@@ -783,11 +739,11 @@ REAL_GIT="$(command -v git)" STUB_REPO="$FX" STUB_NEXT_REV="$NEXT_REV" \
   run_par bash "$FX/flow/core/par.sh" "$FA" --check --export "$EXP_MOVED" >"$W/exp_head_moved.err" 2>&1 || rc=$?
 eq "fixture HEAD advanced during export" "$NEXT_REV" "$(git -C "$FX" rev-parse HEAD)"
 eq "export succeeds with the original reference after HEAD advances" 0 "$rc"
-manifest_rev="$(mj "$EXP_MOVED" 'm["input_rev"]')"
+manifest_rev="$(j 'd["input_rev"]' "$EXP_MOVED/manifest.json")"
 eq "export records the commit that supplied the reference GDS" "$FX_HEAD" "$manifest_rev"
 eq "export GDS digest matches the blob at the manifest's input_rev" \
   "$(git -C "$FX" show "$manifest_rev:layout/cve2_top.gds" | sha256sum | cut -d' ' -f1)" \
-  "$(mj "$EXP_MOVED" 'm["gds"]["sha256"]')"
+  "$(j 'd["gds"]["sha256"]' "$EXP_MOVED/manifest.json")"
 
 # No staging directory survives any export path in this section.
 if compgen -G "$W/exp*.export.*" >/dev/null; then

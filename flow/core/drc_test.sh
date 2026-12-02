@@ -25,26 +25,16 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 
 # shellcheck source=flow/core/test_result.sh
 source "$REPO/flow/core/test_result.sh"
+# shellcheck source=flow/core/core_test_lib.sh
+source "$REPO/flow/core/core_test_lib.sh"
 
 W="$(mktemp -d "${TMPDIR:-/tmp}/asap7-drctest.XXXXXX")" || exit 1
 cleanup() { rm -rf "$W"; }
 trap cleanup EXIT
 
 # ---- fixture repository ------------------------------------------------------
-BIN="$W/bin"; mkdir -p "$BIN"
-cat >"$BIN/uvx" <<'STUB'
-#!/usr/bin/env bash
-set -euo pipefail
-case "$*" in
-  *--version*) echo "uvx 0.0-stub" ;;
-  *py7zr.__version__*) echo "1.0-stub" ;;
-  *) cat >/dev/null ;;
-esac
-STUB
-cat >"$BIN/yosys" <<'STUB'
-#!/usr/bin/env bash
-echo "Yosys 0.67-stub"
-STUB
+BIN="$W/bin"
+write_tool_stubs
 cat >"$BIN/stub-klt" <<'STUB'
 #!/usr/bin/env bash
 set -euo pipefail
@@ -82,7 +72,7 @@ if [[ "${1:-}" == "drc" ]]; then
 fi
 exit 2
 STUB
-chmod +x "$BIN/uvx" "$BIN/yosys" "$BIN/stub-klt"
+chmod +x "$BIN/stub-klt"
 
 SHA_UP=0123456789abcdef0123456789abcdef01234567
 SHA_CELLS=fedcba9876543210fedcba9876543210fedcba98
@@ -107,33 +97,12 @@ cat >"$FX/spec/core.md" <<EOF
   \`sha256:$DECK_SHA\`
 EOF
 
-fx_commit() {  # commit the fixture working tree
-  git -C "$FX" add -A
-  git -C "$FX" -c user.email=t@t -c user.name=t commit -q -m "$1"
-}
 git init -q "$FX"
 fx_commit "empty fixture"
 
 run_drc() {  # run the fixture driver with the stub klt and fixture deck
   RECORD_DATE="$FXDATE" KLT_CMD="$BIN/stub-klt" KLT_DECK_FILE="$FX/deckdir/asap7.drc" \
     PATH="$BIN:$PATH" bash "$FX/flow/core/drc.sh"
-}
-
-# expect_refusal [-F] <log> <exit> <exit-label> <label> <pattern> [VAR=value...] <command...>:
-# runs the driver to <log> with the VAR=value knobs exported, and asserts it
-# exits <exit>; an empty <label> skips the check that the log names <pattern>
-# (-F: as a fixed string, for a message with parentheses).
-expect_refusal() {
-  local fixed=""
-  [[ "${1:-}" != -F ]] || { fixed=-F; shift; }
-  local log="$1" want="$2" exit_label="$3" label="$4" pattern="$5"; shift 5
-  local kv rc=0
-  (
-    while [[ $# -gt 1 && "$1" == *=* ]]; do kv="$1"; export "${kv?}"; shift; done
-    "$@"
-  ) >"$log" 2>&1 || rc=$?
-  eq "$exit_label" "$want" "$rc"
-  [[ -z "$label" ]] || ok_if "$label" grep -q ${fixed:+"$fixed"} -- "$pattern" "$log"
 }
 
 # ---- refusals (nothing written) ----------------------------------------------
@@ -215,9 +184,7 @@ if [[ -s "$REC" ]] && [[ -s "$FX/flow/core/records/$FXDATE/tool-versions.txt" ]]
 else
   no "the dated record and tool-versions are published"
 fi
-j() {  # jq-style extraction via python: j <py-expr over d>
-  python3 -I -c "import json,sys; d=json.load(open(sys.argv[1])); print($1)" "$REC"
-}
+JSON_DEFAULT="$REC"
 eq "the record pins the checked GDS blob by sha256" "$GDS_SHA" \
   "$(j 'd["core_flow"]["input_gds"]["sha256"]')"
 eq "the record names the par record that pins the GDS" \
@@ -301,7 +268,7 @@ eq "a checkout advancing after the input commit is resolved records cleanly (exi
 eq "the fixture checkout advanced to the later commit during the run" "$NEXT_REV" "$(git -C "$FX" rev-parse HEAD)"
 eq "both GDS reads name the captured commit" 2 \
   "$(grep -c -- " $FX_HEAD:layout/cve2_top.gds\$" "$GITARGS")"
-REC="$FX/flow/core/records/$FXDATE/drc.json"
+JSON_DEFAULT="$FX/flow/core/records/$FXDATE/drc.json"
 AT="$(j 'd["core_flow"]["input_pin"]["at_commit"]')"
 GDS_REC="$(j 'd["core_flow"]["input_gds"]["sha256"]')"
 eq "the record names the commit resolved before the checkout advanced" "${FX_HEAD:0:12}" "$AT"
