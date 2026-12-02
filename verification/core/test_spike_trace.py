@@ -28,28 +28,9 @@ sys.path.insert(0, str(HERE))
 
 import spike_trace as st  # noqa: E402
 from archtest_common import BUILD, paths  # noqa: E402
+from selftest_result import check, no, summary  # noqa: E402
 
 OUT = BUILD / "spike-selftest"
-
-PASS = FAIL = 0
-
-
-def ok(msg):
-    global PASS
-    PASS += 1
-    print(f"ok   - {msg}")
-
-
-def no(msg):
-    global FAIL
-    FAIL += 1
-    print(f"FAIL - {msg}")
-
-
-def check(cond, msg):
-    (ok if cond else no)(msg)
-    return cond
-
 
 # The deterministic program. The mtvec write is the shape both the reference
 # and CVE2 reproduce exactly (MODE=vectored, 256-byte-aligned base - decision
@@ -231,8 +212,7 @@ def main():
     test_negative(suite_elf, tohost, raw)
     test_malformed_effects()
     test_repeatable(det)
-    print(f"test_spike_trace: {PASS} passed, {FAIL} failed")
-    return 1 if FAIL else 0
+    return summary("test_spike_trace")
 
 
 if __name__ == "__main__":

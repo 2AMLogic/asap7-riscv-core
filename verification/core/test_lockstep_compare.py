@@ -24,25 +24,7 @@ sys.path.insert(0, str(HERE))
 
 from lockstep_compare import (MEPC, MSTATUS, MTVEC, MRET_ENC,  # noqa: E402
                               OBSERVED_CSRS, Lockstep, project_csr)
-
-PASS = FAIL = 0
-
-
-def ok(msg):
-    global PASS
-    PASS += 1
-    print(f"ok   - {msg}")
-
-
-def no(msg):
-    global FAIL
-    FAIL += 1
-    print(f"FAIL - {msg}")
-
-
-def check(cond, msg):
-    (ok if cond else no)(msg)
-    return cond
+from selftest_result import check, summary  # noqa: E402
 
 
 def ref(**kw):
@@ -115,36 +97,36 @@ def pulses(cmp_):
     # CVE2), one cycle late
 
 
-def run_clean():
-    cmp_ = Lockstep("t", REF, TOHOST)
-    pulses(cmp_)
-    for o in dut_stream():
-        m = cmp_.retirement(o)
-        if m is not None:
-            return m
-    return cmp_.finish()
+def run_stream(stream, *, ref=REF, with_pulses=True, extra_pulses=(), finish=False):
+    """Replay <stream> against <ref> in a fresh comparator: the standard CSR
+    write pulses unless with_pulses is off, then <extra_pulses> as (csr,
+    value, cycle) triples. Stops at the first mismatch or at the completing
+    tohost store. Returns the comparator and that mismatch, or what finish()
+    reports when finish is set and the stream matched throughout."""
+    cmp_ = Lockstep("t", ref, TOHOST)
+    if with_pulses:
+        pulses(cmp_)
+    for num, wdata, cycle in extra_pulses:
+        cmp_.csr_pulse(num, wdata, cycle)
+    m = None
+    for o in stream:
+        m = cmp_.retirement(o) or m
+        if m or cmp_.complete:
+            break
+    if finish and m is None:
+        m = cmp_.finish()
+    return cmp_, m
 
 
 print("# 1. a clean run: all 10 records match, complete at the tohost store")
-m = run_clean()
+cmp_, m = run_stream(dut_stream(), finish=True)
 check(m is None, "no mismatch on a matching stream")
-cmp_ = Lockstep("t", REF, TOHOST)
-pulses(cmp_)
-for o in dut_stream():
-    if cmp_.retirement(o) is None and cmp_.complete:
-        break
 check(cmp_.complete and cmp_.n == 10, "complete is set exactly at the 10th retirement")
 
 print("# 2. the negative control's shape: one write-back bit corrupted")
-cmp_ = Lockstep("t", REF, TOHOST)
-pulses(cmp_)
-m = None
-for o in dut_stream():
-    if o["order"] == 1:
-        o["rd_wdata"] ^= 1
-    m = cmp_.retirement(o) or m
-    if m:
-        break
+corrupt = dut_stream()
+corrupt[0]["rd_wdata"] ^= 1
+cmp_, m = run_stream(corrupt)
 check(m is not None and m["field"] == "rd_wdata" and m["ordinal"] == 1
       and m["pc"] == 0x1000 and m["rd"] == 8 and m["expected"] == 5 and m["observed"] == 4,
       f"fails on retirement 1 at pc 0x1000, x8, expected 5, observed 4 (got {m})")
@@ -154,62 +136,36 @@ check(m.format_text({0x1000: "li s0,5"}) ==
       "the write-back diagnostic identifies the instruction, destination and both values")
 
 print("# 3. wrong pc")
-cmp_ = Lockstep("t", REF, TOHOST)
-pulses(cmp_)
-m = cmp_.retirement(obs(pc=0x1FFF))
+_, m = run_stream([obs(pc=0x1FFF)])
 check(m is not None and m["field"] == "pc", "a pc divergence is reported")
 
 print("# 4. trap shapes in both directions")
-cmp_ = Lockstep("t", REF, TOHOST)
-pulses(cmp_)
-for o in dut_stream()[:6]:
-    cmp_.retirement(o)
-m = cmp_.retirement(obs(order=7, pc=0x1018, insn=0x00100073, cycle=16, trap=0))
+missing_trap = obs(order=7, pc=0x1018, insn=0x00100073, cycle=16, trap=0)
+_, m = run_stream([*dut_stream()[:6], missing_trap])
 check(m is not None and m["field"] == "trap-expected",
       "a missing trap at the reference's exception gap is reported")
-cmp_ = Lockstep("t", REF, TOHOST)
-pulses(cmp_)
-m = cmp_.retirement(obs(order=1, pc=0x1000, insn=0x00500413, rd_addr=8, rd_wdata=5, trap=1))
+_, m = run_stream([obs(order=1, pc=0x1000, insn=0x00500413, rd_addr=8, rd_wdata=5, trap=1)])
 check(m is not None and m["field"] == "unexpected-trap",
       "a DUT trap where the reference retired is reported")
 
 print("# 5. extra and missing events")
-cmp_ = Lockstep("t", REF, TOHOST)
-pulses(cmp_)
-for o in dut_stream():
-    if cmp_.retirement(o) is not None:
-        break
+cmp_, _ = run_stream(dut_stream())
 m = cmp_.retirement(obs(order=11, pc=0x1020, cycle=21))
 check(m is not None and m["field"] == "extra-event",
       "a DUT retirement after the reference is exhausted is reported")
-cmp_ = Lockstep("t", REF, TOHOST)
-pulses(cmp_)
-for o in dut_stream()[:8]:
-    cmp_.retirement(o)
-m = cmp_.finish()
+_, m = run_stream(dut_stream()[:8], finish=True)
 check(m is not None and m["kind"] == "missing-events" and m["ordinal"] == 9
       and m["pc"] == 0x2004,
       f"finish() reports the unretired reference records from the next ordinal (got {m})")
 
 print("# 6. the CSR write observation")
-cmp_ = Lockstep("t", REF, TOHOST)
-cmp_.csr_pulse(MTVEC, 0x2000 | 1, 13)  # the value CVE2 commits (WARL of 0x2001)
-m = None
-for o in dut_stream()[:5]:
-    m = cmp_.retirement(o) or m
+committed = (MTVEC, 0x2000 | 1, 13)  # the value CVE2 commits (WARL of 0x2001)
+_, m = run_stream(dut_stream()[:5], with_pulses=False, extra_pulses=[committed])
 check(m is None, "an mtvec write matches through its WARL projection")
-cmp_ = Lockstep("t", REF, TOHOST)
-for o in dut_stream()[:5]:
-    m = cmp_.retirement(o) or m
-    if m:
-        break
+_, m = run_stream(dut_stream()[:5], with_pulses=False)
 check(m is not None and m["field"] == "csr-mtvec",
       "a reference CSR write with no committed write observed is reported")
-cmp_ = Lockstep("t", REF, TOHOST)
-pulses(cmp_)
-m = None
-for o in dut_stream()[:9]:
-    m = cmp_.retirement(o) or m
+_, m = run_stream(dut_stream()[:9])
 check(m is None, "mret matches: mstatus one cycle late (MPP projected to M on CVE2), mstatush (0x310) skipped as unobserved")
 check(MSTATUS in OBSERVED_CSRS and 0x310 not in OBSERVED_CSRS,
       "the observed set is the machine CSRs CVE2 can pulse")
@@ -243,71 +199,57 @@ SDUT = [
     dict(order=6, pc=0x1010, insn=0x00C02023, mem_wmask=0xF, mem_addr=TOHOST,
          mem_wdata=1),
 ]
-cmp_ = Lockstep("t", SREF, TOHOST)
-m = None
-for s in SDUT:
-    o = obs(**s)
-    m = cmp_.retirement(o) or m
-    if m:
-        break
+cmp_, m = run_stream([obs(**s) for s in SDUT], ref=SREF, with_pulses=False)
 check(m is None and cmp_.complete and cmp_.n == 6,
       "sb, sh (offset 2), sw, c.sw and c.swsp all match with their pinned masks")
 
 
 def one_store(enc, stores, **dut):
     """A one-store run against <enc>: the reference carries <stores>, the DUT
-    observation carries <dut>; returns the first mismatch (or None)."""
+    observation carries <dut>; returns the comparator and the first mismatch
+    (or None)."""
     r = [ref(pc=0x1000, enc=enc, stores=stores)]
-    o = obs(insn=enc, **dut)
-    return Lockstep("t", r, TOHOST).retirement(o)
+    return run_stream([obs(insn=enc, **dut)], ref=r, with_pulses=False)
 
 
 # The three curated reproductions (issue #223), each a run the old comparator
 # accepted or half-compared: a wmask wider than the decoded store, a wmask of
 # zero on the retiring tohost store, and a reference record with two store
 # effects where only the first address was ever checked.
-m = one_store(0x00110023, [(0x2000, 0x1)], mem_wmask=0xF, mem_addr=0x2000, mem_wdata=0x1)
+_, m = one_store(0x00110023, [(0x2000, 0x1)], mem_wmask=0xF, mem_addr=0x2000, mem_wdata=0x1)
 check(m is not None and m["field"] == "store-wmask" and m["expected"] == 0x1
       and m["observed"] == 0xF and m["pc"] == 0x1000,
       f"an sb with a word wmask is rejected with both masks (got {m})")
-m = one_store(0x00C02023, [(TOHOST, 0)], mem_wmask=0x0, mem_addr=TOHOST, mem_wdata=0)
+_, m = one_store(0x00C02023, [(TOHOST, 0)], mem_wmask=0x0, mem_addr=TOHOST, mem_wdata=0)
 check(m is not None and m["field"] == "store-wmask" and m["expected"] == 0xF
       and m["observed"] == 0x0,
       "a word store driving no bytes at all is rejected (not completed)")
-m = one_store(0x00C02023, [(TOHOST, 0xAA), (TOHOST + 1, 0xBB)],
-              mem_wmask=0xF, mem_addr=TOHOST, mem_wdata=0)
+c_, m = one_store(0x00C02023, [(TOHOST, 0xAA), (TOHOST + 1, 0xBB)],
+                  mem_wmask=0xF, mem_addr=TOHOST, mem_wdata=0)
 check(m is not None and m["field"] == "store-record"
       and "2" in m["detail"] and m["pc"] == 0x1000,
       f"a two-effect store record is rejected with its effect count at the pc (got {m})")
-c_ = Lockstep("t", [ref(pc=0x1000, enc=0x00C02023,
-                        stores=[(TOHOST, 0xAA), (TOHOST + 1, 0xBB)])], TOHOST)
-m = c_.retirement(obs(order=1, pc=0x1000, insn=0x00C02023, mem_wmask=0xF,
-                      mem_addr=TOHOST, mem_wdata=0))
 check(m is not None and not c_.complete,
       "a multi-store tohost record never completes the run")
 
 # The shifted halfword mask (same popcount as 0x3) and the two field-specific
 # divergences that must keep reporting under the tightened decode.
-m = one_store(0x00111123, [(0x2006, 0x1234)], mem_wmask=0xC, mem_addr=0x2006,
-              mem_wdata=0x5A5A1234)
+_, m = one_store(0x00111123, [(0x2006, 0x1234)], mem_wmask=0xC, mem_addr=0x2006,
+                 mem_wdata=0x5A5A1234)
 check(m is not None and m["field"] == "store-wmask" and m["expected"] == 0x3
       and m["observed"] == 0xC,
       "a lane-shifted halfword mask is rejected: popcount no longer sizes it")
-m = one_store(0x00110023, [(0x2000, 0x7F)], mem_wmask=0x1, mem_addr=0x2001,
-              mem_wdata=0x7F)
+_, m = one_store(0x00110023, [(0x2000, 0x7F)], mem_wmask=0x1, mem_addr=0x2001,
+                 mem_wdata=0x7F)
 check(m is not None and m["field"] == "store-addr" and m["expected"] == 0x2000,
       "a wrong store address still reports its own mismatch")
-m = one_store(0x00110023, [(0x2000, 0x11)], mem_wmask=0x1, mem_addr=0x2000,
-              mem_wdata=0x10)
+_, m = one_store(0x00110023, [(0x2000, 0x11)], mem_wmask=0x1, mem_addr=0x2000,
+                 mem_wdata=0x10)
 check(m is not None and m["field"] == "store-value" and m["expected"] == 0x11
       and m["observed"] == 0x10,
       "a wrong stored byte still reports its own mismatch")
 
-cmp_ = Lockstep("t", REF, TOHOST)
-pulses(cmp_)
-m = None
-for o in dut_stream()[:4]:
-    m = cmp_.retirement(o) or m
+_, m = run_stream(dut_stream()[:4])
 check(m is None, "a sub-word store's raw rs2 value matches masked to its width")
 CREF = [ref(pc=0x1000, enc=0x0501, len=2, rd=8, rd_val=5),
         ref(pc=0x1002, enc=0x00C02023, stores=[(TOHOST, 1)])]
@@ -325,9 +267,7 @@ m = cmp_.retirement(obs(order=3, pc=0x1004, cycle=11))
 check(m is not None and m["field"] == "order", "an order jump is reported")
 
 print("# 9. timeout while waiting for the next retirement")
-cmp_ = Lockstep("t", REF, TOHOST)
-for o in dut_stream()[:2]:
-    cmp_.retirement(o)
+cmp_, _ = run_stream(dut_stream()[:2])
 m = cmp_.timeout(50)
 check(m["pc"] is None and m["ordinal"] == 3 and m.format_text({0x1004: "mv zero,s0"}) ==
       "t: retirement 3 (PC unavailable): timeout: no retiring store to tohost 0x80001000 "
@@ -335,5 +275,4 @@ check(m["pc"] is None and m["ordinal"] == 3 and m.format_text({0x1004: "mv zero,
       "timeout without a retiring PC reports the cycle limit and reference progress")
 
 print()
-print(f"test_lockstep_compare: {PASS} passed, {FAIL} failed")
-sys.exit(1 if FAIL else 0)
+sys.exit(summary("test_lockstep_compare"))
