@@ -3,6 +3,15 @@
 Chronological record of merged PRs and closed issues, maintained by the Guide
 triage role. Newest first.
 
+## Entries
+
+### 2026-12-02
+
+- **PR #358**: refactor(flow): fold par_test.sh rejection blocks into three helpers
+- **Issue #357** (closed): Consolidate repeated rejection and path-check boilerplate in flow/core/par_test.sh
+- **PR #356**: refactor(flow): share GDS capture, date gate, publish across drc/lvs
+- **Issue #355** (closed): Share committed-GDS capture, date preflight, and record publication across drc.sh and lvs.sh
+
 ### 2026-12-01
 
 - **Issue #352** (closed): Guide docs tick hand-rendered the WORK_PLAN plan body instead of running the renderer, so the PR carries no render-hash
