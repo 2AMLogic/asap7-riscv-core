@@ -282,88 +282,66 @@ eq "--check leaves dirty working-tree layout untouched" "router-gds-v2" "$(cat "
 # Restore clean working-tree layout for the rejected-run suite.
 git -C "$FX" checkout -q -- layout/cve2_top.gds
 
+# 4-7. A rejected run fails in both modes and publishes nothing. Record mode
+# (expect_rejected_record) exits 1, leaves layout/cve2_top.gds as it found it
+# and creates no flow/core/records/<date>; <subject> names the last two
+# assertions. The same stimulus must also fail --check against a GDS matching
+# HEAD (expect_rejected_check). An optional <stderr-label> <stderr-pattern>
+# adds a grep of the run's log between the exit and the layout assertions; it
+# is told apart from the VAR=value environment by the missing `=`, as env does.
+expect_rejected_record() {  # <date> <log> <subject> <exit-label> [<stderr-label> <stderr-pattern>] [VAR=value...]
+  local rec_date="$1" log="$2" subject="$3" exit_label="$4" stderr_label="" stderr_pattern=""
+  shift 4
+  if [[ $# -gt 0 && "${1:-}" != *=* ]]; then stderr_label="$1"; stderr_pattern="$2"; shift 2; fi
+  local rc=0
+  RECORD_DATE="$rec_date" run_par env "$@" bash "$FX/flow/core/par.sh" "$FA" >"$log" 2>&1 || rc=$?
+  eq "$exit_label" 1 "$rc"
+  [[ -z "$stderr_label" ]] || ok_if "$stderr_label" grep -q "$stderr_pattern" "$log"
+  eq "$subject leaves layout/cve2_top.gds untouched" "committed-gds-v1" "$(cat "$FX/layout/cve2_top.gds")"
+  ok_if "$subject creates no record directory" test ! -e "$FX/flow/core/records/$rec_date"
+}
+expect_rejected_check() {  # <log> <label> <response>: --check against a GDS matching HEAD exits 1
+  local rc=0
+  STUB_GDS_CONTENT="committed-gds-v1" STUB_RESPONSE_JSON="$3" \
+    run_par bash "$FX/flow/core/par.sh" "$FA" --check >"$1" 2>&1 || rc=$?
+  eq "$2" 1 "$rc"
+}
+
 # 4. Rejected runs: power.pdn=false fails in BOTH modes and publishes nothing.
 BAD_PDN='{"status":"ok","stage_reached":"route","power":{"pdn":false,"tapcell_master":"TAPCELL_ASAP7_75t_R"}}'
-rc=0
-RECORD_DATE=2026-11-23 STUB_GDS_CONTENT="bad-pdn-gds" STUB_RESPONSE_JSON="$BAD_PDN" \
-  run_par bash "$FX/flow/core/par.sh" "$FA" >"$W/badpdn_rec.err" 2>&1 || rc=$?
-eq "record mode exits 1 when power.pdn is false" 1 "$rc"
-eq "rejected power.pdn run leaves layout/cve2_top.gds untouched" "committed-gds-v1" "$(cat "$FX/layout/cve2_top.gds")"
-if [[ ! -e "$FX/flow/core/records/2026-11-23" ]]; then
-  ok "rejected power.pdn run creates no record directory"
-else
-  no "rejected power.pdn run creates no record directory"
-fi
-
-rc=0
-STUB_GDS_CONTENT="committed-gds-v1" STUB_RESPONSE_JSON="$BAD_PDN" \
-  run_par bash "$FX/flow/core/par.sh" "$FA" --check >"$W/badpdn_chk.err" 2>&1 || rc=$?
-eq "--check mode also exits 1 when power.pdn is false (even with matching GDS)" 1 "$rc"
+expect_rejected_record 2026-11-23 "$W/badpdn_rec.err" "rejected power.pdn run" \
+  "record mode exits 1 when power.pdn is false" STUB_GDS_CONTENT=bad-pdn-gds "STUB_RESPONSE_JSON=$BAD_PDN"
+expect_rejected_check "$W/badpdn_chk.err" \
+  "--check mode also exits 1 when power.pdn is false (even with matching GDS)" "$BAD_PDN"
 
 # 5. Rejected runs: missing tapcell_master and incomplete stage_reached fail in both modes.
 BAD_TAP='{"status":"ok","stage_reached":"route","power":{"pdn":true,"tapcell_master":null}}'
-rc=0
-RECORD_DATE=2026-11-24 STUB_GDS_CONTENT="bad-tap-gds" STUB_RESPONSE_JSON="$BAD_TAP" \
-  run_par bash "$FX/flow/core/par.sh" "$FA" >"$W/badtap_rec.err" 2>&1 || rc=$?
-eq "record mode exits 1 when power.tapcell_master is null" 1 "$rc"
-eq "rejected tapcell run leaves layout/cve2_top.gds untouched" "committed-gds-v1" "$(cat "$FX/layout/cve2_top.gds")"
-if [[ ! -e "$FX/flow/core/records/2026-11-24" ]]; then
-  ok "rejected tapcell run creates no record directory"
-else
-  no "rejected tapcell run creates no record directory"
-fi
-
-rc=0
-STUB_GDS_CONTENT="committed-gds-v1" STUB_RESPONSE_JSON="$BAD_TAP" \
-  run_par bash "$FX/flow/core/par.sh" "$FA" --check >"$W/badtap_chk.err" 2>&1 || rc=$?
-eq "--check mode also exits 1 when power.tapcell_master is null" 1 "$rc"
-
+expect_rejected_record 2026-11-24 "$W/badtap_rec.err" "rejected tapcell run" \
+  "record mode exits 1 when power.tapcell_master is null" STUB_GDS_CONTENT=bad-tap-gds "STUB_RESPONSE_JSON=$BAD_TAP"
+expect_rejected_check "$W/badtap_chk.err" "--check mode also exits 1 when power.tapcell_master is null" "$BAD_TAP"
 BAD_STAGE='{"status":"ok","stage_reached":"cts","power":{"pdn":true,"tapcell_master":"TAPCELL_ASAP7_75t_R"}}'
-rc=0
-STUB_GDS_CONTENT="committed-gds-v1" STUB_RESPONSE_JSON="$BAD_STAGE" \
-  run_par bash "$FX/flow/core/par.sh" "$FA" --check >"$W/badstage_chk.err" 2>&1 || rc=$?
-eq "--check mode exits 1 when stage_reached is not route" 1 "$rc"
+expect_rejected_check "$W/badstage_chk.err" "--check mode exits 1 when stage_reached is not route" "$BAD_STAGE"
 
 # 6. Rejected runs: a host-path leak in the staged record/tool-versions fails
 # before layout/cve2_top.gds is replaced or flow/core/records/<date> is created.
-rc=0
-RECORD_DATE=2026-11-25 STUB_GDS_CONTENT="leaked-run-gds" STUB_RESPONSE_JSON="$VALID_RESP" \
-  STUB_OPENROAD_VERSION="/Users/ops/bin/openroad 26Q3" \
-  run_par bash "$FX/flow/core/par.sh" "$FA" >"$W/leak_tv.err" 2>&1 || rc=$?
-eq "record mode exits 1 when staged tool-versions.txt leaks a host path" 1 "$rc"
-ok_if "leaked tool-versions.txt dies in record_leak_guard" grep -q "leaks an absolute host path" "$W/leak_tv.err"
-eq "leaked tool-versions.txt leaves layout/cve2_top.gds untouched" "committed-gds-v1" "$(cat "$FX/layout/cve2_top.gds")"
-if [[ ! -e "$FX/flow/core/records/2026-11-25" ]]; then
-  ok "leaked tool-versions.txt creates no record directory"
-else
-  no "leaked tool-versions.txt creates no record directory"
-fi
+expect_rejected_record 2026-11-25 "$W/leak_tv.err" "leaked tool-versions.txt" \
+  "record mode exits 1 when staged tool-versions.txt leaks a host path" \
+  "leaked tool-versions.txt dies in record_leak_guard" "leaks an absolute host path" \
+  STUB_GDS_CONTENT=leaked-run-gds "STUB_RESPONSE_JSON=$VALID_RESP" \
+  "STUB_OPENROAD_VERSION=/Users/ops/bin/openroad 26Q3"
 
 LEAK_RESP='{"status":"ok","stage_reached":"route","leaked":"/Users/ops/secret","power":{"pdn":true,"tapcell_master":"TAPCELL_ASAP7_75t_R"}}'
-rc=0
-RECORD_DATE=2026-11-26 STUB_GDS_CONTENT="leaked-json-gds" STUB_RESPONSE_JSON="$LEAK_RESP" \
-  run_par bash "$FX/flow/core/par.sh" "$FA" >"$W/leak_json.err" 2>&1 || rc=$?
-eq "record mode exits 1 when staged par.json leaks a host path" 1 "$rc"
-eq "leaked par.json leaves layout/cve2_top.gds untouched" "committed-gds-v1" "$(cat "$FX/layout/cve2_top.gds")"
-if [[ ! -e "$FX/flow/core/records/2026-11-26" ]]; then
-  ok "leaked par.json creates no record directory"
-else
-  no "leaked par.json creates no record directory"
-fi
+expect_rejected_record 2026-11-26 "$W/leak_json.err" "leaked par.json" \
+  "record mode exits 1 when staged par.json leaks a host path" \
+  STUB_GDS_CONTENT=leaked-json-gds "STUB_RESPONSE_JSON=$LEAK_RESP"
 
 # 7. Response must confirm success: each omitted key fails in BOTH modes.
 for omit in status stage_reached; do
   RESP="$(python3 -I -c 'import json,sys; d=json.loads(sys.argv[1]); d.pop(sys.argv[2]); print(json.dumps(d))' "$VALID_RESP" "$omit")"
-  rc=0
-  RECORD_DATE=2026-11-27 STUB_GDS_CONTENT="omit-$omit-gds" STUB_RESPONSE_JSON="$RESP" \
-    run_par bash "$FX/flow/core/par.sh" "$FA" >"$W/omit_$omit.rec.err" 2>&1 || rc=$?
-  eq "record mode exits 1 when response omits $omit" 1 "$rc"
-  eq "omitted $omit leaves layout/cve2_top.gds untouched" "committed-gds-v1" "$(cat "$FX/layout/cve2_top.gds")"
-  [[ ! -e "$FX/flow/core/records/2026-11-27" ]] && ok "omitted $omit creates no record directory" || no "omitted $omit creates no record directory"
-  rc=0
-  STUB_GDS_CONTENT="committed-gds-v1" STUB_RESPONSE_JSON="$RESP" \
-    run_par bash "$FX/flow/core/par.sh" "$FA" --check >"$W/omit_$omit.chk.err" 2>&1 || rc=$?
-  eq "--check exits 1 when response omits $omit" 1 "$rc"
+  expect_rejected_record 2026-11-27 "$W/omit_$omit.rec.err" "omitted $omit" \
+    "record mode exits 1 when response omits $omit" \
+    STUB_GDS_CONTENT="omit-$omit-gds" "STUB_RESPONSE_JSON=$RESP"
+  expect_rejected_check "$W/omit_$omit.chk.err" "--check exits 1 when response omits $omit" "$RESP"
 done
 
 # 8. The routed input is the committed netlist: a newer untracked netlist and an
@@ -469,11 +447,7 @@ STUB_GDS_CONTENT="committed-gds-v1" STUB_RESPONSE_JSON="$VALID_RESP" \
   STUB_NETLIST_SEEN="$W/seen10c.sha" \
   run_par bash "$FX/flow/core/par.sh" "$FA" --check >"$W/pin_mismatch.err" 2>&1 || rc=$?
 eq "--check exits 1 when the selected netlist is not the pinned input" 1 "$rc"
-if [[ ! -e "$W/seen10c.sha" ]]; then
-  ok "pin mismatch refuses before routing"
-else
-  no "pin mismatch refuses before routing"
-fi
+ok_if "pin mismatch refuses before routing" test ! -e "$W/seen10c.sha"
 for want in "flow/core/records/2026-11-24/netlist.v" "$NEW_NL_SHA" \
             "flow/core/records/2026-11-22/par.json" \
             "flow/core/records/2026-11-20/netlist.v" "$NL_SHA"; do
@@ -556,7 +530,7 @@ rc=0
 run_par bash "$FX/flow/core/par.sh" "$FA" --export "$W/exp-nocheck" >"$W/exp_nocheck.err" 2>&1 || rc=$?
 eq "--export without --check refuses (exit 2)" 2 "$rc"
 ok_if "no-check export refusal names --check" grep -q "rerun with --check" "$W/exp_nocheck.err"
-[[ ! -e "$W/exp-nocheck" ]] && ok "no-check export refusal publishes nothing" || no "no-check export refusal publishes nothing"
+ok_if "no-check export refusal publishes nothing" test ! -e "$W/exp-nocheck"
 
 rc=0
 run_par bash "$FX/flow/core/par.sh" "$FA" --check --export >"$W/exp_noval.err" 2>&1 || rc=$?
@@ -569,11 +543,7 @@ STUB_GDS_CONTENT="router-gds-v4" STUB_RESPONSE_JSON="$VALID_RESP" STUB_NETLIST_S
   run_par bash "$FX/flow/core/par.sh" "$FA" --check --export "$W/exp-taken" >"$W/exp_taken.err" 2>&1 || rc=$?
 eq "--export to an existing destination refuses (exit 2)" 2 "$rc"
 ok_if "existing-destination refusal names the destination" grep -q "already exists" "$W/exp_taken.err"
-if [[ ! -e "$W/seen11r.sha" ]]; then
-  ok "existing-destination refusal fires before routing"
-else
-  no "existing-destination refusal fires before routing"
-fi
+ok_if "existing-destination refusal fires before routing" test ! -e "$W/seen11r.sha"
 
 # Successful export after normal scratch cleanup: the run's TMPDIR is a
 # dedicated directory asserted empty afterwards, so the bundle cannot be
@@ -627,37 +597,43 @@ eq "export with an ODB holds DEF, ODB, Verilog and manifest" \
    "$(ls "$EXP2" | LC_ALL=C sort | tr '\n' ' ' | sed 's/ $//')"
 ok_if "the ODB's manifest row matches its exported bytes" bundle_consistent "$EXP2"
 
-# A missing DEF or a missing Verilog fails the run before any export.
+# A missing DEF or a missing Verilog fails the run before any export. Every
+# failed --check --export (expect_export_fail) exits 1 and publishes nothing at
+# the destination it was given, named by <subject>; an optional <stderr-label>
+# <stderr-pattern> before the environment adds a grep of the log between the
+# two, as in expect_rejected_record.
+expect_export_fail() {  # <dest> <log> <subject> <exit-label> [<stderr-label> <stderr-pattern>] [VAR=value...]
+  local dest="$1" log="$2" subject="$3" exit_label="$4" stderr_label="" stderr_pattern=""
+  shift 4
+  if [[ $# -gt 0 && "${1:-}" != *=* ]]; then stderr_label="$1"; stderr_pattern="$2"; shift 2; fi
+  local rc=0
+  run_par env "$@" bash "$FX/flow/core/par.sh" "$FA" --check --export "$dest" >"$log" 2>&1 || rc=$?
+  eq "$exit_label" 1 "$rc"
+  [[ -z "$stderr_label" ]] || ok_if "$stderr_label" grep -q "$stderr_pattern" "$log"
+  ok_if "$subject publishes no export" test ! -e "$dest"
+}
 EXP3="$W/exp-missing"
-rc=0
-STUB_GDS_CONTENT="router-gds-v4" STUB_RESPONSE_JSON="$VALID_RESP" STUB_OMIT_DEF=1 \
-  run_par bash "$FX/flow/core/par.sh" "$FA" --check --export "$EXP3" >"$W/exp_nodef.err" 2>&1 || rc=$?
-eq "--check --export exits 1 when the router produced no DEF" 1 "$rc"
-ok_if "missing-DEF failure names the DEF" grep -q "produced no cve2_rv32imc_wrapper.def" "$W/exp_nodef.err"
-[[ ! -e "$EXP3" ]] && ok "missing DEF publishes no export" || no "missing DEF publishes no export"
+expect_export_fail "$EXP3" "$W/exp_nodef.err" "missing DEF" \
+  "--check --export exits 1 when the router produced no DEF" \
+  "missing-DEF failure names the DEF" "produced no cve2_rv32imc_wrapper.def" \
+  STUB_GDS_CONTENT=router-gds-v4 "STUB_RESPONSE_JSON=$VALID_RESP" STUB_OMIT_DEF=1
 
-rc=0
-STUB_GDS_CONTENT="router-gds-v4" STUB_RESPONSE_JSON="$VALID_RESP" STUB_OMIT_V=1 \
-  run_par bash "$FX/flow/core/par.sh" "$FA" --check --export "$EXP3" >"$W/exp_nov.err" 2>&1 || rc=$?
-eq "--check --export exits 1 when the router produced no Verilog" 1 "$rc"
-ok_if "missing-Verilog failure names the Verilog" grep -q "produced no cve2_rv32imc_wrapper.v" "$W/exp_nov.err"
-[[ ! -e "$EXP3" ]] && ok "missing Verilog publishes no export" || no "missing Verilog publishes no export"
+expect_export_fail "$EXP3" "$W/exp_nov.err" "missing Verilog" \
+  "--check --export exits 1 when the router produced no Verilog" \
+  "missing-Verilog failure names the Verilog" "produced no cve2_rv32imc_wrapper.v" \
+  STUB_GDS_CONTENT=router-gds-v4 "STUB_RESPONSE_JSON=$VALID_RESP" STUB_OMIT_V=1
 
 # A rejected route response fails before the comparison, so no bundle.
-rc=0
-STUB_GDS_CONTENT="router-gds-v4" STUB_RESPONSE_JSON="$BAD_PDN" \
-  run_par bash "$FX/flow/core/par.sh" "$FA" --check --export "$EXP3" >"$W/exp_badresp.err" 2>&1 || rc=$?
-eq "--check --export exits 1 on a rejected route response" 1 "$rc"
-[[ ! -e "$EXP3" ]] && ok "rejected response publishes no export" || no "rejected response publishes no export"
+expect_export_fail "$EXP3" "$W/exp_badresp.err" "rejected response" \
+  "--check --export exits 1 on a rejected route response" \
+  STUB_GDS_CONTENT=router-gds-v4 "STUB_RESPONSE_JSON=$BAD_PDN"
 
 # A GDS mismatch, against a dirty working-tree layout that must not
 # self-compare, fails the byte-compare: no bundle, no layout overwrite.
 printf 'dirty-working-layout' >"$FX/layout/cve2_top.gds"
-rc=0
-STUB_GDS_CONTENT="router-gds-v5" STUB_RESPONSE_JSON="$VALID_RESP" \
-  run_par bash "$FX/flow/core/par.sh" "$FA" --check --export "$EXP3" >"$W/exp_mismatch.err" 2>&1 || rc=$?
-eq "--check --export exits 1 on a GDS mismatch against HEAD" 1 "$rc"
-[[ ! -e "$EXP3" ]] && ok "GDS mismatch publishes no export" || no "GDS mismatch publishes no export"
+expect_export_fail "$EXP3" "$W/exp_mismatch.err" "GDS mismatch" \
+  "--check --export exits 1 on a GDS mismatch against HEAD" \
+  STUB_GDS_CONTENT=router-gds-v5 "STUB_RESPONSE_JSON=$VALID_RESP"
 eq "GDS mismatch leaves the dirty working-tree layout untouched" "dirty-working-layout" "$(cat "$FX/layout/cve2_top.gds")"
 git -C "$FX" checkout -q -- layout/cve2_top.gds
 
@@ -675,7 +651,7 @@ rc=0
 REAL_SHA256SUM="$REAL_SHA256SUM" STUB_GDS_CONTENT="router-gds-v4" STUB_RESPONSE_JSON="$VALID_RESP" \
   run_par bash "$FX/flow/core/par.sh" "$FA" --check --export "$EXP_SHA" >"$W/exp_checksum.err" 2>&1 || rc=$?
 eq "an unreadable routed GDS checksum fails the export" 1 "$rc"
-[[ ! -e "$EXP_SHA" ]] && ok "checksum failure publishes nothing" || no "checksum failure publishes nothing"
+ok_if "checksum failure publishes nothing" test ! -e "$EXP_SHA"
 rm "$BIN/sha256sum"
 rc=0
 STUB_GDS_CONTENT="router-gds-v4" STUB_RESPONSE_JSON="$VALID_RESP" \
@@ -762,7 +738,7 @@ rc=0
 STUB_GDS_CONTENT="router-gds-mismatch" STUB_RESPONSE_JSON="$VALID_RESP" \
   run_par bash "$FX/flow/core/par.sh" "$FA" --check --export "$EXP5" >"$W/exp_retryfail.err" 2>&1 || rc=$?
 eq "a failed export attempt exits 1" 1 "$rc"
-[[ ! -e "$EXP5" ]] && ok "the failed attempt leaves the destination free" || no "the failed attempt leaves the destination free"
+ok_if "the failed attempt leaves the destination free" test ! -e "$EXP5"
 rc=0
 STUB_GDS_CONTENT="router-gds-v4" STUB_RESPONSE_JSON="$VALID_RESP" \
   run_par bash "$FX/flow/core/par.sh" "$FA" --check --export "$EXP5" >"$W/exp_retryok.err" 2>&1 || rc=$?
@@ -783,11 +759,7 @@ eq "--export normalises a trailing slash on the destination (exit 0)" 0 "$rc"
 foreign_stage="$(cat "$W/foreign-stage")"
 eq "an existing PID-named sibling keeps its contents" owner "$(cat "$foreign_stage/keep" 2>/dev/null)"
 if [[ -d "$foreign_stage" ]]; then rm "$foreign_stage/keep" && rmdir "$foreign_stage"; fi
-if [[ -f "$W/exp-slash/manifest.json" ]]; then
-  ok "the trailing-slash destination receives the bundle"
-else
-  no "the trailing-slash destination receives the bundle"
-fi
+ok_if "the trailing-slash destination receives the bundle" test -f "$W/exp-slash/manifest.json"
 
 # Two commits share the netlist and its pin but have different GDS bytes.
 # Advance the checkout after the first revision or GDS blob read. This also
