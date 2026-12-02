@@ -1,9 +1,9 @@
 # shellcheck shell=bash
-# Shared fixture-setup, refusal, and JSON helpers for the core-driver
-# self-tests (flow/core/drc_test.sh, flow/core/lvs_test.sh and
-# flow/core/par_test.sh). Sourced, never executed: it has no driver of its own,
-# and its name deliberately does not end in _test.sh, so the CI step that runs
-# every `git ls-files '*_test.sh'` skips it (the convention of
+# Shared fixture-setup, execution, refusal, directory-listing, and JSON helpers
+# for the core-driver self-tests (flow/core/drc_test.sh, flow/core/lvs_test.sh
+# and flow/core/par_test.sh). Sourced, never executed: it has no driver of its
+# own, and its name deliberately does not end in _test.sh, so the CI step that
+# runs every `git ls-files '*_test.sh'` skips it (the convention of
 # flow/core/test_result.sh and flow/core/record_publish_contract.sh).
 #
 # Needs the caller's test_result.sh helpers (ok, no, eq) and, for the functions
@@ -19,10 +19,15 @@
 #       $FA/asap7_pdk_r1p7, and $FA, setting SHA_UP, SHA_CELLS, and SHA_PDK.
 #   fx_commit <msg> [path...]
 #       Stages [path...] (or `-A` when no paths are given) and commits in $FX.
-#   expect_refusal [-F] <log> <exit> <exit-label> <label> <pattern> [VAR=value...] <command...>
+#   expect_run <log> <exit> <label> [VAR=value...] <command...>
 #       Runs <command...> to <log> with any leading VAR=value assignments
-#       exported in a subshell, asserts exit status <exit>, and (when <label>
-#       is non-empty) checks that <log> matches <pattern> (-F: fixed string).
+#       exported in a subshell and asserts exit status <exit>.
+#   expect_refusal [-F] <log> <exit> <exit-label> <label> <pattern> [VAR=value...] <command...>
+#       Calls expect_run and (when <label> is non-empty) checks that <log>
+#       matches <pattern> (-F: fixed string).
+#   dir_entries <dir>
+#       Prints sorted, space-separated entry names in <dir> (hidden names
+#       included), or empty output with status 0 when <dir> does not exist.
 #   j <py-expr-over-d> [file]
 #       Evaluates <py-expr-over-d> against JSON loaded into `d` from [file]
 #       (defaulting to $JSON_DEFAULT).
@@ -85,16 +90,21 @@ fx_commit() {  # <msg> [path...]: stage path(s) (or -A when none) and commit in 
   git -C "$FX" -c user.email=t@t -c user.name=t commit -q -m "$msg"
 }
 
-expect_refusal() {  # [-F] <log> <exit> <exit-label> <label> <pattern> [VAR=value...] <command...>
-  local fixed=""
-  [[ "${1:-}" != -F ]] || { fixed=-F; shift; }
-  local log="$1" want="$2" exit_label="$3" label="$4" pattern="$5"; shift 5
+expect_run() {  # <log> <exit> <label> [VAR=value...] <command...>
+  local log="$1" want="$2" label="$3"; shift 3
   local kv rc=0
   (
     while [[ $# -gt 1 && "$1" == *=* ]]; do kv="$1"; export "${kv?}"; shift; done
     "$@"
   ) >"$log" 2>&1 || rc=$?
-  eq "$exit_label" "$want" "$rc"
+  eq "$label" "$want" "$rc"
+}
+
+expect_refusal() {  # [-F] <log> <exit> <exit-label> <label> <pattern> [VAR=value...] <command...>
+  local fixed=""
+  [[ "${1:-}" != -F ]] || { fixed=-F; shift; }
+  local log="$1" want="$2" exit_label="$3" label="$4" pattern="$5"; shift 5
+  expect_run "$log" "$want" "$exit_label" "$@"
   if [[ -n "$label" ]]; then
     if grep -q ${fixed:+"$fixed"} -- "$pattern" "$log" 2>/dev/null; then
       ok "$label"
@@ -102,6 +112,11 @@ expect_refusal() {  # [-F] <log> <exit> <exit-label> <label> <pattern> [VAR=valu
       no "$label: '$pattern' not in $log"
     fi
   fi
+}
+
+dir_entries() {  # <dir>: sorted space-separated entry names (hidden included), empty if absent
+  [[ -d "$1" ]] || return 0
+  find "$1" -mindepth 1 -maxdepth 1 -printf '%f\n' | LC_ALL=C sort | paste -sd' ' -
 }
 
 j() {  # jq-style extraction via python: j <py-expr over d> [file]
