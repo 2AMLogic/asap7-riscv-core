@@ -50,18 +50,8 @@ check_version python \
 "$HERE/core/setup.sh"
 "$HERE/core/spike_setup.sh"
 
-# The verification venv run.sh builds (cocotb pin); same bootstrap, no install
-# on the host beyond that gitignored tree.
 VENV="$HERE/.venv"
-if [ ! -x "$VENV/bin/python" ]; then
-  python3 -m venv "$VENV"
-fi
-STAMP="$VENV/.requirements.sha"
-WANT="$(sha256sum "$HERE/requirements.txt" | cut -d ' ' -f1)"
-if [ "$(cat "$STAMP" 2>/dev/null || true)" != "$WANT" ]; then
-  "$VENV/bin/python" -m pip install --quiet --disable-pip-version-check -r "$HERE/requirements.txt"
-  echo "$WANT" > "$STAMP"
-fi
+setup_venv "$VENV" "$HERE/requirements.txt"
 
 OUT="${OUT:-$HERE/runs/lockstep-$(date -u +%Y%m%dT%H%M%SZ)-$$}"
 mkdir -p "$OUT"
