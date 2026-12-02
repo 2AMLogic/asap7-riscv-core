@@ -17,6 +17,8 @@ set -euo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 # shellcheck source=flow/lib.sh
 source "$REPO/flow/lib.sh"
+# shellcheck source=flow/core/ff_simple_record.sh
+source "$REPO/flow/core/ff_simple_record.sh"
 
 ASAP7_ARG="${1:-${ASAP7_DIR:-}}"
 [[ -n "$ASAP7_ARG" ]] || die "usage: flow/core/ff_simple_check.sh <asap7-checkout> (or set ASAP7_DIR)"
@@ -50,17 +52,10 @@ if [[ "${NO_UPSTREAM:-0}" != 1 ]] && git -C "$CELLS" fetch -q origin 2>/dev/null
   fi
 fi
 
-# The record is assembled on stdout and redacted and written by
-# flow/record_lib.py, the one path to flow/*/records/ (shared with the other
-# writers); record_leak_guard then checks what landed.
+# The record is assembled and written redacted through the shared helper
+# (flow/core/ff_simple_record.sh -> flow/record_lib.py write);
+# record_leak_guard then checks what landed.
 record_subs "$SCRATCH/subs.json" "$SCRATCH=<scratch>" "$ASAP7=<asap7-checkout>" "$REPO=<repo>" "$HOME=<home>"
-python3 -I - "$SCRATCH/check.json" "$PIN_CELLS" "$UPSTREAM" <<'PY' | python3 -I "$REPO/flow/record_lib.py" write "$OUT/ff-simple-check.json" "$SCRATCH/subs.json"
-import json, sys
-src, pin, upstream = sys.argv[1:]
-rec = json.load(open(src))
-rec["pinned_asap7sc7p5t_28"] = pin
-rec["later_upstream_check"] = upstream
-print(json.dumps(rec))
-PY
+ff_simple_write_record "$SCRATCH/check.json" "$PIN_CELLS" "$UPSTREAM" "$SCRATCH/subs.json" "$OUT/ff-simple-check.json"
 record_leak_guard "$OUT"
 echo "ok    wrote ${OUT#"$REPO"/}/ff-simple-check.json"
