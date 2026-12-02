@@ -119,27 +119,32 @@ run_drc() {  # run the fixture driver with the stub klt and fixture deck
     PATH="$BIN:$PATH" bash "$FX/flow/core/drc.sh"
 }
 
+# expect_refusal [-F] <log> <exit> <exit-label> <label> <pattern> [VAR=value...] <command...>:
+# runs the driver to <log> with the VAR=value knobs exported, and asserts it
+# exits <exit>; an empty <label> skips the check that the log names <pattern>
+# (-F: as a fixed string, for a message with parentheses).
+expect_refusal() {
+  local fixed=""
+  [[ "${1:-}" != -F ]] || { fixed=-F; shift; }
+  local log="$1" want="$2" exit_label="$3" label="$4" pattern="$5"; shift 5
+  local kv rc=0
+  (
+    while [[ $# -gt 1 && "$1" == *=* ]]; do kv="$1"; export "${kv?}"; shift; done
+    "$@"
+  ) >"$log" 2>&1 || rc=$?
+  eq "$exit_label" "$want" "$rc"
+  [[ -z "$label" ]] || ok_if "$label" grep -q ${fixed:+"$fixed"} -- "$pattern" "$log"
+}
+
 # ---- refusals (nothing written) ----------------------------------------------
 FXDATE=2026-11-24
-out="$W/nogds.err"; rc=0
-( run_drc ) >"$out" 2>&1 || rc=$?
-eq "no committed GDS refuses (exit 2)" 2 "$rc"
-if grep -q "no committed HEAD:layout/cve2_top.gds" "$out"; then
-  ok "no-GDS refusal names the missing blob"
-else
-  no "no-GDS refusal names the missing blob"
-fi
+expect_refusal "$W/nogds.err" 2 "no committed GDS refuses (exit 2)" \
+  "no-GDS refusal names the missing blob" "no committed HEAD:layout/cve2_top.gds" run_drc
 
 printf 'fixture-gds-v1' >"$FX/layout/cve2_top.gds"
 fx_commit "GDS but no par record"
-out="$W/nopar.err"; rc=0
-( run_drc ) >"$out" 2>&1 || rc=$?
-eq "no committed par record refuses (exit 2)" 2 "$rc"
-if grep -q "nothing pins the GDS" "$out"; then
-  ok "no-par refusal names the missing pin"
-else
-  no "no-par refusal names the missing pin"
-fi
+expect_refusal "$W/nopar.err" 2 "no committed par record refuses (exit 2)" \
+  "no-par refusal names the missing pin" "nothing pins the GDS" run_drc
 
 GDS_SHA="$(sha256sum "$FX/layout/cve2_top.gds" | cut -d' ' -f1)"
 mkdir -p "$FX/flow/core/records/2026-11-22"
@@ -147,14 +152,8 @@ cat >"$FX/flow/core/records/2026-11-22/par.json" <<EOF
 {"core_flow":{"gds":{"path":"layout/cve2_top.gds","sha256":"not-the-blob-sha"}}}
 EOF
 fx_commit "par record pinning a different GDS"
-out="$W/pinmove.err"; rc=0
-( run_drc ) >"$out" 2>&1 || rc=$?
-eq "a GDS the par pin does not name refuses (exit 1)" 1 "$rc"
-if grep -q "input pin mismatch" "$out"; then
-  ok "moved-input refusal names the pin mismatch"
-else
-  no "moved-input refusal names the pin mismatch"
-fi
+expect_refusal "$W/pinmove.err" 1 "a GDS the par pin does not name refuses (exit 1)" \
+  "moved-input refusal names the pin mismatch" "input pin mismatch" run_drc
 
 # A par record that pins no GDS digest is a broken record, refused before
 # anything runs; the refusal names the one pin this driver reads.
@@ -162,37 +161,26 @@ cat >"$FX/flow/core/records/2026-11-22/par.json" <<EOF
 {"core_flow":{"gds":{"path":"layout/cve2_top.gds"}}}
 EOF
 fx_commit "par record without the GDS digest"
-out="$W/nopinsha.err"; rc=0
-( run_drc ) >"$out" 2>&1 || rc=$?
-eq "a par record without core_flow.gds.sha256 refuses (exit 1)" 1 "$rc"
 FX_REV="$(git -C "$FX" rev-parse HEAD)"
-if grep -qF -- "cannot read core_flow.gds.sha256 from flow/core/records/2026-11-22/par.json at ${FX_REV:0:12} (a committed par.json without it is a broken record)" "$out"; then
-  ok "the broken-record refusal names the missing pin and the record"
-else
-  no "the broken-record refusal names the missing pin and the record"
-fi
+expect_refusal -F "$W/nopinsha.err" 1 "a par record without core_flow.gds.sha256 refuses (exit 1)" \
+  "the broken-record refusal names the missing pin and the record" \
+  "cannot read core_flow.gds.sha256 from flow/core/records/2026-11-22/par.json at ${FX_REV:0:12} (a committed par.json without it is a broken record)" \
+  run_drc
 
 cat >"$FX/flow/core/records/2026-11-22/par.json" <<EOF
 {"core_flow":{"gds":{"path":"layout/cve2_top.gds","sha256":"$GDS_SHA"}}}
 EOF
 fx_commit "par record pinning the fixture GDS"
 
-out="$W/wrongdeck.err"; rc=0
-( RECORD_DATE="$FXDATE" KLT_CMD="$BIN/stub-klt" KLT_DECK_FILE="$FX/spec/core.md" \
-    PATH="$BIN:$PATH" bash "$FX/flow/core/drc.sh" ) >"$out" 2>&1 || rc=$?
-eq "a deck file that is not the pin refuses (exit 1)" 1 "$rc"
-if grep -q "not the pin" "$out"; then
-  ok "wrong-deck refusal names the pin"
-else
-  no "wrong-deck refusal names the pin"
-fi
+expect_refusal "$W/wrongdeck.err" 1 "a deck file that is not the pin refuses (exit 1)" \
+  "wrong-deck refusal names the pin" "not the pin" \
+  RECORD_DATE="$FXDATE" KLT_CMD="$BIN/stub-klt" KLT_DECK_FILE="$FX/spec/core.md" PATH="$BIN:$PATH" \
+  bash "$FX/flow/core/drc.sh"
 
 mkdir -p "$FX/flow/core/records/$FXDATE"
 printf '{"squat.json": true}\n' >"$FX/flow/core/records/$FXDATE/squat.json"
 fx_commit "records already exist for the date"
-out="$W/exists.err"; rc=0
-( run_drc ) >"$out" 2>&1 || rc=$?
-eq "records already existing for the date refuse (exit 2)" 2 "$rc"
+expect_refusal "$W/exists.err" 2 "records already existing for the date refuse (exit 2)" "" "" run_drc
 rm "$FX/flow/core/records/$FXDATE/squat.json"
 fx_commit "date directory free again"
 
@@ -248,22 +236,15 @@ eq "tool-versions records the spec asap7sc7p5t_28 pin" "$SHA_CELLS" \
   "$(sed -n 's/^asap7sc7p5t_28:[[:space:]]\{1,\}//p' "$TV")"
 
 # ---- append-only: a second run for the same date refuses ----------------------
-out="$W/again.err"; rc=0
-( run_drc ) >"$out" 2>&1 || rc=$?
-eq "a second run for the same date refuses (exit 2)" 2 "$rc"
+expect_refusal "$W/again.err" 2 "a second run for the same date refuses (exit 2)" "" "" run_drc
 
 # ---- a leaking report publishes nothing ----------------------------------------
 LEAK_REPORT="${VALID_REPORT/\"status\": \"violations\"/\"status\": \"violations\", \"file\": \"/home/leak/x.gds\"}"
 rm -rf "$FX/flow/core/records/$FXDATE"
 fx_commit "date directory free for the leak probe" >/dev/null 2>&1 || true
-out="$W/leak.err"; rc=0
-( STUB_REPORT_JSON="$LEAK_REPORT" run_drc ) >"$out" 2>&1 || rc=$?
-eq "a report leaking a host path refuses (exit 1)" 1 "$rc"
-if [[ ! -e "$FX/flow/core/records/$FXDATE/drc.json" ]]; then
-  ok "the leaking run published no record"
-else
-  no "the leaking run published no record"
-fi
+expect_refusal "$W/leak.err" 1 "a report leaking a host path refuses (exit 1)" "" "" \
+  STUB_REPORT_JSON="$LEAK_REPORT" run_drc
+ok_if "the leaking run published no record" test ! -e "$FX/flow/core/records/$FXDATE/drc.json"
 
 # ---- publication faults: the shared contract ----------------------------------
 # A record copy that fails partway, or a record pathname another writer holds

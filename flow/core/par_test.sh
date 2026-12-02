@@ -36,11 +36,6 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 # shellcheck source=flow/core/test_result.sh
 source "$REPO/flow/core/test_result.sh"
 
-ok_if() {  # <label> <command...>: passes when the command exits 0
-  local label="$1"; shift
-  if "$@"; then ok "$label"; else no "$label"; fi
-}
-
 W="$(mktemp -d "${TMPDIR:-/tmp}/asap7-partest.XXXXXX")"
 cleanup() { rm -rf "$W"; }
 trap cleanup EXIT

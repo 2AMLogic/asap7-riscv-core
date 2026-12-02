@@ -244,39 +244,47 @@ run_lvs() {  # the fixture driver with the stub klt, the bundle and the pinned k
 }
 REC="$FX/flow/core/records/$FXDATE"
 
+# expect_refusal <log> <exit> <exit-label> <label> <pattern> [VAR=value...] <command...>:
+# runs the driver to <log> with the VAR=value knobs exported, and asserts it
+# exits <exit>; an empty <label> skips the check that the log names <pattern>.
+expect_refusal() {
+  local log="$1" want="$2" exit_label="$3" label="$4" pattern="$5"; shift 5
+  local kv rc=0
+  (
+    while [[ $# -gt 1 && "$1" == *=* ]]; do kv="$1"; export "${kv?}"; shift; done
+    "$@"
+  ) >"$log" 2>&1 || rc=$?
+  eq "$exit_label" "$want" "$rc"
+  [[ -z "$label" ]] || has "$label" "$pattern" "$log"
+}
+
 # ---- refusals (nothing written) --------------------------------------------------
-out="$W/usage.err"; rc=0
-( RECORD_DATE="$FXDATE" KLT_CMD="$BIN/stub-klt" PATH="$BIN:$PATH" bash "$FX/flow/core/lvs.sh" "$FA" ) >"$out" 2>&1 || rc=$?
-eq "a missing export directory refuses (exit 2)" 2 "$rc"
-has "the usage refusal names the two arguments" "usage: flow/core/lvs.sh <asap7-checkout> <routed-export-dir>" "$out"
+expect_refusal "$W/usage.err" 2 "a missing export directory refuses (exit 2)" \
+  "the usage refusal names the two arguments" "usage: flow/core/lvs.sh <asap7-checkout> <routed-export-dir>" \
+  RECORD_DATE="$FXDATE" KLT_CMD="$BIN/stub-klt" PATH="$BIN:$PATH" bash "$FX/flow/core/lvs.sh" "$FA"
 
 git init -q "$W/othercommit"
 git -C "$W/othercommit" -c user.email=t@t -c user.name=t commit -q --allow-empty -m other
-out="$W/notapin.err"; rc=0
-( RECORD_DATE="$FXDATE" KLT_CMD="$BIN/stub-klt" PATH="$BIN:$PATH" bash "$FX/flow/core/lvs.sh" "$W/othercommit" "$EXPORT" ) >"$out" 2>&1 || rc=$?
-eq "a checkout that is not at the pin refuses (exit 2)" 2 "$rc"
-has "the not-at-pin refusal names the pin" "spec/pdk-bringup.md pins $SHA_UP" "$out"
+expect_refusal "$W/notapin.err" 2 "a checkout that is not at the pin refuses (exit 2)" \
+  "the not-at-pin refusal names the pin" "spec/pdk-bringup.md pins $SHA_UP" \
+  RECORD_DATE="$FXDATE" KLT_CMD="$BIN/stub-klt" PATH="$BIN:$PATH" \
+  bash "$FX/flow/core/lvs.sh" "$W/othercommit" "$EXPORT"
 
 cp -r "$FA" "$W/badcdl"
 printf '.SUBCKT another cell CDL\n' >"$W/badcdl/asap7sc7p5t_28/CDL/LVS/asap7sc7p5t_28_R.cdl"
-out="$W/badcdl.err"; rc=0
-( RECORD_DATE="$FXDATE" KLT_CMD="$BIN/stub-klt" PATH="$BIN:$PATH" bash "$FX/flow/core/lvs.sh" "$W/badcdl" "$EXPORT" ) >"$out" 2>&1 || rc=$?
-eq "a cell CDL that is not at the pin refuses (exit 2)" 2 "$rc"
-has "the CDL refusal names the pin" "not the pin $CDL_SHA" "$out"
+expect_refusal "$W/badcdl.err" 2 "a cell CDL that is not at the pin refuses (exit 2)" \
+  "the CDL refusal names the pin" "not the pin $CDL_SHA" \
+  RECORD_DATE="$FXDATE" KLT_CMD="$BIN/stub-klt" PATH="$BIN:$PATH" bash "$FX/flow/core/lvs.sh" "$W/badcdl" "$EXPORT"
 rm -rf "$W/badcdl"
 
-out="$W/nogds.err"; rc=0
-( run_lvs ) >"$out" 2>&1 || rc=$?
-eq "no committed GDS refuses (exit 2)" 2 "$rc"
-has "no-GDS refusal names the missing blob" "no committed HEAD:layout/cve2_top.gds" "$out"
+expect_refusal "$W/nogds.err" 2 "no committed GDS refuses (exit 2)" \
+  "no-GDS refusal names the missing blob" "no committed HEAD:layout/cve2_top.gds" run_lvs
 
 printf 'fixture-gds-v1' >"$FX/layout/cve2_top.gds"
 fx_commit "GDS but no par record"
 GDS_SHA="$(sha256sum "$FX/layout/cve2_top.gds" | cut -d' ' -f1)"
-out="$W/nopar.err"; rc=0
-( run_lvs ) >"$out" 2>&1 || rc=$?
-eq "no committed par record refuses (exit 2)" 2 "$rc"
-has "no-par refusal names the missing pin" "nothing pins the GDS" "$out"
+expect_refusal "$W/nopar.err" 2 "no committed par record refuses (exit 2)" \
+  "no-par refusal names the missing pin" "nothing pins the GDS" run_lvs
 
 mkdir -p "$FX/flow/core/records/2026-11-22"
 cat >"$FX/flow/core/records/2026-11-22/par.json" <<EOF
@@ -284,10 +292,8 @@ cat >"$FX/flow/core/records/2026-11-22/par.json" <<EOF
   "input_netlist":{"path":"$NL_PATH","sha256":"$NL_SHA"}}}
 EOF
 fx_commit "par record pinning a different GDS"
-out="$W/pinmove.err"; rc=0
-( run_lvs ) >"$out" 2>&1 || rc=$?
-eq "a GDS the par pin does not name refuses (exit 1)" 1 "$rc"
-has "moved-input refusal names the pin mismatch" "input pin mismatch" "$out"
+expect_refusal "$W/pinmove.err" 1 "a GDS the par pin does not name refuses (exit 1)" \
+  "moved-input refusal names the pin mismatch" "input pin mismatch" run_lvs
 
 # A par record that pins the GDS but no input netlist is a broken record for
 # this driver, which reads both pins from the one record.
@@ -295,12 +301,11 @@ cat >"$FX/flow/core/records/2026-11-22/par.json" <<EOF
 {"core_flow":{"gds":{"path":"layout/cve2_top.gds","sha256":"$GDS_SHA"}}}
 EOF
 fx_commit "par record without the input netlist pins"
-out="$W/nopinnl.err"; rc=0
-( run_lvs ) >"$out" 2>&1 || rc=$?
-eq "a par record without core_flow.input_netlist refuses (exit 1)" 1 "$rc"
 FX_REV="$(git -C "$FX" rev-parse HEAD)"
-has "the broken-record refusal names both pins and the record" \
-  "cannot read core_flow.gds.sha256 and core_flow.input_netlist from flow/core/records/2026-11-22/par.json at ${FX_REV:0:12} (a committed par.json without them is a broken record)" "$out"
+expect_refusal "$W/nopinnl.err" 1 "a par record without core_flow.input_netlist refuses (exit 1)" \
+  "the broken-record refusal names both pins and the record" \
+  "cannot read core_flow.gds.sha256 and core_flow.input_netlist from flow/core/records/2026-11-22/par.json at ${FX_REV:0:12} (a committed par.json without them is a broken record)" \
+  run_lvs
 
 cat >"$FX/flow/core/records/2026-11-22/par.json" <<EOF
 {"core_flow":{"gds":{"path":"layout/cve2_top.gds","sha256":"$GDS_SHA"},
@@ -311,16 +316,12 @@ fx_commit "par record pinning the fixture GDS and netlist"
 bundle_refuses() {  # <label> <expected-pattern> <manifest knobs...>: a bundle that does not describe the route
   local label="$1" pattern="$2"; shift 2
   manifest "$@"
-  out="$W/bundle.$NBAD.$NPASS.err"; rc=0
-  ( run_lvs ) >"$out" 2>&1 || rc=$?
-  eq "$label refuse (exit 2)" 2 "$rc"
-  has "$label refusal names the cause" "$pattern" "$out"
+  expect_refusal "$W/bundle.$NBAD.$NPASS.err" 2 "$label refuse (exit 2)" \
+    "$label refusal names the cause" "$pattern" run_lvs
 }
 rm -f "$EXPORT/manifest.json"
-out="$W/nomanifest.err"; rc=0
-( run_lvs ) >"$out" 2>&1 || rc=$?
-eq "a bundle without a manifest refuses (exit 2)" 2 "$rc"
-has "no-manifest refusal names the manifest" "cannot read the export bundle's manifest" "$out"
+expect_refusal "$W/nomanifest.err" 2 "a bundle without a manifest refuses (exit 2)" \
+  "no-manifest refusal names the manifest" "cannot read the export bundle's manifest" run_lvs
 bundle_refuses "a bundle exported against another GDS" "exported against GDS" gds_sha=0000000000000000000000000000000000000000000000000000000000000000
 bundle_refuses "a bundle routed from another netlist" "routed from" nl_sha=0000000000000000000000000000000000000000000000000000000000000000
 bundle_refuses "a bundle routed from another netlist path" "routed from" nl_path=flow/core/records/1999-01-01/netlist.v
@@ -329,40 +330,38 @@ bundle_refuses "a bundle that lists no routed netlist" "lists no cve2_rv32imc_wr
 manifest
 cp "$EXPORT/$TOP.v" "$W/keep.v"
 printf 'module tampered; endmodule\n' >"$EXPORT/$TOP.v"
-out="$W/tampered.err"; rc=0
-( run_lvs ) >"$out" 2>&1 || rc=$?
-eq "a routed netlist that is not the manifest's bytes refuses (exit 2)" 2 "$rc"
-has "the tampered-netlist refusal names the manifest digest" "not the manifest's sha256:$REF_SHA" "$out"
+expect_refusal "$W/tampered.err" 2 "a routed netlist that is not the manifest's bytes refuses (exit 2)" \
+  "the tampered-netlist refusal names the manifest digest" "not the manifest's sha256:$REF_SHA" run_lvs
 cp "$W/keep.v" "$EXPORT/$TOP.v"
 
 mkdir -p "$REC"
 printf '{"squat.json": true}\n' >"$REC/squat.json"
-out="$W/exists.err"; rc=0
-( run_lvs ) >"$out" 2>&1 || rc=$?
-eq "records already existing for the date refuse (exit 2)" 2 "$rc"
+expect_refusal "$W/exists.err" 2 "records already existing for the date refuse (exit 2)" "" "" run_lvs
 rm "$REC/squat.json"
 fx_commit "date directory free again" >/dev/null 2>&1 || true
 
 # ---- happy path with the stub klt ---------------------------------------------
 REQ="$W/lvs-request.json"
+j() {  # jq-style extraction via python: j <py-expr over d> [file]
+  python3 -I -c "import json,sys; d=json.load(open(sys.argv[1])); print($1)" "${2:-$REC/lvs.json}"
+}
 out="$W/ok.out"; rc=0
 ( STUB_REQ_COPY="$REQ" run_lvs ) >"$out" 2>&1 || rc=$?
 eq "a usable report records cleanly (exit 0)" 0 "$rc"
 if [[ -s "$REQ" ]]; then
-  r() { python3 -I -c "import json,sys; d=json.load(open(sys.argv[1])); print($1)" "$REQ"; }
-  eq "the request names the KLayout engine" klayout "$(r 'd["engine"]')"
-  eq "the layout deck is the pinned asap7 extraction deck" asap7 "$(r 'd["layout"]["deck"]')"
-  eq "the layout top is the wrapper" "$TOP" "$(r 'd["layout"]["top"]')"
+  eq "the request names the KLayout engine" klayout "$(j 'd["engine"]' "$REQ")"
+  eq "the layout deck is the pinned asap7 extraction deck" asap7 "$(j 'd["layout"]["deck"]' "$REQ")"
+  eq "the layout top is the wrapper" "$TOP" "$(j 'd["layout"]["top"]' "$REQ")"
   eq "the layout file is the wrapper GDS copied into the driver's scratch" "$TOP.gds" \
-    "$(r 'd["layout"]["file"].rsplit("/", 1)[1]')"
-  eq "the reference is a gate-level Verilog netlist" gate-level-verilog "$(r 'd["reference"]["form"]')"
-  eq "the reference top is the wrapper" "$TOP" "$(r 'd["reference"]["top"]')"
+    "$(j 'd["layout"]["file"].rsplit("/", 1)[1]' "$REQ")"
+  eq "the reference is a gate-level Verilog netlist" gate-level-verilog "$(j 'd["reference"]["form"]' "$REQ")"
+  eq "the reference top is the wrapper" "$TOP" "$(j 'd["reference"]["top"]' "$REQ")"
   eq "the reference file is the wrapper's routed netlist copied into the driver's scratch" "$TOP.v" \
-    "$(r 'd["reference"]["netlist"].rsplit("/", 1)[1]')"
-  eq "the pin-order source is the pinned cell CDL" "['$FA/asap7sc7p5t_28/CDL/LVS/asap7sc7p5t_28_R.cdl']" "$(r 'd["reference"]["pin_order_files"]')"
-  eq "options.finfet_bulk is decision 0005's recorded policy" "{'nmos': 'VSS', 'pmos': 'VDD'}" "$(r 'd["options"]["finfet_bulk"]')"
-  eq "options.flatten_layout is set" True "$(r 'd["options"]["flatten_layout"]')"
-  eq "the request sets no other option" "['finfet_bulk', 'flatten_layout']" "$(r 'sorted(d["options"])')"
+    "$(j 'd["reference"]["netlist"].rsplit("/", 1)[1]' "$REQ")"
+  eq "the pin-order source is the pinned cell CDL" "['$FA/asap7sc7p5t_28/CDL/LVS/asap7sc7p5t_28_R.cdl']" "$(j 'd["reference"]["pin_order_files"]' "$REQ")"
+  eq "options.finfet_bulk is decision 0005's recorded policy" "{'nmos': 'VSS', 'pmos': 'VDD'}" "$(j 'd["options"]["finfet_bulk"]' "$REQ")"
+  eq "options.flatten_layout is set" True "$(j 'd["options"]["flatten_layout"]' "$REQ")"
+  eq "the request sets no other option" "['finfet_bulk', 'flatten_layout']" "$(j 'sorted(d["options"])' "$REQ")"
 else
   no "the stub captured the request"
 fi
@@ -372,9 +371,6 @@ if [[ -s "$REC/lvs.json" && -s "$REC/tool-versions.txt" ]]; then
 else
   no "the dated record and tool-versions are published"
 fi
-j() {  # jq-style extraction via python: j <py-expr over d>
-  python3 -I -c "import json,sys; d=json.load(open(sys.argv[1])); print($1)" "$REC/lvs.json"
-}
 eq "the record pins the checked GDS blob by sha256" "$GDS_SHA" "$(j 'd["core_flow"]["input_gds"]["sha256"]')"
 eq "the report's layout hash is the committed GDS blob (the stub hashes the file the request names)" \
   "$GDS_SHA" "$(j 'd["environment"]["layout_sha256"]')"
@@ -402,9 +398,7 @@ fi
 has "the summary names the status and the power-connectivity status" "power_connectivity.status=unchecked" "$out"
 
 # ---- append-only: a second run for the same date refuses ----------------------
-out="$W/again.err"; rc=0
-( run_lvs ) >"$out" 2>&1 || rc=$?
-eq "a second run for the same date refuses (exit 2)" 2 "$rc"
+expect_refusal "$W/again.err" 2 "a second run for the same date refuses (exit 2)" "" "" run_lvs
 rm -rf "$REC"
 
 # ---- a report that is not the acceptance check publishes nothing -----------------
@@ -412,15 +406,9 @@ rm -rf "$REC"
 # and leave no record behind.
 bad_report() {  # <label> <pattern> <STUB_VAR=value>...
   local label="$1" pattern="$2"; shift 2
-  out="$W/bad.$NBAD.$NPASS.err"; rc=0
-  ( for kv in "$@"; do export "${kv?}"; done; run_lvs ) >"$out" 2>&1 || rc=$?
-  eq "$label: refuses (exit 1)" 1 "$rc"
-  has "$label: the refusal names the cause" "$pattern" "$out"
-  if [[ ! -e "$REC/lvs.json" ]]; then
-    ok "$label: no record is published"
-  else
-    no "$label: no record is published"
-  fi
+  expect_refusal "$W/bad.$NBAD.$NPASS.err" 1 "$label: refuses (exit 1)" \
+    "$label: the refusal names the cause" "$pattern" "$@" run_lvs
+  ok_if "$label: no record is published" test ! -e "$REC/lvs.json"
 }
 bad_report "a report naming another deck" "expected the pin" STUB_DECK=sha256:0000000000000000000000000000000000000000000000000000000000000000
 bad_report "an inconclusive compare (no verdict)" "no verdict was reached" STUB_STATUS=inconclusive
@@ -429,14 +417,8 @@ bad_report "a report about another reference" "the routed netlist" STUB_REF_SHA=
 bad_report "a report whose reference is not gate-level" "expected 'gate-level-verilog'" STUB_FORM=plain-element
 bad_report "a report that does not echo the bulk policy" "the recorded policy" STUB_POLICY='{"nmos":"VDD","pmos":"VSS"}'
 bad_report "a report that does not disclose the bulk tie" "not disclosed" STUB_NO_BULK=1
-out="$W/leak.err"; rc=0
-( STUB_LEAK=1 run_lvs ) >"$out" 2>&1 || rc=$?
-eq "a report leaking a host path refuses (exit 1)" 1 "$rc"
-if [[ ! -e "$REC/lvs.json" ]]; then
-  ok "the leaking run published no record"
-else
-  no "the leaking run published no record"
-fi
+expect_refusal "$W/leak.err" 1 "a report leaking a host path refuses (exit 1)" "" "" STUB_LEAK=1 run_lvs
+ok_if "the leaking run published no record" test ! -e "$REC/lvs.json"
 
 # A mismatch is a usable verdict (the expected first core outcome): it publishes
 # with its status carried through, not refused as inconclusive.
@@ -444,21 +426,15 @@ out="$W/mismatch.out"; rc=0
 ( STUB_STATUS=mismatch run_lvs ) >"$out" 2>&1 || rc=$?
 eq "a mismatch report is recorded (exit 0)" 0 "$rc"
 if [[ -s "$REC/lvs.json" ]]; then
-  eq "the mismatch status is carried through" mismatch "$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["status"])' "$REC/lvs.json")"
+  eq "the mismatch status is carried through" mismatch "$(j 'd["status"]')"
 else
   no "the mismatch report is published"
 fi
 rm -rf "$REC"
 
-out="$W/kltfail.err"; rc=0
-( STUB_ERROR=1 run_lvs ) >"$out" 2>&1 || rc=$?
-eq "a klt lvs application error refuses (exit 1)" 1 "$rc"
-has "the klt failure is reported with its message" "klt lvs failed" "$out"
-if [[ ! -e "$REC/lvs.json" ]]; then
-  ok "the failed klt run published no record"
-else
-  no "the failed klt run published no record"
-fi
+expect_refusal "$W/kltfail.err" 1 "a klt lvs application error refuses (exit 1)" \
+  "the klt failure is reported with its message" "klt lvs failed" STUB_ERROR=1 run_lvs
+ok_if "the failed klt run published no record" test ! -e "$REC/lvs.json"
 
 # ---- a usable report after the refused ones still records ----------------------
 out="$W/retry.out"; rc=0
