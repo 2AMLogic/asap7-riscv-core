@@ -272,39 +272,46 @@ eq "no host root anywhere in the redacted record" "0" "$(grep -cE '/home/|/tmp/|
 make_record "$FS" "$FA" "$FR" "$FH" "$FOUT/synth.json" wrong
 eq "contrast: wrong order yields <home>/asap7 (grep-invisible)" "1" "$(grep -c '<home>/asap7' "$FOUT/synth.json")"
 
-# ff_simple_check.sh's record-assembly pipeline: its heredoc prints to stdout
-# through flow/record_lib.py write, so a synthetic check.json carrying a path
-# under every root comes out redacted, with the analysis fields intact.
-ff_pipeline() {  # scratch asap7 repo home src dest
+# ff_simple_check.sh's record-assembly pipeline: sources the shared production
+# helper beside the driver, so a synthetic check.json carrying a path under
+# every root comes out redacted with the analysis and provenance fields intact.
+ff_pipeline() {  # scratch asap7 repo home src pin upstream dest
   bash -c 'set -euo pipefail
-    REPO="$1"; S="$2"; A="$3"; R="$4"; H="$5"; SRC="$6"; DEST="$7"
+    REPO="$1"; S="$2"; A="$3"; R="$4"; H="$5"; SRC="$6"; PIN="$7"; UPSTREAM="$8"; DEST="$9"
     source "$REPO_LIB"
+    source "$REPO/flow/core/ff_simple_record.sh"
     record_subs "$S/subs.json" "$S=<scratch>" "$A=<asap7-checkout>" "$R=<repo>" "$H=<home>"
-    python3 -I - "$SRC" "0123456789abcdef0123456789abcdef01234567" "remote head abc; commits after pin: none" <<PY | python3 -I "$REPO/flow/record_lib.py" write "$DEST" "$S/subs.json"
-import json, sys
-src, pin, upstream = sys.argv[1:]
-rec = json.load(open(src))
-rec["pinned_asap7sc7p5t_28"] = pin
-rec["later_upstream_check"] = upstream
-print(json.dumps(rec))
-PY
-  ' _ "$SELF_REPO" "$1" "$2" "$3" "$4" "$5" "$6"
+    ff_simple_write_record "$SRC" "$PIN" "$UPSTREAM" "$S/subs.json" "$DEST"
+  ' _ "$SELF_REPO" "$1" "$2" "$3" "$4" "$5" "$6" "$7" "$8"
 }
 
+FF_PIN="0123456789abcdef0123456789abcdef01234567"
+FF_UPSTREAM="remote head abc; commits after pin: none"
 cat >"$FS/check.json" <<JSON
 {"found": ["$FA/LIB/NLDM/x.lib", "$FS/work/y.lib", "$FR/flow/z", "$FH/.klt"], "min_width_nm": 54}
 JSON
-ff_pipeline "$FS" "$FA" "$FR" "$FH" "$FS/check.json" "$FOUT/ff-simple-check.json" \
+ff_pipeline "$FS" "$FA" "$FR" "$FH" "$FS/check.json" "$FF_PIN" "$FF_UPSTREAM" "$FOUT/ff-simple-check.json" \
   || no "ff record-assembly pipeline exited non-zero"
 eq "ff pipeline output is grep-clean" "0" "$(grep -cE '/home/|/tmp/|/Users/|/root/' "$FOUT/ff-simple-check.json")"
 eq "ff pipeline keeps the pinned-sha field" \
-  '"pinned_asap7sc7p5t_28": "0123456789abcdef0123456789abcdef01234567"' \
+  "\"pinned_asap7sc7p5t_28\": \"$FF_PIN\"" \
   "$(grep -F 'pinned_asap7sc7p5t_28' "$FOUT/ff-simple-check.json" | sed 's/^ *//')"
 eq "ff pipeline keeps the later-upstream field" \
-  '"later_upstream_check": "remote head abc; commits after pin: none",' \
+  "\"later_upstream_check\": \"$FF_UPSTREAM\"," \
   "$(grep -F 'later_upstream_check' "$FOUT/ff-simple-check.json" | sed 's/^ *//')"
 run_guard "$FOUT"
 eq "and the written record passes record_leak_guard" "0" "$GUARD_RC"
+FF_ERR="$(ff_pipeline "$FS" "$FA" "$FR" "$FH" "$FS/no-such-check.json" "$FF_PIN" "$FF_UPSTREAM" "$FS/missing-ff.json" 2>&1)"
+FF_RC=$?
+if [[ $FF_RC -ne 0 ]] && grep -qF 'no-such-check.json' <<<"$FF_ERR"; then
+  ok "ff pipeline fails when the analysis JSON is missing"
+else
+  no "ff pipeline fails when the analysis JSON is missing: rc=$FF_RC out='${FF_ERR:0:120}'"
+fi
+ok_if "failed ff pipeline leaves no destination record" test ! -e "$FS/missing-ff.json"
+eq "flow/core/ff_simple_check.sh writes through the shared helper" \
+  'ff_simple_write_record "$SCRATCH/check.json" "$PIN_CELLS" "$UPSTREAM" "$SCRATCH/subs.json" "$OUT/ff-simple-check.json"' \
+  "$(grep -F 'ff_simple_write_record ' "$SELF_REPO/flow/core/ff_simple_check.sh" | sed 's/^ *//')"
 
 echo
 echo "# 7. every record_subs call site lists the same four roots, in the smoke flow's order"
