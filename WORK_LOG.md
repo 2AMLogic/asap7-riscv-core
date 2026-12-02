@@ -7,6 +7,10 @@ triage role. Newest first.
 
 ### 2026-12-02
 
+- **PR #363**: refactor: share self-test result helpers, fold lockstep replay loops
+- **Issue #362** (closed): Share Python self-test result helpers and fold replay boilerplate in test_lockstep_compare.py
+- **PR #361**: refactor(flow): share ok_if, fold refusal boilerplate in shell self-tests
+- **Issue #359** (closed): Share ok_if in test_result.sh and consolidate refusal boilerplate in drc_test.sh and lvs_test.sh
 - **PR #358**: refactor(flow): fold par_test.sh rejection blocks into three helpers
 - **Issue #357** (closed): Consolidate repeated rejection and path-check boilerplate in flow/core/par_test.sh
 - **PR #356**: refactor(flow): share GDS capture, date gate, publish across drc/lvs
