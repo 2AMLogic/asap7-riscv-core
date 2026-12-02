@@ -7,6 +7,18 @@ triage role. Newest first.
 
 ### 2026-12-02
 
+- **PR #387**: refactor(test): share expect_run/dir_entries and bind run_par
+- **Issue #385** (closed): Share expect_run and dir_entries in core_test_lib.sh and fold par_test.sh invocation boilerplate
+- **PR #382**: test: verify the gate DUT against both archived run records
+- **Issue #298** (closed): Item 9 inventory says item 1 covers the committed netlist, but the harness DUT (2026-11-14) is not the netlist item 1 attests (2026-11-20)
+- **PR #386**: fix(flow): encode core and smoke LVS requests as JSON
+- **Issue #384** (closed): Encode quoted checkout paths in LVS request JSON
+- **PR #383**: fix(flow): pass record redaction roots as direct arguments
+- **Issue #265** (closed): Remove the scratch file that misencodes record redaction paths
+- **PR #378**: refactor(verification): share the venv setup between harness launchers
+- **Issue #376** (closed): Share the verification virtual environment setup between run.sh and lockstep.sh
+- **PR #381**: refactor: share test_summary and fold shell self-test boilerplate
+- **Issue #377** (closed): Share test_summary in test_result.sh and consolidate assertion boilerplate in flow/lib_test.sh and flow/core/fetch_test.sh
 - **PR #375**: refactor(flow): share par.sh's date gate, drop lvs.sh's JSON unpack
 - **Issue #373** (closed): Use record_date_gate in flow/core/par.sh and drop redundant Python JSON unpack calls in flow/core/lvs.sh
 - **PR #370**: refactor: extract shared core self-test helpers into core_test_lib.sh
