@@ -207,6 +207,7 @@ PDKARGS=(--pdk asap7 --pdk-root "$ROOT")
 # ---- tool-versions.txt ----------------------------------------------------
 # Shared head rows from flow/lib.sh (one provenance vocabulary, shared with
 # flow/core/synth.sh), then this driver's own rows.
+CDL="$ASAP7/asap7sc7p5t_28/CDL/LVS/asap7sc7p5t_28_R.cdl"
 {
   provenance_rows flow/smoke/run.sh "$V_PIN"
   echo "openroad:     $(openroad -version 2>&1 | head -1)"
@@ -216,7 +217,7 @@ PDKARGS=(--pdk asap7 --pdk-root "$ROOT")
   echo "layer_map:    sha256:$(sha "$LAYERMAP_SRC")  (asap7_pdk_r1p7 cdslib/asap7_TechLib_10/asap7_fromAPR.layermap)"
   echo "cell_lef:     sha256:$(sha "$ASAP7/asap7sc7p5t_28/LEF/asap7sc7p5t_28_R_1x_220121a.lef")"
   echo "cell_gds:     sha256:$(sha "$ASAP7/asap7sc7p5t_28/GDS/asap7sc7p5t_28_R_220121a.gds")"
-  echo "cell_cdl:     sha256:$(sha "$ASAP7/asap7sc7p5t_28/CDL/LVS/asap7sc7p5t_28_R.cdl")"
+  echo "cell_cdl:     sha256:$(sha "$CDL")"
   echo "counter.sv:   sha256:$(sha "$DUT_SRC")"
 } >"$OUT/tool-versions.txt"
 
@@ -269,7 +270,7 @@ if record_ran "$OUT/par.json"; then
     PAR_RAN=1; LAYOUT_OK=1; LAYOUT="$OUT/layout/$DUT.gds"
     LAYOUT_LABEL="$DUT routed layout (layout/$DUT.gds from the par step of this run)"
     LVS_TOP="$DUT"
-    LVS_REF="{\"netlist\":\"$OUT/layout/${DUT}_asbuilt.v\",\"form\":\"gate-level-verilog\",\"top\":\"$DUT\",\"pin_order_files\":[\"$ASAP7/asap7sc7p5t_28/CDL/LVS/asap7sc7p5t_28_R.cdl\"]}"
+    LVS_REF=("$OUT/layout/${DUT}_asbuilt.v" "$CDL")
     LVS_INPUT_NOTE="$LAYOUT_LABEL, against the as-built gate-level netlist written by place-and-route (cells expanded to the pinned cell CDL)"
   fi
 fi
@@ -281,7 +282,7 @@ if [[ $PAR_RAN == 0 ]]; then
   fi
   LAYOUT_LABEL="library cell $STANDIN_CELL clipped from the pinned cell GDS (stand-in: the counter has no layout because place-and-route is not_run)"
   LVS_TOP="$STANDIN_CELL"
-  LVS_REF="{\"netlist\":\"$ASAP7/asap7sc7p5t_28/CDL/LVS/asap7sc7p5t_28_R.cdl\",\"top\":\"$STANDIN_CELL\"}"
+  LVS_REF=("$CDL")
   LVS_INPUT_NOTE="$LAYOUT_LABEL, against its subckt in the pinned cell CDL"
 fi
 standin_missing() { STEP_EXTRA="{}" not_run "$1" "$LAYOUT_LABEL" "" "[]" "layout could not be produced: $(head -c 400 "$SCRATCH/clip.err" 2>/dev/null)"; }
@@ -306,12 +307,7 @@ else standin_missing drc; fi
 # hierarchy-asymmetric -- the reference's flat cell instances find no layout-side
 # counterparts and every circuit reports "could not be matched".
 if [[ $LAYOUT_OK == 1 ]]; then
-  cat >"$W/lvs.req.json" <<EOF
-{"schema":"klt.lvs.request/1","engine":"klayout",
- "layout":{"file":"$LAYOUT","deck":"asap7","top":"$LVS_TOP"},
- "reference":$LVS_REF,
- "options":{"finfet_bulk":{"nmos":"VSS","pmos":"VDD"},"flatten_layout":true}}
-EOF
+  lvs_request "$LAYOUT" "$LVS_TOP" "${LVS_REF[@]}" >"$W/lvs.req.json"
   STEP_EXTRA='{"bulk_policy":"options.finfet_bulk nmos=VSS pmos=VDD (decision 0005); disclosed by the tool as device.finfet_bulk_tied"}' \
   step lvs "$LVS_INPUT_NOTE" \
     "Pinned klt; layout, reference and deck hashes are in environment and provenance." "" \

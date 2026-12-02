@@ -597,4 +597,39 @@ eq "the smoke driver renders the counter's request through the shared writer" \
   "$(grep -F 'par_request "$DUT" clk "$CELL_LIB" >"$W/par.req.json"' "$SELF_REPO/flow/smoke/run.sh" | sed 's/^ *//')"
 
 echo
+echo "# 14. routed and stand-in LVS requests preserve quoted paths"
+# shellcheck source=flow/lib.sh
+source "$REPO_LIB"
+LVS_DIR="$SCRATCH/chip\"rev"
+ROUTED_GDS="$LVS_DIR/layout/counter.gds"
+ASBUILT="$LVS_DIR/layout/counter_asbuilt.v"
+STANDIN_GDS="$LVS_DIR/standin.gds"
+CDL="$LVS_DIR/asap7sc7p5t_28/CDL/LVS/asap7sc7p5t_28_R.cdl"
+CELL=INVx1_ASAP7_75t_R
+lvs_request "$ROUTED_GDS" counter "$ASBUILT" "$CDL" >"$SCRATCH/routed.json"
+lvs_request "$STANDIN_GDS" "$CELL" "$CDL" >"$SCRATCH/standin.json"
+ok_if "both smoke requests decode to the selected inputs and comparison options" \
+  python3 -I - "$SCRATCH" "$ROUTED_GDS" "$ASBUILT" "$STANDIN_GDS" "$CELL" "$CDL" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+scratch, routed, asbuilt, standin, cell, cdl = sys.argv[1:]
+cases = [
+    ("routed.json", routed, "counter", {"netlist": asbuilt, "top": "counter",
+                                       "form": "gate-level-verilog", "pin_order_files": [cdl]}),
+    ("standin.json", standin, cell, {"netlist": cdl, "top": cell}),
+]
+for filename, layout, top, reference in cases:
+    with (Path(scratch) / filename).open() as f:
+        req = json.load(f)
+    assert req["schema"] == "klt.lvs.request/1"
+    assert req["engine"] == "klayout"
+    assert req["layout"] == {"file": layout, "deck": "asap7", "top": top}
+    assert req["reference"] == reference, req["reference"]
+    assert req["options"]["finfet_bulk"] == {"nmos": "VSS", "pmos": "VDD"}
+    assert req["options"]["flatten_layout"] is True
+PY
+
+echo
 test_summary flow/lib_test.sh

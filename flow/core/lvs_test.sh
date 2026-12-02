@@ -316,10 +316,13 @@ fx_commit "date directory free again" >/dev/null 2>&1 || true
 # ---- happy path with the stub klt ---------------------------------------------
 REQ="$W/lvs-request.json"
 JSON_DEFAULT="$REC/lvs.json"
+QUOTED_FA="$W/chip\"rev"
+cp -a "$FA" "$QUOTED_FA"
 out="$W/ok.out"; rc=0
-( STUB_REQ_COPY="$REQ" run_lvs ) >"$out" 2>&1 || rc=$?
-eq "a usable report records cleanly (exit 0)" 0 "$rc"
+( FA="$QUOTED_FA" STUB_REQ_COPY="$REQ" run_lvs ) >"$out" 2>&1 || rc=$?
+eq "a usable report records cleanly with a quote in the checkout path (exit 0)" 0 "$rc"
 if [[ -s "$REQ" ]]; then
+  eq "the request names the LVS schema" klt.lvs.request/1 "$(j 'd["schema"]' "$REQ")"
   eq "the request names the KLayout engine" klayout "$(j 'd["engine"]' "$REQ")"
   eq "the layout deck is the pinned asap7 extraction deck" asap7 "$(j 'd["layout"]["deck"]' "$REQ")"
   eq "the layout top is the wrapper" "$TOP" "$(j 'd["layout"]["top"]' "$REQ")"
@@ -329,9 +332,13 @@ if [[ -s "$REQ" ]]; then
   eq "the reference top is the wrapper" "$TOP" "$(j 'd["reference"]["top"]' "$REQ")"
   eq "the reference file is the wrapper's routed netlist copied into the driver's scratch" "$TOP.v" \
     "$(j 'd["reference"]["netlist"].rsplit("/", 1)[1]' "$REQ")"
-  eq "the pin-order source is the pinned cell CDL" "['$FA/asap7sc7p5t_28/CDL/LVS/asap7sc7p5t_28_R.cdl']" "$(j 'd["reference"]["pin_order_files"]' "$REQ")"
+  ok_if "the sole pin-order file is the complete quoted CDL pathname" python3 -I -c '
+import json, sys
+with open(sys.argv[1]) as f:
+    assert json.load(f)["reference"]["pin_order_files"] == [sys.argv[2]]
+' "$REQ" "$QUOTED_FA/asap7sc7p5t_28/CDL/LVS/asap7sc7p5t_28_R.cdl"
   eq "options.finfet_bulk is decision 0005's recorded policy" "{'nmos': 'VSS', 'pmos': 'VDD'}" "$(j 'd["options"]["finfet_bulk"]' "$REQ")"
-  eq "options.flatten_layout is set" True "$(j 'd["options"]["flatten_layout"]' "$REQ")"
+  eq "options.flatten_layout is boolean true" True "$(j 'd["options"]["flatten_layout"] is True' "$REQ")"
   eq "the request sets no other option" "['finfet_bulk', 'flatten_layout']" "$(j 'sorted(d["options"])' "$REQ")"
 else
   no "the stub captured the request"
