@@ -54,6 +54,7 @@ sys.path.insert(0, str(HERE))
 
 from archtest_common import MEM_WORDS  # noqa: E402
 from lockstep_compare import Lockstep  # noqa: E402
+from selftest_result import check, summary  # noqa: E402
 
 # lockstep.py imports cocotb's runner at module scope and names the cocotb
 # version in its report; neither exists outside the venv, so both are stood
@@ -68,26 +69,6 @@ sys.modules.update({"cocotb_tools": tools, "cocotb_tools.runner": tools.runner,
 
 import lockstep  # noqa: E402
 import spike_trace as st  # noqa: E402
-
-PASS = FAIL = 0
-
-
-def ok(msg):
-    global PASS
-    PASS += 1
-    print(f"ok   - {msg}")
-
-
-def no(msg):
-    global FAIL
-    FAIL += 1
-    print(f"FAIL - {msg}")
-
-
-def check(cond, msg):
-    (ok if cond else no)(msg)
-    return cond
-
 
 TOHOST = 0x8000_1000
 ENTRY = 0x8000_0080
@@ -457,5 +438,4 @@ check(mixed_cmds == [[f"{Path(GCC).parent}/riscv-none-elf-objdump", "-d", "prog.
       f"the real disasm() ran objdump -d once for the ELF, from beside paths.env's GCC ({mixed_cmds})")
 
 print()
-print(f"test_lockstep_driver: {PASS} passed, {FAIL} failed")
-sys.exit(1 if FAIL else 0)
+sys.exit(summary("test_lockstep_driver"))
