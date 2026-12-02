@@ -3,6 +3,10 @@
 Chronological record of merged PRs and closed issues, maintained by the Guide
 triage role. Newest first.
 
+### 2026-12-01
+
+- **Issue #352** (closed): Guide docs tick hand-rendered the WORK_PLAN plan body instead of running the renderer, so the PR carries no render-hash
+
 ### 2026-11-30
 
 - **PR #348**: refactor(test): share ok/no/eq result helpers across 10 self-tests
