@@ -7,6 +7,10 @@ triage role. Newest first.
 
 ### 2026-12-02
 
+- **PR #370**: refactor: extract shared core self-test helpers into core_test_lib.sh
+- **Issue #365** (closed): Share duplicated fixture setup, refusal, and JSON helpers across par_test.sh, drc_test.sh, and lvs_test.sh
+- **PR #369**: refactor(flow): share SIMPLE FF record writer between driver and test
+- **Issue #367** (closed): Exercise the production SIMPLE FF provenance writer in the offline test
 - **PR #363**: refactor: share self-test result helpers, fold lockstep replay loops
 - **Issue #362** (closed): Share Python self-test result helpers and fold replay boilerplate in test_lockstep_compare.py
 - **PR #361**: refactor(flow): share ok_if, fold refusal boilerplate in shell self-tests
