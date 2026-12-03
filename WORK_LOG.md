@@ -5,6 +5,10 @@ triage role. Newest first.
 
 ## Entries
 
+### 2026-12-03
+
+- **PR #391**: chore(loom): resync installed Loom to v0.20.78
+
 ### 2026-12-02
 
 - **PR #387**: refactor(test): share expect_run/dir_entries and bind run_par
