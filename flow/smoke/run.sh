@@ -297,8 +297,8 @@ mkdir -p "$SCRATCH/deck"; cp "$DECK_FILE" "$SCRATCH/deck/asap7.drc"
 if [[ $LAYOUT_OK == 1 ]]; then
   STEP_EXTRA='{"unchecked":"Rules needing track/net/corner/grid predicates, FEOL/MOL increments and PAD are not checked (spec/pdk-bringup.md section 3; spec/core.md DRC acceptance)."}' \
   step drc "$LAYOUT_LABEL" \
-    "Pinned klt, --engine klayout with the packaged ASAP7 deck, --expect-rule-categories 267." "" \
-    drc --engine klayout --deck-file "$SCRATCH/deck/asap7.drc" --expect-rule-categories 267 --format json "$LAYOUT"
+    "Pinned klt, --engine klayout with the packaged ASAP7 deck, --expect-rule-categories 272." "" \
+    drc --engine klayout --deck-file "$SCRATCH/deck/asap7.drc" --expect-rule-categories 272 --format json "$LAYOUT"
 else standin_missing drc; fi
 
 # ---- 4. lvs ------------------------------------------------------------------

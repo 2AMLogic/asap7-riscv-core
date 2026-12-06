@@ -5,7 +5,7 @@
 # refusal contract (no committed GDS, no committed par record, a moved GDS
 # the par pin does not name, a deck file that is not the pin, records
 # already existing for the date), the klt invocation's invariants (engine
-# klayout, the pinned deck by file, the decision 0012 category count, JSON
+# klayout, the pinned deck by file, the decision 0022 category count, JSON
 # output), and the staging + publication invariants in a scratch fixture
 # repository with a stubbed klt (record published with the input pins
 # written, redaction of host paths before anything is published, the
@@ -39,7 +39,7 @@ cat >"$BIN/stub-klt" <<'STUB'
 #!/usr/bin/env bash
 set -euo pipefail
 if [[ "${1:-}" == "version" ]]; then
-  echo "klt 0.9.0"
+  echo "klt 0.10.0"
   exit 0
 fi
 if [[ "${1:-}" == "drc" ]]; then
@@ -92,7 +92,7 @@ mkdir -p "$FX/deckdir"
 printf '# fixture asap7 deck\n' >"$FX/deckdir/asap7.drc"
 DECK_SHA="$(sha256sum "$FX/deckdir/asap7.drc" | cut -d' ' -f1)"
 cat >"$FX/spec/core.md" <<EOF
-- \`klt\`: release \`klayout-tools==0.9.0\` is the pinned release for DRC, LVS and the smoke flow.
+- \`klt\`: release \`klayout-tools==0.10.0\` is the pinned release for DRC, LVS and the smoke flow.
 - the report's \`provenance.deck.content_hash\` equal to the pinned hash:
   \`sha256:$DECK_SHA\`
 EOF
@@ -168,11 +168,11 @@ print(json.dumps({
     "violation_count": 1,
     "violations": [{"rule": "V4.M4.EN.1", "description": "stub marker",
                     "bbox": {"left": 1, "bottom": 2, "right": 3, "top": 4}}],
-    "coverage": {"rule_categories": ["R%d" % i for i in range(267)],
+    "coverage": {"rule_categories": ["R%d" % i for i in range(272)],
                  "layers_in_stream_without_rules": [], "rules_skipped": [],
                  "deck_scope": []},
     "provenance": {"deck": {"content_hash": "sha256:" + sys.argv[1]},
-                   "klt_version": "0.9.0"},
+                   "klt_version": "0.10.0"},
 }))
 PY
 )"
@@ -180,7 +180,7 @@ args="$W/drc-args"; mkdir -p "$args"
 expect_run "$W/ok.out" 0 "a usable report records cleanly (exit 0)" \
   STUB_ARGS_DIR="$args" STUB_REPORT_JSON="$VALID_REPORT" run_drc
 eq "klt drc receives the KLayout engine" klayout "$(cat "$args/engine" 2>/dev/null)"
-eq "klt drc expects decision 0012's category count" 267 "$(cat "$args/expect-rule-categories" 2>/dev/null)"
+eq "klt drc expects decision 0022's category count" 272 "$(cat "$args/expect-rule-categories" 2>/dev/null)"
 eq "klt drc receives the JSON format" json "$(cat "$args/format" 2>/dev/null)"
 eq "klt drc receives the staged copy of the fixture deck" "staged fixture deck" "$(cat "$args/deck-file" 2>/dev/null)"
 

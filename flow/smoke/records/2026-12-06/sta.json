@@ -1,0 +1,441 @@
+{
+  "blackboxed_cells": [],
+  "clock_mode": "ideal",
+  "clock_targets": {
+    "clock_groups": [],
+    "clocks": [
+      {
+        "period_ns": 1.0,
+        "port": "clk"
+      }
+    ]
+  },
+  "clock_transition": {
+    "applied": false
+  },
+  "clock_uncertainty": {
+    "applied": false
+  },
+  "corners": [
+    {
+      "clock_propagation": null,
+      "clock_skew_ns": 0,
+      "constraint_completeness": {
+        "sample_limit": 20,
+        "status": "incomplete",
+        "unclocked_registers": {
+          "count": 0,
+          "reason": null,
+          "sample": [],
+          "status": "ok",
+          "truncated": false
+        },
+        "unconstrained_endpoints": {
+          "count": 8,
+          "reason": null,
+          "sample": [
+            "count[0]",
+            "count[1]",
+            "count[2]",
+            "count[3]",
+            "count[4]",
+            "count[5]",
+            "count[6]",
+            "count[7]"
+          ],
+          "status": "ok",
+          "truncated": false
+        }
+      },
+      "corner": "SS",
+      "deck": {
+        "content_hash": "sha256:863a6d0202617cdf51cf5d4e132c7f908668d2d5201522aff362a6a8d31b0328",
+        "name": "asap7sc7p5t_28_R__SS",
+        "path": {
+          "path": null,
+          "scope": "external"
+        },
+        "released": false
+      },
+      "electrical_checks": null,
+      "engine_log": {
+        "container_id": null,
+        "directory": {
+          "path": null,
+          "scope": "external"
+        },
+        "invocation_id": "f219cca95bac4888908ef7186303429c",
+        "metadata_path": {
+          "path": null,
+          "scope": "external"
+        },
+        "metrics_path": {
+          "path": null,
+          "scope": "external"
+        },
+        "outcome": "exited",
+        "retention_errors": [],
+        "returncode": 0,
+        "script_name": "sta_counter_synth__SS.tcl",
+        "script_path": {
+          "path": null,
+          "scope": "external"
+        },
+        "script_sha256": "10644c342d4983e49cff4c4a8358235a1353ede2b6728ddbb7a42359262abcec",
+        "stderr_path": {
+          "path": null,
+          "scope": "external"
+        },
+        "stdout_path": {
+          "path": null,
+          "scope": "external"
+        }
+      },
+      "estimated_power_mw": 0.0084,
+      "fmax_mhz": 4721.05,
+      "hold_violation_count": 9,
+      "liberty_warnings": {
+        "by_code": {
+          "STA-1253": 1001,
+          "STA-1311": 74
+        },
+        "count": 1075,
+        "sample": [
+          "[WARNING STA-1253] <outside repo> line 852873, table template delay_template_7x7 not found.",
+          "[WARNING STA-1253] <outside repo> line 852886, table template delay_template_7x7 not found.",
+          "[WARNING STA-1253] <outside repo> line 852899, table template delay_template_7x7 not found.",
+          "[WARNING STA-1253] <outside repo> line 852912, table template delay_template_7x7 not found.",
+          "[WARNING STA-1311] <outside repo> line 852869, no table models found in timing group."
+        ],
+        "sample_limit": 5,
+        "truncated": true
+      },
+      "power_basis": {
+        "activity": null,
+        "activity_source": "engine_default",
+        "duty": null,
+        "parasitics": "estimate_only"
+      },
+      "sdf": null,
+      "setup_violation_count": 0,
+      "spef_annotation": null,
+      "timing_status": "constrained",
+      "total_negative_hold_slack_ns": -0.22944,
+      "total_negative_slack_ns": 0,
+      "wire_load": {
+        "mode": null,
+        "mode_source": "none",
+        "model": null,
+        "model_source": "none"
+      },
+      "worst_hold_path": {
+        "check_type": "removal",
+        "consistent_with_aggregate": true,
+        "endpoint": "_54_/RESETN",
+        "engine_check_role": "removal",
+        "reason": null,
+        "slack_ns": -0.02825,
+        "startpoint": "rst_n",
+        "status": "ok"
+      },
+      "worst_hold_slack_ns": -0.02825,
+      "worst_paths_by_group": {
+        "hold": [
+          {
+            "check_type": "removal",
+            "endpoint": "_54_/RESETN",
+            "engine_check_role": "removal",
+            "slack_ns": -0.02825,
+            "startpoint": "rst_n"
+          },
+          {
+            "check_type": "hold",
+            "endpoint": "_54_/D",
+            "engine_check_role": "hold",
+            "slack_ns": -0.00346,
+            "startpoint": "en"
+          }
+        ],
+        "reason": null,
+        "setup": [
+          {
+            "check_type": "setup",
+            "endpoint": "_61_/D",
+            "engine_check_role": "setup",
+            "slack_ns": 0.78818,
+            "startpoint": "en"
+          },
+          {
+            "check_type": "recovery",
+            "endpoint": "_54_/RESETN",
+            "engine_check_role": "recovery",
+            "slack_ns": 1.01583,
+            "startpoint": "rst_n"
+          }
+        ],
+        "status": "ok"
+      },
+      "worst_setup_path": {
+        "check_type": "setup",
+        "consistent_with_aggregate": true,
+        "endpoint": "_61_/D",
+        "engine_check_role": "setup",
+        "reason": null,
+        "slack_ns": 0.78818,
+        "startpoint": "en",
+        "status": "ok"
+      },
+      "worst_slack_ns": 0.78818
+    },
+    {
+      "clock_propagation": null,
+      "clock_skew_ns": 0,
+      "constraint_completeness": {
+        "sample_limit": 20,
+        "status": "incomplete",
+        "unclocked_registers": {
+          "count": 0,
+          "reason": null,
+          "sample": [],
+          "status": "ok",
+          "truncated": false
+        },
+        "unconstrained_endpoints": {
+          "count": 8,
+          "reason": null,
+          "sample": [
+            "count[0]",
+            "count[1]",
+            "count[2]",
+            "count[3]",
+            "count[4]",
+            "count[5]",
+            "count[6]",
+            "count[7]"
+          ],
+          "status": "ok",
+          "truncated": false
+        }
+      },
+      "corner": "TT",
+      "deck": {
+        "content_hash": "sha256:4a8159ea775e4dc754f9e78ef8151d9bee0cfce44ccaec4dc90d1543f9266b8c",
+        "name": "asap7sc7p5t_28_R__TT",
+        "path": {
+          "path": null,
+          "scope": "external"
+        },
+        "released": false
+      },
+      "electrical_checks": null,
+      "engine_log": {
+        "container_id": null,
+        "directory": {
+          "path": null,
+          "scope": "external"
+        },
+        "invocation_id": "5a88b8770c6147f88080a34a75d2aa8b",
+        "metadata_path": {
+          "path": null,
+          "scope": "external"
+        },
+        "metrics_path": {
+          "path": null,
+          "scope": "external"
+        },
+        "outcome": "exited",
+        "retention_errors": [],
+        "returncode": 0,
+        "script_name": "sta_counter_synth__TT.tcl",
+        "script_path": {
+          "path": null,
+          "scope": "external"
+        },
+        "script_sha256": "5a151c125d779a29798c53aae2ce7dc1247a2193e12958658899ab86ac901025",
+        "stderr_path": {
+          "path": null,
+          "scope": "external"
+        },
+        "stdout_path": {
+          "path": null,
+          "scope": "external"
+        }
+      },
+      "estimated_power_mw": 0.0109,
+      "fmax_mhz": 6946.56,
+      "hold_violation_count": 9,
+      "liberty_warnings": {
+        "by_code": {
+          "STA-1253": 1001,
+          "STA-1311": 74
+        },
+        "count": 1075,
+        "sample": [
+          "[WARNING STA-1253] <outside repo> line 852947, table template delay_template_7x7 not found.",
+          "[WARNING STA-1253] <outside repo> line 852960, table template delay_template_7x7 not found.",
+          "[WARNING STA-1253] <outside repo> line 852973, table template delay_template_7x7 not found.",
+          "[WARNING STA-1253] <outside repo> line 852986, table template delay_template_7x7 not found.",
+          "[WARNING STA-1311] <outside repo> line 852943, no table models found in timing group."
+        ],
+        "sample_limit": 5,
+        "truncated": true
+      },
+      "power_basis": {
+        "activity": null,
+        "activity_source": "engine_default",
+        "duty": null,
+        "parasitics": "estimate_only"
+      },
+      "sdf": null,
+      "setup_violation_count": 0,
+      "spef_annotation": null,
+      "timing_status": "constrained",
+      "total_negative_hold_slack_ns": -0.1702,
+      "total_negative_slack_ns": 0,
+      "wire_load": {
+        "mode": null,
+        "mode_source": "none",
+        "model": null,
+        "model_source": "none"
+      },
+      "worst_hold_path": {
+        "check_type": "removal",
+        "consistent_with_aggregate": true,
+        "endpoint": "_54_/RESETN",
+        "engine_check_role": "removal",
+        "reason": null,
+        "slack_ns": -0.02116,
+        "startpoint": "rst_n",
+        "status": "ok"
+      },
+      "worst_hold_slack_ns": -0.02116,
+      "worst_paths_by_group": {
+        "hold": [
+          {
+            "check_type": "removal",
+            "endpoint": "_54_/RESETN",
+            "engine_check_role": "removal",
+            "slack_ns": -0.02116,
+            "startpoint": "rst_n"
+          },
+          {
+            "check_type": "hold",
+            "endpoint": "_54_/D",
+            "engine_check_role": "hold",
+            "slack_ns": -0.0009,
+            "startpoint": "en"
+          }
+        ],
+        "reason": null,
+        "setup": [
+          {
+            "check_type": "setup",
+            "endpoint": "_61_/D",
+            "engine_check_role": "setup",
+            "slack_ns": 0.85604,
+            "startpoint": "en"
+          },
+          {
+            "check_type": "recovery",
+            "endpoint": "_54_/RESETN",
+            "engine_check_role": "recovery",
+            "slack_ns": 1.01145,
+            "startpoint": "rst_n"
+          }
+        ],
+        "status": "ok"
+      },
+      "worst_setup_path": {
+        "check_type": "setup",
+        "consistent_with_aggregate": true,
+        "endpoint": "_61_/D",
+        "engine_check_role": "setup",
+        "reason": null,
+        "slack_ns": 0.85604,
+        "startpoint": "en",
+        "status": "ok"
+      },
+      "worst_slack_ns": 0.85604
+    }
+  ],
+  "def_path": null,
+  "engine": "openroad",
+  "engine_version": "26Q3-1510-g6cb3f2b704",
+  "geometry_source": "netlist_estimate",
+  "hdl_toplevel": "counter",
+  "macros": [],
+  "provenance": {
+    "deck": null,
+    "input": {
+      "content_hash": "sha256:58dde8b36181b0ffb395dbd006f820aaa5fe6178f9a7d858d0496d2492b76a0c",
+      "role": "netlist"
+    },
+    "klayout_version": "0.30.14",
+    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+    "klt_reinstall_spec": "klayout-tools==0.10.0",
+    "klt_version": "0.10.0",
+    "pdk": {
+      "install": null,
+      "name": "asap7",
+      "source": "--pdk-root flag",
+      "store_layout": "flat",
+      "version": null
+    }
+  },
+  "schema_version": 2,
+  "smoke": {
+    "corners": {
+      "SS": "setup corner, 0.63 V / 100 C",
+      "TT": "reference, 0.7 V / 25 C"
+    },
+    "exit_code": 0,
+    "geometry": "netlist_estimate: the synthesized netlist with an ideal clock and no placement, routing or wire load. This is NOT a post-route figure.",
+    "input": "counter synthesized netlist, RVT, SS and TT; predicted, not a design claim",
+    "klayout_tools_issues": [
+      "4089"
+    ],
+    "klt_build": {
+      "ref": "klayout-tools==0.10.0",
+      "role": "pinned",
+      "version": "klt 0.10.0"
+    },
+    "liberty": {
+      "SS": {
+        "merged_sha256": "sha256:863a6d0202617cdf51cf5d4e132c7f908668d2d5201522aff362a6a8d31b0328",
+        "source_files": [
+          "asap7sc7p5t_AO_RVT_SS_nldm_211120.lib",
+          "asap7sc7p5t_INVBUF_RVT_SS_nldm_220122.lib",
+          "asap7sc7p5t_OA_RVT_SS_nldm_211120.lib",
+          "asap7sc7p5t_SEQ_RVT_SS_nldm_220123.lib",
+          "asap7sc7p5t_SIMPLE_RVT_SS_nldm_211120.lib"
+        ]
+      },
+      "TT": {
+        "merged_sha256": "sha256:4a8159ea775e4dc754f9e78ef8151d9bee0cfce44ccaec4dc90d1543f9266b8c",
+        "source_files": [
+          "asap7sc7p5t_AO_RVT_TT_nldm_211120.lib",
+          "asap7sc7p5t_INVBUF_RVT_TT_nldm_220122.lib",
+          "asap7sc7p5t_OA_RVT_TT_nldm_211120.lib",
+          "asap7sc7p5t_SEQ_RVT_TT_nldm_220123.lib",
+          "asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib"
+        ]
+      }
+    },
+    "note": "Two corners from one request; the file lists name every Liberty source.",
+    "predicted": true,
+    "run_state": "ran",
+    "step": "sta",
+    "unit_caveat": "Liberty time_unit is 1ps: the aggregate worst_slack_ns, worst_hold_slack_ns and fmax_mhz fields are 1000x off from worst_setup_path.slack_ns (klayout-tools #4089). Read the worst-path slack. FF is not run (decision 0002)."
+  },
+  "spef_path": null,
+  "status": "ok",
+  "timing_derate": {
+    "applied": false
+  },
+  "verilog_path": {
+    "path": null,
+    "scope": "external"
+  },
+  "wire_load_mode": null,
+  "wire_load_model": null
+}

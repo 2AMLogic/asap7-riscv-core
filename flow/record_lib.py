@@ -24,13 +24,15 @@ usage: record_lib.py usable <json-file>
        record_lib.py write <dest> --scratch <dir> [--asap7 <dir>] [--routed-export <dir>] --repo <dir> --home <dir>
            Read one assembled record as JSON on stdin, replace each supplied
            host root with its tag in the canonical order (<scratch>,
-           <asap7-checkout>, <routed-export>, <repo>, <home>), and write <dest>
-           (indent=2, sorted keys, trailing newline). Absent or empty optional
-           roots are omitted from the replacement loop. Every record writer
-           assembles on stdout and writes through record_write() in flow/lib.sh,
-           so no writer can emit a record without redacting it.
+           <asap7-checkout>, <routed-export>, <repo>, <home>), rewrite the
+           directory of every klayout_binary value to <klayout-bin-dir>, and
+           write <dest> (indent=2, sorted keys, trailing newline). Absent or
+           empty optional roots are omitted from the replacement loop. Every
+           record writer assembles on stdout and writes through record_write()
+           in flow/lib.sh, so no writer can emit a record without redacting it.
 """
 import json
+import posixpath
 import sys
 
 # Canonical path-to-tag order: more specific roots come before the roots that
@@ -45,6 +47,20 @@ ROOT_SPECS = (
 KNOWN_FLAGS = {flag for flag, _, _ in ROOT_SPECS}
 REQUIRED_FLAGS = {flag for flag, _, required in ROOT_SPECS if required}
 
+# The standalone KLayout application that ran an `--engine klayout` deck is
+# recorded as environment.klayout_binary on every run since klayout-tools #5844
+# (0.9.2 recorded it only for an explicit --klayout-binary override; 0.10.0 is
+# the first release to record the PATH-resolved path, beside
+# environment.klayout_binary_sha256). klt drc has no portable_paths at that
+# pin (--portable-paths arrives after 0.10.0, klayout-tools #9008), so
+# flow/smoke/run.sh's `klt env-provenance lint-envelope` fails the flow on the
+# bare path (exit 3). Scrubbing the field before committing is the remedy the
+# pinned release documents (docs/cli/drc.md, "Pinning the KLayout application").
+# The directory is the host-specific part and becomes the tag; the basename and
+# the digest beside it carry through unchanged.
+TOOL_BINARY_KEY = "klayout_binary"
+TOOL_BINARY_TAG = "<klayout-bin-dir>"
+
 
 def scrub(obj, subs):
     """obj with every (host path, tag) in subs replaced throughout its strings."""
@@ -56,6 +72,27 @@ def scrub(obj, subs):
         return [scrub(x, subs) for x in obj]
     if isinstance(obj, dict):
         return {k: scrub(v, subs) for k, v in obj.items()}
+    return obj
+
+
+def scrub_tool_binary(obj):
+    """obj with the directory of every path-valued TOOL_BINARY_KEY set to TOOL_BINARY_TAG.
+
+    Runs after scrub(): a binary under a root already tagged there
+    (<home>/.local/bin/klayout) takes the same tag as one under /usr/bin. A bare
+    name (klayout, nothing on PATH resolved) has no directory and is left alone,
+    as klt's own lint leaves it.
+    """
+    if isinstance(obj, list):
+        return [scrub_tool_binary(x) for x in obj]
+    if isinstance(obj, dict):
+        out = {}
+        for k, v in obj.items():
+            if k == TOOL_BINARY_KEY and isinstance(v, str) and "/" in v:
+                name = posixpath.basename(v.rstrip("/"))
+                v = TOOL_BINARY_TAG + "/" + name if name else v
+            out[k] = scrub_tool_binary(v)
+        return out
     return obj
 
 
@@ -96,7 +133,7 @@ def ran(path):
 
 
 def write(dest, subs):
-    rec = scrub(json.load(sys.stdin), subs)
+    rec = scrub_tool_binary(scrub(json.load(sys.stdin), subs))
     with open(dest, "w", encoding="utf-8") as f:
         json.dump(rec, f, indent=2, sort_keys=True)
         f.write("\n")

@@ -1,0 +1,149 @@
+# 0022 — Pin `klayout-tools==0.10.0` for DRC, LVS and the smoke flow; ratify the 0.10.0 ASAP7 DRC deck hash
+
+**Status:** proposed 2026-12-06. A ratification PR: it takes the EE and market keys before the operator ratifies.
+Follows
+[decision 0012, the `klt` 0.9.0 and ASAP7 DRC deck pin](0012-pin-klt-0-9-0-and-ratify-asap7-drc-deck.md),
+its correction in [decision 0013](0013-asap7-deck-record-follow-ups.md), and the measured recheck of
+`flow/smoke/analysis/2026-11-23-upstream-disposition-recheck.md` (issue #245), which found both fixes this
+bump waits on merged upstream but unreleased. Implements issue #246. No earlier record is edited.
+
+**ASAP7 is a predictive PDK; nothing here is fabricated or measured.** Every count below is a tool result
+on the placeholder counter through the pinned deck, not a result about the core.
+
+## Decision
+
+1. **The `klt` pin in [`spec/core.md`](../core.md) becomes the release `klayout-tools==0.10.0`.** It
+   supersedes the 0.9.0 release pin of decision 0012 for DRC, LVS, the smoke flow and core synthesis.
+   `klt signoff` stays at `klayout-tools==0.8.0` (decision 0008, `manifests/README.md`,
+   `.github/workflows/signoff.yml`); its committed verdicts (`evidence/`, `attest/`) were produced by
+   0.8.0 and are not re-run here.
+2. **The DRC deck hash that "DRC clean" means is replaced:**
+
+   | | Pin of decisions 0012 / 0013 | Pin of this decision |
+   |---|---|---|
+   | Build | `0.9.0` (`v0.9.0`, `5dbbad05ff42`) | `0.10.0` (`v0.10.0`, `9152898a2cde`) |
+   | DRC `provenance.deck.content_hash` | `sha256:14f146f02cd731de3e0b59452eadfdab9c2c947724a219a1002a31b5e0f12d13` | `sha256:82a03bffe81e6335038cf687333983dde090d4c262f72bc64d4dde7345dddd9f` |
+   | `--expect-rule-categories` | 267 | 272 |
+   | LVS `provenance.deck.content_hash` | `sha256:5c58a50e5f6a9099810b3fde37eaa8d93b0897653cb6597a831baac1f5ebee76` | unchanged |
+
+3. **The LVS deck pin of decision 0013 stands unchanged.** The 0.10.0 wheel packages `asap7.py` with the
+   same SHA-256, and `klt deck info --deck asap7` on 0.10.0 reports it as the extraction deck.
+4. **"Not checked yet" is unchanged in substance.** The 0.10.0 report, like the 0.9.0 one, lists
+   `coverage.unchecked_rules` as empty; its 62 `unmodeled_rules` (67 in 0.9.0) are the same rules minus
+   the five this release began checking, still the ones needing track, net, corner or grid predicates
+   (klayout-tools #3147) and FEOL/MOL increments (#2812). PAD is still not named by the tool. A clean
+   claim states these as unchecked itself, as before.
+5. **The explicit-strap PDN recipe is kept.** At 0.10.0 the `asap7sc7p5t` preset is accepted with the RVT
+   overlay key and builds a PDN (klayout-tools #7001 fixed by PR #7231), so the choice is no longer
+   forced; it is made on measured DRC. The same released deck reports 8 markers on the explicit-strap
+   counter and 20 on the preset counter (`flow/smoke/analysis/2026-12-06-klt-0-10-0-replay.md`). The
+   request template in `flow/lib.sh` does not change.
+6. **The DRC engine's binary is scrubbed, not allowed.** Since klayout-tools #5844 (first released in
+   0.10.0; 0.9.2 recorded only an explicit `--klayout-binary` override) every
+   `klt drc --engine klayout` report records the standalone KLayout that ran
+   the deck as `environment.klayout_binary`, an absolute host path. `klt drc` has no `portable_paths` at this pin
+   (`--portable-paths` is klayout-tools #9008, merged after the tag), and
+   `klt env-provenance lint-envelope` fails `flow/smoke/run.sh` on the bare path. `flow/record_lib.py`
+   now rewrites that field's directory to `<klayout-bin-dir>`, the remedy the pinned release documents;
+   the basename and `environment.klayout_binary_sha256` are carried unchanged, and the lint keeps an
+   empty allow-list.
+
+## Release identity
+
+- Tag `v0.10.0`, an annotated tag (object `bfc16335218242993a02902f443d81bffd26ad63b`, 2026-12-03) on
+  commit `9152898a2cde84ba0ec2d95b1053ba3274053108`; published 2026-12-05T04:30Z. Upstream release
+  tracker klayout-tools #6930 closed as completed 2026-12-06.
+- PyPI wheel `klayout_tools-0.10.0-py3-none-any.whl`, SHA-256
+  `7318120b43cbb86075d43ce064bf6aac7be2610bc732004a91fd20a62e0d9393`. Read from that wheel:
+  `klayout_tools/decks/asap7.drc` is `sha256:82a03bff…dddd9f` (53,659 bytes) and
+  `klayout_tools/decks/asap7.py` is `sha256:5c58a50e…ebee76` (14,575 bytes), both equal to the hashes
+  the records carry. Every record's `provenance.klt_git_commit` is `9152898a…`.
+- The wheel declares `klayout>=0.30`: the Python module the DEF→GDS merge and LVS run on is whatever
+  PyPI serves, not a pinned version.
+
+## What the release carries for this flow
+
+Each merge commit is an ancestor of `v0.10.0` (GitHub compare API, `behind_by: 0`):
+
+| klt change | Issue | Merge commit |
+|---|---|---|
+| Repair opposing ASAP7 M1 landing pads (pad–pad tips) | #4508, PR #7142 | `5b02378e3d12` |
+| Accept the ASAP7 RVT descriptor key for the PDN preset and post-route SPEF | #7001, PR #7231 | `d77516188c71` |
+| Repair guarded ASAP7 M1 pad-to-wire tip spacing | #7397, PR #7442 | `3c5876425124` |
+| Repair the pdngen M2-M5 power stack after the DEF→GDS merge | #6909, PR #7084 | `237b98d89af5` |
+| Repair router off-grid M4 after the DEF→GDS merge | #7817, PR #7823 | `052d9b51fc0c` |
+| Check asymmetric ASAP7 V1 enclosure by M1 (`V1.M1.EN.1`) | PR #7476 | `c65558d99` |
+| Check ASAP7 upper-metal via end caps | PR #7774 | `7bdc35058` |
+| Measure `M4–M7 W.3` per polygon across the track | #7226, PR #7339 | `f728b5af6c80` |
+
+## What changed in the deck
+
+`diff` of the two packaged `asap7.drc` files (84 lines):
+
+1. **Five rule categories are added** (267 + 5 = 272): `V0.M1.EN.1` (Table 3.11.1, M1 end-caps V0 with
+   5 nm on one of two opposite sides and 5 nm or 0 nm on the other), `V1.M1.EN.1` (Table 3.13.1, M1
+   enclosure of V1 on opposite sides at least 5 nm and 2 nm), `V1.M2.EN.2` and `V2.M3.EN.2` (Table
+   3.13.1, upper-metal via end caps) and `V3.M4.AUX.2` (Table 3.13.1, V3 exactly as wide as M4 across
+   the M4 length). All five were listed in 0.9.0's `coverage.unmodeled_rules`. The deck checks strictly
+   more than before; it reports nothing fewer.
+2. **One existing check's implementation changed:** the `M4–M7 W.3` even-multiple widths are measured
+   per polygon across the track (`Region#width` with the across-track angle) instead of on the merged
+   edge set, which paired a wide shape's edge with a separate shape's edge across a gap
+   (klayout-tools #7226). No count on the counter moves with it.
+3. **The header comment states 272**, the correction klayout-tools #5073 asked for and decision 0013
+   noted was still stale at 0.9.0, and the opt-in grid-origin comment no longer says "263".
+
+**No rule is relaxed.** The diff removes no rule id and changes no numeric threshold of an existing
+rule. The two opt-in grid-origin rules (`FIN.GRID.1`, `GATE.GRID.1`) remain outside the default
+categories, and this repo still does not pass them.
+
+## Evidence
+
+`flow/smoke/records/2026-12-06/`, one run of `flow/smoke/run.sh` against the pinned ASAP7 checkout with
+the explicit-strap request of `flow/lib.sh` unchanged, every step at `run_state: "ran"` on
+`klt 0.10.0`, exit status 0. `par.json` is `ok` and its routed DEF and as-built netlist are
+byte-identical to the 2026-11-21 record's; only the DEF→GDS merge differs. `drc.json` carries the new
+hash and 272 categories. LVS is `match` with 0 errors on the unchanged deck hash, and its
+`power_connectivity.status` reads `match` where the 0.9.0 record read `unchecked` (klayout-tools #5757).
+
+The counter is **not DRC clean**: 8 markers, against 44 at 0.9.0. Six are the shipped-cell
+`SDT.ACTIVE.AUX.2` markers decision 0021 discloses. The 28 `V4.M4.EN.1` and 7 `V4.M5.EN.2` PDN-stack
+markers are gone (the power-stack repair), and so are the two `M1.S.5` router tips (the pad-to-wire
+repair grew each landing's cut-flush face from 22 nm to 37 nm). Two markers remain at one router via
+landing that no repair reaches: the `M1.S.4` tip at its 2026-11-21 coordinates and one `V1.M1.EN.1`
+on the same cut, the rule this release began checking. klayout-tools #9122 is the open tracker for
+that class. Nothing is waived here and nothing claims DRC clean.
+
+## Differences from decision 0012 and decision 0013, accounted for
+
+- Decision 0012's deck hash, category count and build are superseded by the table above; its "not
+  checked" list, its `klt signoff` pin and its "no other pin changes" statement stand.
+- Decision 0013 item 1 still holds: `drc.json` records `provenance.deck.name: "asap7.drc"`,
+  `released: false`, because the flow passes the deck by file; the pin is the hash.
+- Decision 0013 item 3's LVS deck hash is unchanged, so "LVS clean" names the same deck.
+- New since both records: a `klt drc` report carries `environment.klayout_binary` and
+  `environment.klayout_binary_sha256`, the build identity of the engine (klayout-tools #8141). The
+  committed record keeps the digest and a tagged directory (decision item 6). The engine is not pinned
+  by this repo: the record was produced by the standalone KLayout 0.30.12 this host provides, where the
+  2026-11-21 record ran 0.30.13 and 0.10.0 was tested against 0.30.13; `provenance.klayout_version_mismatch`
+  is `true` in both records.
+
+## Not changed
+
+Every other pin in `spec/core.md` and `spec/pdk-bringup.md` (ASAP7 upstream, cell library, PDK, core,
+sv2v); every earlier record directory; the waiver files under `layout/waivers/`, which bind to the
+0.9.0 deck hash of the core DRC record they waive.
+
+**The core's artifacts stay bound to 0.9.0 until they are re-run.** The accepted netlist
+(`flow/core/records/2026-11-20/`), the committed layout (`flow/core/records/2026-11-22/`) and the first
+core DRC record (`flow/core/records/2026-11-24/`) were produced at 0.9.0 against the 0.9.0 deck. This
+decision changes what "DRC clean" means for a report produced from now on; it does not re-grade a
+committed report. Issue #277 owns the core re-route at this pin and the re-grading that follows.
+
+**Rejected:** waiting for `klt drc --portable-paths` (#9008) before bumping — the repairs behind the
+core's 2026-11-24 waivers (klayout-tools #6909, #7397, #7817) are released now, and the scrub is the
+documented consumer remedy at this pin;
+`lint-envelope --allow-prefix /usr/bin` — the release's own documentation names it only for a consumer
+whose lint does not keep an empty allow-list, which this repo's does; switching to the preset — 12 more
+markers under the same deck, 8 of them the off-grid `M5.AUX.1` strap edges the explicit recipe exists to
+avoid.

@@ -25,7 +25,7 @@
 #   spec_sha <row-label>                 first 40-hex sha on the pdk-bringup.md row starting "| <label>"
 #   spec_pin <label> <regex> [after]     first <regex> match on the first spec/core.md line containing
 #                                        the literal <label>, or within <after> lines below it
-#   spec_klt_pin                         the flow's klt pin from spec/core.md (e.g. klayout-tools==0.9.0)
+#   spec_klt_pin                         the flow's klt pin from spec/core.md (e.g. klayout-tools==0.10.0)
 #   klt_cmd <klt-pin>                    sets the KLT array to the pinned klt, KLT_CMD overriding it
 #   check_pin <dir> <want-sha> <label>   refuse a checkout that is not at the pin
 #   setup_scratch <name>                 sets SCRATCH (mktemp) and removes it on exit unless KEEP_SCRATCH=1
@@ -36,7 +36,8 @@
 #                                        when none does
 #   record_write <dest> --scratch <dir> [--asap7 <dir>] [--routed-export <dir>] --repo <dir> --home <dir>
 #                                        redact host paths on stdin JSON in flow/record_lib.py's
-#                                        canonical order and write <dest>
+#                                        canonical order, the tool-binary field included, and
+#                                        write <dest>
 #   record_leak_guard <record-dir>       die if any *.json in <dir> -- plus tool-versions.txt, when
 #                                        present -- names a host path; fails closed on no *.json
 #   sha <file>                           first hex field of the file's sha256sum
@@ -87,7 +88,7 @@ spec_pin() {  # label regex [lines-after]
 
 spec_klt_pin() {
   # The one klt the flow runs. spec/core.md states it as the pinned release for
-  # DRC, LVS and the smoke flow (decision 0012), and core synthesis runs that
+  # DRC, LVS and the smoke flow (decision 0022), and core synthesis runs that
   # same release. `klt signoff` is a separate pin (0.8.0, decision 0008), read
   # by .github/workflows/signoff.yml and never here -- the two sit two lines
   # apart in one spec paragraph, so this read must not depend on their order.
@@ -269,9 +270,15 @@ par_request() {  # toplevel clock-port cell-lib -- the klt place-and-route reque
   # not ohm as the field is named. ASAP7 ships no antenna diode cell, hence
   # null. The power grid is the ORFS M1/M2 followpin scheme plus M5/M6 straps
   # rebuilt on the deck's grids (klayout-tools #4494's recipe, carried as
-  # explicit straps rather than power.preset: the pinned klt's asap7sc7p5t
-  # preset is gated to the unflavoured cell-library key asap7sc7p5t_28 and
-  # rejects the RVT overlay key asap7sc7p5t_28_R -- klayout-tools #7001). M5
+  # explicit straps rather than power.preset). At the 0.9.0 pin the choice
+  # was forced: the asap7sc7p5t preset was gated to the unflavoured
+  # cell-library key asap7sc7p5t_28 and rejected this flow's RVT overlay key
+  # asap7sc7p5t_28_R (klayout-tools #7001, fixed in 0.10.0). At 0.10.0 both
+  # recipes build a PDN, and the explicit straps are kept on measured DRC:
+  # the same released deck reports 8 markers on the explicit-strap counter
+  # and 20 on the preset counter: 8 M5.AUX.1 strap-edge markers and 4 more at
+  # via landings (decision 0022,
+  # flow/smoke/analysis/2026-12-06-klt-0-10-0-replay.md). M5
   # is 0.216 um wide so the tech LEF's wide-V4 bar (VIARULE M5_M4widePWR0p864)
   # applies and the V4 cut is exactly as wide as the strap (V4.M5.AUX.2);
   # pitches are multiples of 0.048 (M5) / 0.064 (M6) so every strap of a net

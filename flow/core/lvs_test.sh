@@ -51,7 +51,7 @@ cat >"$BIN/stub-klt" <<'STUB'
 #!/usr/bin/env bash
 set -euo pipefail
 if [[ "${1:-}" == "version" ]]; then
-  echo "klt 0.9.0"
+  echo "klt 0.10.0"
   exit 0
 fi
 if [[ "${1:-}" == "lvs" ]]; then
@@ -107,7 +107,7 @@ report = {
         "deck": {"content_hash": env.get("STUB_DECK", "sha256:" + env["STUB_DECK_SHA"]),
                  "name": "asap7", "released": True},
         "input": {"content_hash": "sha256:" + sha(req["layout"]["file"]), "role": "layout"},
-        "klt_version": "0.9.0",
+        "klt_version": "0.10.0",
         "pin_order_sources": [{"path": p, "cells": 208}
                               for p in req["reference"].get("pin_order_files", [])],
     },
@@ -157,7 +157,7 @@ EOF
 # hash alone, and the report is validated against that hash.
 DECK_SHA="$(printf 'fixture asap7 extraction deck\n' | sha256sum | cut -d' ' -f1)"
 cat >"$FX/spec/core.md" <<EOF
-- \`klt\`: release \`klayout-tools==0.9.0\` is the pinned release for DRC, LVS and the smoke flow.
+- \`klt\`: release \`klayout-tools==0.10.0\` is the pinned release for DRC, LVS and the smoke flow.
 - **"LVS clean" means:** \`klt lvs\` status \`match\`, with the layout hash,
   reference hash and deck hash recorded, the report's \`provenance.deck.content_hash\`
   equal to the pinned LVS deck hash:

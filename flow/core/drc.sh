@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Core DRC flow (T1 item 3): runs `klt drc --engine klayout` on the
 # committed routed GDS (HEAD:layout/cve2_top.gds, read from Git, never from
-# the working tree) against the pinned ASAP7 deck (decision 0012: the
-# 0.9.0 packaged asap7.drc, sha256 14f146f0...e0f12d13, 267 rule
+# the working tree) against the pinned ASAP7 deck (decision 0022: the
+# 0.10.0 packaged asap7.drc, sha256 82a03bff...dddd9f, 272 rule
 # categories; spec/core.md "DRC / LVS acceptance"), and writes a dated
 # record under flow/core/records/<date>/.
 #
@@ -57,10 +57,11 @@ PIN_UPSTREAM="$(spec_sha 'Upstream repo')" || exit 1
 PIN_CELLS="$(spec_sha 'Cell library')" || exit 1
 PIN_KLT="$(spec_klt_pin)" || exit 1
 PIN_DECK="$(spec_pin 'equal to the pinned hash' 'sha256:[0-9a-f]\{64\}' 1)" || exit 1
-# 267: the deck's declared rule-category count at the decision 0012 pin
-# (263 was the decision 0005 deck; the 0.9.0 deck adds the four predictive
-# THICKOX rules). spec/core.md "DRC / LVS acceptance" states the count.
-EXPECT_CATEGORIES=267
+# 272: the deck's declared rule-category count at the decision 0022 pin
+# (263 was the decision 0005 deck, 267 the decision 0012 deck, which adds
+# the four predictive THICKOX rules; the 0.10.0 deck checks five more via
+# rules). spec/core.md "DRC / LVS acceptance" states the count.
+EXPECT_CATEGORIES=272
 
 # ---- mode gate: append-only records, one pinned date ---------------------
 # The shared date gate (flow/core/record_publish.sh) with this driver's
@@ -85,7 +86,7 @@ fi
 [[ -n "$DECK_FILE" && -f "$DECK_FILE" ]] || die "cannot locate the pinned asap7.drc: set KLT_DECK_FILE" 1
 DECK_SHA="$(sha "$DECK_FILE")"
 [[ "sha256:$DECK_SHA" == "$PIN_DECK" ]] \
-  || die "asap7.drc at $DECK_FILE is sha256:$DECK_SHA, not the pin $PIN_DECK (decision 0012)" 1
+  || die "asap7.drc at $DECK_FILE is sha256:$DECK_SHA, not the pin $PIN_DECK (decision 0022)" 1
 mkdir -p "$SCRATCH/deck"; cp "$DECK_FILE" "$SCRATCH/deck/asap7.drc"
 
 # ---- run the pinned klt ---------------------------------------------------
@@ -137,7 +138,7 @@ src, gds_sha, pin_par, input_rev = sys.argv[1:5]
 d = json.load(open(src, encoding="utf-8"))
 d["core_flow"] = {
     "note": "klt drc of the committed routed GDS on the pinned ASAP7 deck "
-            "(decision 0012); predictive PDK, a tool result never a silicon "
+            "(decision 0022); predictive PDK, a tool result never a silicon "
             "claim. A violations report is a recorded outcome: every marker "
             "is waived under layout/waivers/ or disclosed by a spec decision "
             "record (decision 0005); nothing is filtered or suppressed.",
@@ -154,7 +155,7 @@ PY
 KLT_V="$("${KLT[@]}" version 2>&1 | head -1 || true)"
 {
   provenance_rows flow/core/drc.sh "$KLT_V"
-  echo "pinned_drc_deck: $PIN_DECK  ($EXPECT_CATEGORIES categories, decision 0012)"
+  echo "pinned_drc_deck: $PIN_DECK  ($EXPECT_CATEGORIES categories, decision 0022)"
   echo "gds:          layout/cve2_top.gds  sha256:$GDS_SHA  (blob at HEAD ${INPUT_REV:0:12})"
   echo "input_pin:    $PIN_PAR  (core_flow.gds.sha256 equals the checked blob)"
 } >"$STAGE/tool-versions.txt"
