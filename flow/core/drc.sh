@@ -138,15 +138,16 @@ src, gds_sha, pin_par, input_rev = sys.argv[1:5]
 d = json.load(open(src, encoding="utf-8"))
 d["core_flow"] = {
     "note": "klt drc of the committed routed GDS on the pinned ASAP7 deck "
-            "(decision 0022); predictive PDK, a tool result never a silicon "
-            "claim. A violations report is a recorded outcome: every marker "
-            "is waived under layout/waivers/ or disclosed by a spec decision "
-            "record (decision 0005); nothing is filtered or suppressed.",
+            "(decision 0022). ASAP7 is a predictive PDK.",
     "predicted": True,
     "input_gds": {"path": "layout/cve2_top.gds", "sha256": gds_sha,
                   "top_cell": "cve2_rv32imc_wrapper"},
     "input_pin": {"record": pin_par, "at_commit": input_rev[:12]},
 }
+if d["status"] == "violations":
+    d["core_flow"]["note"] += (
+        " Marker dispositions are pending review against this report under decision 0005."
+    )
 print(json.dumps(d))
 PY
 

@@ -15,8 +15,9 @@ on the placeholder counter through the pinned deck, not a result about the core.
 1. **The `klt` pin in [`spec/core.md`](../core.md) becomes the release `klayout-tools==0.10.0`.** It
    supersedes the 0.9.0 release pin of decision 0012 for DRC, LVS, the smoke flow and core synthesis.
    `klt signoff` stays at `klayout-tools==0.8.0` (decision 0008, `manifests/README.md`,
-   `.github/workflows/signoff.yml`); its committed verdicts (`evidence/`, `attest/`) were produced by
-   0.8.0 and are not re-run here.
+   `.github/workflows/signoff.yml`). Items 9 and 10 were re-attested at 0.8.0 after their inputs changed.
+   Item 9 ran the core cold start. Each regenerated envelope passed `klt signoff --attest <item>
+   --inventory attest/item<item>.json --check evidence/item<item>.json` at that pin.
 2. **The DRC deck hash that "DRC clean" means is replaced:**
 
    | | Pin of decisions 0012 / 0013 | Pin of this decision |
@@ -34,10 +35,9 @@ on the placeholder counter through the pinned deck, not a result about the core.
    (klayout-tools #3147) and FEOL/MOL increments (#2812). PAD is still not named by the tool. A clean
    claim states these as unchecked itself, as before.
 5. **The explicit-strap PDN recipe is kept.** At 0.10.0 the `asap7sc7p5t` preset is accepted with the RVT
-   overlay key and builds a PDN (klayout-tools #7001 fixed by PR #7231), so the choice is no longer
-   forced; it is made on measured DRC. The same released deck reports 8 markers on the explicit-strap
-   counter and 20 on the preset counter (`flow/smoke/analysis/2026-12-06-klt-0-10-0-replay.md`). The
-   request template in `flow/lib.sh` does not change.
+   overlay key and builds a PDN (klayout-tools #7001, fixed by PR #7231). The released deck reports
+   8 markers on the explicit-strap counter and 20 on the preset counter. On that evidence the flow
+   retains the explicit request in `flow/lib.sh`. [Replay and per-rule comparison](../../flow/smoke/analysis/2026-12-06-klt-0-10-0-replay.md)
 6. **The DRC engine's binary is scrubbed, not allowed.** Since klayout-tools #5844 (first released in
    0.10.0; 0.9.2 recorded only an explicit `--klayout-binary` override) every
    `klt drc --engine klayout` report records the standalone KLayout that ran
@@ -50,7 +50,7 @@ on the placeholder counter through the pinned deck, not a result about the core.
 
 ## Release identity
 
-- Tag `v0.10.0`, an annotated tag (object `bfc16335218242993a02902f443d81bffd26ad63b`, 2026-12-03) on
+- Tag `v0.10.0`, an annotated tag (object `bfc16335218242993a02902f443d81bffd26ad63`, 2026-12-03) on
   commit `9152898a2cde84ba0ec2d95b1053ba3274053108`; published 2026-12-05T04:30Z. Upstream release
   tracker klayout-tools #6930 closed as completed 2026-12-06.
 - PyPI wheel `klayout_tools-0.10.0-py3-none-any.whl`, SHA-256
@@ -84,18 +84,18 @@ Each merge commit is an ancestor of `v0.10.0` (GitHub compare API, `behind_by: 0
    5 nm on one of two opposite sides and 5 nm or 0 nm on the other), `V1.M1.EN.1` (Table 3.13.1, M1
    enclosure of V1 on opposite sides at least 5 nm and 2 nm), `V1.M2.EN.2` and `V2.M3.EN.2` (Table
    3.13.1, upper-metal via end caps) and `V3.M4.AUX.2` (Table 3.13.1, V3 exactly as wide as M4 across
-   the M4 length). All five were listed in 0.9.0's `coverage.unmodeled_rules`. The deck checks strictly
-   more than before; it reports nothing fewer.
+   the M4 length). All five were listed in 0.9.0's `coverage.unmodeled_rules`. The deck retains all
+   267 previous categories.
 2. **One existing check's implementation changed:** the `M4–M7 W.3` even-multiple widths are measured
    per polygon across the track (`Region#width` with the across-track angle) instead of on the merged
    edge set, which paired a wide shape's edge with a separate shape's edge across a gap
-   (klayout-tools #7226). No count on the counter moves with it.
+   (klayout-tools #7226). This can remove false width markers across gaps. The counter shows
+   no W.3 count change.
 3. **The header comment states 272**, the correction klayout-tools #5073 asked for and decision 0013
    noted was still stale at 0.9.0, and the opt-in grid-origin comment no longer says "263".
 
-**No rule is relaxed.** The diff removes no rule id and changes no numeric threshold of an existing
-rule. The two opt-in grid-origin rules (`FIN.GRID.1`, `GATE.GRID.1`) remain outside the default
-categories, and this repo still does not pass them.
+The deck retains the existing rule IDs and their numeric thresholds. The two opt-in grid-origin rules
+(`FIN.GRID.1`, `GATE.GRID.1`) remain outside the default categories, and this repo still does not pass them.
 
 ## Evidence
 

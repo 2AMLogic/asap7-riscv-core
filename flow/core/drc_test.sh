@@ -197,6 +197,8 @@ eq "the record names the par record that pins the GDS" \
   "flow/core/records/2026-11-22/par.json" "$(j 'd["core_flow"]["input_pin"]["record"]')"
 eq "the report's status is carried through unfiltered" "violations" "$(j 'd["status"]')"
 eq "the violation count is carried through unfiltered" "1" "$(j 'd["violation_count"]')"
+eq "new violations await disposition against this report" "True" \
+  "$(j '"pending review against this report" in d["core_flow"]["note"]')"
 TV="$FX/flow/core/records/$FXDATE/tool-versions.txt"
 if grep -q "klt:" "$TV" && grep -q "pinned_drc_deck:" "$TV"; then
   ok "tool-versions carries the shared klt row and the deck pin row"
