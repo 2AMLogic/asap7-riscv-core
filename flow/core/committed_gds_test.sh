@@ -132,10 +132,31 @@ bash -c '
 eq "a lookup without a filename refuses (exit 2)" 2 "$rc"
 ok_if "the usage refusal names the lookup" grep -q "usage: committed_record_path <rev> <filename>" "$W/usage.err"
 
-# 6. The lookup is spelled once. The three selections it replaced were the
-#    same pipeline, and nothing would notice a fourth copy: this does.
-SITES="$(grep -l --exclude='*_test.sh' -e 'ls-tree' "$REPO"/flow/*.sh "$REPO"/flow/*/*.sh 2>/dev/null \
-  | sed "s|^$REPO/||" | LC_ALL=C sort | tr '\n' ' ' | sed 's/ $//')"
+# 6. Paths Git would quote. With default settings `git ls-tree --name-only`
+#    double-quotes and octal-escapes a path holding non-ASCII bytes, so a lookup
+#    that filters those lines drops a later directory (and a committed
+#    non-ASCII filename) and reads a stale record. The directory label is the
+#    drivers' RECORD_DATE, which is free text. Bytewise order puts the UTF-8
+#    directory after the ASCII one.
+mkdir -p "$FX/$REC/2026-12-02-é" "$FX/$REC/2026-12-01"
+printf '{"core_flow":{}}\n' >"$FX/$REC/2026-12-01/par.json"
+printf '{"core_flow":{}}\n' >"$FX/$REC/2026-12-02-é/par.json"
+printf '{"status":"clean"}\n' >"$FX/$REC/2026-12-01/café.json"
+fx_commit "non-ASCII record directory and filename"
+REV6="$(git -C "$FX" rev-parse HEAD)"
+selects "a later non-ASCII directory is selected, not dropped as a quoted path" \
+  "$REV6" par.json "$REC/2026-12-02-é/par.json"
+selects "a committed non-ASCII filename is found in its ASCII directory" \
+  "$REV6" café.json "$REC/2026-12-01/café.json"
+selects "the earlier selection is unchanged at the earlier commit" \
+  "$REV4" par.json "$REC/2026-11-26/par.json"
+
+# 7. The lookup is spelled once. The three selections it replaced were the
+#    same pipeline, and nothing would notice a fourth copy: this does. Run
+#    from the repository root with relative paths, so the checkout's own path
+#    (brackets, spaces) never enters a pattern.
+SITES="$(cd "$REPO" && grep -l --exclude='*_test.sh' -e 'ls-tree' flow/*.sh flow/*/*.sh 2>/dev/null \
+  | LC_ALL=C sort | tr '\n' ' ' | sed 's/ $//')"
 eq "the committed-record lookup is spelled in flow/core/committed_gds.sh alone" \
   "flow/core/committed_gds.sh" "$SITES"
 

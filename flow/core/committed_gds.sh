@@ -62,16 +62,25 @@
 
 committed_record_path() {  # <rev> <filename> -- bytewise-last committed flow/core/records/<dir>/<filename> at <rev>; nothing when none
   [[ $# -eq 2 ]] || die "usage: committed_record_path <rev> <filename>" 2
-  # Every ERE metacharacter in the filename is escaped, so the filter matches
-  # the name exactly: par.json.bak or parXjson is not a routing record.
-  local name="${2//\\/\\\\}" ch
-  for ch in '.' '*' '[' ']' '^' '$' '+' '?' '(' ')' '{' '}' '|'; do
-    name="${name//"$ch"/"\\$ch"}"
-  done
-  # The sort is bytewise, so which of two directories is "newest" does not
-  # depend on the locale. Nothing found is the caller's decision, not an error.
-  git -C "$REPO" ls-tree -r --name-only "$1" -- flow/core/records/ \
-    | grep -E "^flow/core/records/[^/]+/${name}\$" | LC_ALL=C sort | tail -n 1 || true
+  # Paths are read raw (-z): without it Git double-quotes and octal-escapes a
+  # path holding non-ASCII bytes, and a name-based filter would silently drop
+  # it. The filename is then compared literally, not as a pattern, and the
+  # depth by counting slashes: a record is flow/core/records/<dir>/<filename>.
+  # The comparison runs under LC_ALL=C, so which of two directories is
+  # "newest" is bytewise and does not depend on the locale. Nothing found is
+  # the caller's decision, not an error.
+  local prefix=flow/core/records/ name="$2"
+  { git -C "$REPO" ls-tree -rz --name-only "$1" -- "$prefix" \
+    | (
+      export LC_ALL=C
+      best=""
+      while IFS= read -r -d '' path; do
+        rest="${path#"$prefix"}"
+        [[ "$rest" == */* && "${rest#*/}" == "$name" && "${rest%%/*}" != "" ]] || continue
+        [[ -z "$best" || "$path" > "$best" ]] && best="$path"
+      done
+      [[ -z "$best" ]] || printf '%s\n' "$best"
+    ); } || true
 }
 
 capture_committed_gds() {  # [--with-netlist]
