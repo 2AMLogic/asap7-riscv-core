@@ -707,18 +707,25 @@ smoke_case() {  # rc stdout stderr step|not_run args...
   cat "$SM/out/stderr"
 }
 launches() { grep -c '' "$SM/out/python3.log"; }
-# record_eq <label> <step> <expected-json>: ok when $SM/out/<step>.json parses
-# to exactly the expected object.
-record_eq() {
+# Compare the bytes written by record_write, including its final newline.
+record_eq() {  # label, step, expected JSON
   local got rc=0
   got="$(python3 -I -c '
 import json, sys
-got = json.load(open(sys.argv[1]))
-if got == json.loads(sys.argv[2]):
+from pathlib import Path
+got = Path(sys.argv[1]).read_bytes()
+expected = json.dumps(json.loads(sys.argv[2]), indent=2, sort_keys=True) + "\n"
+if got == expected.encode("utf-8"):
     sys.exit(0)
-print("got " + json.dumps(got, sort_keys=True))
+print("got " + repr(got))
 sys.exit(1)' "$SM/out/$2.json" "$3" 2>&1)" || rc=$?
   if [[ $rc -eq 0 ]]; then ok "$1"; else no "$1: ${got:0:200}"; fi
+}
+drc_error_eq() {  # label, expected diagnostic as a JSON string
+  record_eq "$1" drc \
+    '{"status":"not_run","smoke":{"step":"drc","run_state":"not_run","klt_build":{"role":"none","version":"","ref":""},
+      "input":"counter routed layout","note":"Step failed on the pinned build.","klayout_tools_issues":[],
+      "failed_attempts":[{"build":"pinned","version":"klt 0.9.0","error":'"$2"'}]}}'
 }
 
 # What the stub klt prints. A path under $SM is a host path record_write must
@@ -752,11 +759,28 @@ SERR="$(smoke_case 2 "$SM/error.json" "$SM/empty" \
 eq "a structured error: the no-issue warning and the not_run line on stderr" \
   $'run.sh: WARNING: drc is not_run with no klayout-tools issue recorded: file one for this gap\nrun.sh: drc not_run: Step failed on the pinned build.' "$SERR"
 eq "a structured error: the step did not run" "0" "$(cat "$SM/out/step_ok")"
-record_eq "a structured error: the attempt's error message with its path redacted, under the pinned version" drc \
-  '{"status":"not_run","smoke":{"step":"drc","run_state":"not_run","klt_build":{"role":"none","version":"","ref":""},
-    "input":"counter routed layout","note":"Step failed on the pinned build.","klayout_tools_issues":[],
-    "failed_attempts":[{"build":"pinned","version":"klt 0.9.0","error":"cannot read <scratch>/in.gds"}]}}'
+drc_error_eq "a structured error: the attempt's error message with its path redacted, under the pinned version" \
+  '"cannot read <scratch>/in.gds"'
 eq "a structured error: the same three interpreter launches" "3" "$(launches)"
+
+# Exercise the old print-and-capture conversion through the real writer.
+diagnostic_case() {  # label, stdout text, stderr file, expected JSON string
+  printf '%s\n' "$2" >"$SM/diagnostic.out"
+  smoke_case 2 "$SM/diagnostic.out" "$3" step drc "counter routed layout" "" "" drc >/dev/null
+  drc_error_eq "$1" "$4"
+}
+diagnostic_case "internal newlines survive and all trailing newlines are removed" \
+  '{"error":{"message":"one\ntwo\n\n"}}' "$SM/empty" '"one\ntwo"'
+diagnostic_case "a JSON null message is stored as the text None" \
+  '{"error":{"message":null}}' "$SM/empty" '"None"'
+diagnostic_case "NUL bytes are dropped before trailing newlines are removed" \
+  '{"error":{"message":"bad\u0000input\n\u0000"}}' "$SM/empty" '"badinput"'
+diagnostic_case "an unprintable JSON surrogate falls back to stderr" \
+  '{"error":{"message":"\ud800"}}' "$SM/deck.err" '"klt: boom: no such deck"'
+prefix="$(printf 'x%.0s' {1..1499})"
+printf '%s\nnext\n' "$prefix" >"$SM/truncated.err"
+diagnostic_case "a newline at stderr character 1,500 disappears after truncation" \
+  'malformed' "$SM/truncated.err" "\"$prefix\""
 
 # Malformed stdout: stderr is the attempt's error, stripped; the step's gap
 # issues are kept and suppress the no-issue warning.

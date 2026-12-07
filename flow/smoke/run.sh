@@ -91,12 +91,17 @@ extras = json.loads(extras)
 rc = sys.argv[8] if len(sys.argv) > 8 else None  # the klt exit status; none when no klt ran
 out, err = sys.argv[9:11] if len(sys.argv) > 9 else (None, None)  # a failed attempt's captured streams
 
+def captured_text(value):
+    # Match print(value) captured by Bash and passed back as a Python argv entry.
+    raw = str(value).encode(sys.stdout.encoding, sys.stdout.errors)
+    return os.fsdecode(raw.replace(b"\0", b"").rstrip(b"\n"))
+
 def attempt_error(out, err, rc):  # the report's error message, else stderr, else rc
     try:
         d = json.load(open(out))
-        return d["error"]["message"] if "error" in d else f"no error field (exit {rc})"
+        return captured_text(d["error"]["message"] if "error" in d else f"no error field (exit {rc})")
     except Exception:
-        return (open(err).read().strip() or f"no output (exit {rc})")[:1500]
+        return captured_text((open(err).read().strip() or f"no output (exit {rc})")[:1500])
 
 report = {}
 if rc_out != "-":
