@@ -53,8 +53,8 @@ REQUIRED_FLAGS = {flag for flag, _, required in ROOT_SPECS if required}
 # the first release to record the PATH-resolved path, beside
 # environment.klayout_binary_sha256). klt drc has no portable_paths at that
 # pin (--portable-paths arrives after 0.10.0, klayout-tools #9008), so
-# flow/smoke/run.sh's `klt env-provenance lint-envelope` fails the flow on the
-# bare path (exit 3). Scrubbing the field before committing is the remedy the
+# `klt env-provenance lint-envelope` exits 3 on the bare path and
+# flow/smoke/run.sh exits 1. Scrubbing the field before committing is the remedy the
 # pinned release documents (docs/cli/drc.md, "Pinning the KLayout application").
 # The directory is the host-specific part and becomes the tag; the basename and
 # the digest beside it carry through unchanged.

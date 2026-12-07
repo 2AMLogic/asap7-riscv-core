@@ -360,7 +360,7 @@ if [[ -n "$SYNTH_NETLIST" ]]; then
  "pdk":{"cell_library":"$CELL_LIB","corners":["SS","TT"]},
  "constraints":{"clock_port":"clk","clock_period_ns":1.0,"input_delay_ns":0,"output_delay_ns":0}}
 EOF
-  STEP_EXTRA="{\"predicted\":true,\"corners\":{\"SS\":\"setup corner, 0.63 V / 100 C\",\"TT\":\"reference, 0.7 V / 25 C\"},\"liberty\":$LIB_SUMMARY,\"geometry\":\"netlist_estimate: the synthesized netlist with an ideal clock and no placement, routing or wire load. This is NOT a post-route figure.\",\"timing_units\":\"Setup and hold slacks are in ns. With the 1 ps Liberty time unit, klt 0.10.0 reports aggregate and path slacks in the same units. Decision 0002 defers the FF corner.\"}" \
+  STEP_EXTRA="{\"predicted\":true,\"corners\":{\"SS\":\"setup corner, 0.63 V / 100 C\",\"TT\":\"reference, 0.7 V / 25 C\"},\"liberty\":$LIB_SUMMARY,\"geometry\":\"netlist_estimate: the synthesized netlist with an ideal clock and no placement, routing or wire load. This is NOT a post-route figure.\",\"timing_units\":\"Setup and hold slacks are in ns. Aggregate and path slacks use the same units with the 1 ps Liberty time unit. Decision 0002 defers the FF corner.\"}" \
   step sta "$DUT synthesized netlist, RVT, SS and TT; predicted, not a design claim" \
     "Two corners from one request; the file lists name every Liberty source." "" \
     sta "$W/sta.req.json" "${PDKARGS[@]}" --format json

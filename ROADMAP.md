@@ -41,8 +41,11 @@ replayed at the pin bump of decision
 reports 8 violations in three rule ids, every marker attributed in
 `flow/smoke/analysis/2026-12-06-klt-0-10-0-replay.md` — the 6 shipped-cell
 `BUFx4` markers that are #29's disclosure question, and 2 at one router via
-landing (`M1.S.4` and the newly checked `V1.M1.EN.1`; klayout-tools #9122,
-open) that no repair reaches. The DRC deck (272 categories) and the LVS deck
+landing (`M1.S.4` and `V1.M1.EN.1`). Upstream closed #9122 with documentation
+in [#9126](https://github.com/2AMLogic/klayout-tools/pull/9126).
+[A routing follow-up](https://github.com/2AMLogic/klayout-tools/issues/9335)
+tracks the paired failure. #277 will grade the rerouted core, and item 3
+requires zero violations on its final GDS. The DRC deck (272 categories) and the LVS deck
 are pinned by content hash in `spec/core.md` (decision
 `0022-pin-klt-0-10-0-and-ratify-asap7-drc-deck`, superseding
 `0012-pin-klt-0-9-0-and-ratify-asap7-drc-deck`, and 0013 — two records share

@@ -27,6 +27,14 @@ on the placeholder counter through the pinned deck, not a result about the core.
    | `--expect-rule-categories` | 267 | 272 |
    | LVS `provenance.deck.content_hash` | `sha256:5c58a50e5f6a9099810b3fde37eaa8d93b0897653cb6597a831baac1f5ebee76` | unchanged |
 
+   Both drivers require the reported deck SHA-256 to match the pin. Renaming or
+   substituting a rule in the deck changes that hash even if the count stays at 272.
+   The count checks that the engine registered all 272 categories on the layout.
+   For this replay, the sorted `coverage.rule_categories` in each December DRC report
+   also matched all 272 names from `klt drc --engine klayout --deck-file asap7.drc
+   --list-rule-categories` with the default deck variables. This is the basis for
+   keeping the hash and count checks without maintaining a separate rule-name file.
+
 3. **The LVS deck pin of decision 0013 stands unchanged.** The 0.10.0 wheel packages `asap7.py` with the
    same SHA-256, and `klt deck info --deck asap7` on 0.10.0 reports it as the extraction deck.
 4. **"Not checked yet" is unchanged in substance.** The 0.10.0 report, like the 0.9.0 one, lists
@@ -115,8 +123,14 @@ The 28 `V4.M4.EN.1` and 7 `V4.M5.EN.2` PDN-stack
 markers are gone (the power-stack repair), and so are the two `M1.S.5` router tips (the pad-to-wire
 repair grew each landing's cut-flush face from 22 nm to 37 nm). Two markers remain at one router via
 landing that no repair reaches: the `M1.S.4` tip at its 2026-11-21 coordinates and one `V1.M1.EN.1`
-on the same cut, the rule this release began checking. klayout-tools #9122 is the open tracker for
-that class. Nothing is waived here and nothing claims DRC clean.
+on the same cut, the rule this release began checking. Upstream closed #9122 after PR #9126
+documented this limitation of 0.10.0. Both violations remain in the deck result. A follow-up
+requests a legal reroute for the paired failure. [Upstream disposition](https://github.com/2AMLogic/klayout-tools/pull/9126) · [Routing request #9335](https://github.com/2AMLogic/klayout-tools/issues/9335)
+
+For core T1 item 3, #277 must reroute the core and grade its final GDS against the pinned deck.
+If that run reproduces the landing failure, the route or via access must change and pass DRC
+and LVS again. Shipped-cell violations also count. Item 3 stays unmet until the core report
+is `clean` with zero violations. The counter run and the upstream ticket do not satisfy it.
 
 ### Shipped-cell disclosure at the new deck hash
 
@@ -156,6 +170,11 @@ was applied. The clean criterion remains zero violations, and core T1 item 3 rem
 - Decision 0013 item 1 still holds: `drc.json` records `provenance.deck.name: "asap7.drc"`,
   `released: false`, because the flow passes the deck by file; the pin is the hash.
 - Decision 0013 item 3's LVS deck hash is unchanged, so "LVS clean" names the same deck.
+- The smoke STA driver retires the 1000× unit warning and its active #4089 issue tag.
+  Upstream closed #4089 on 2026-10-23. At both SS and TT the November 0.9.0 report
+  already shows `consistent_with_aggregate: true` for setup and hold. The December
+  report reproduces those slacks and both `fmax_mhz` values. This corrects the smoke
+  annotation for behavior present at both pins. [Upstream #4089](https://github.com/2AMLogic/klayout-tools/issues/4089)
 - New since both records: a `klt drc` report carries `environment.klayout_binary` and
   `environment.klayout_binary_sha256`, the build identity of the engine (klayout-tools #8141). The
   committed record keeps the digest and a tagged directory (decision item 6). The engine is not pinned

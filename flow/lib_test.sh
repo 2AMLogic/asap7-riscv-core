@@ -337,7 +337,7 @@ fi
 # environment.klayout_binary as an absolute host path at the pinned klt
 # (klayout-tools #5844: 0.9.2 recorded it only for an explicit override, 0.10.0
 # records the PATH-resolved path on every run), and `klt env-provenance
-# lint-envelope` fails flow/smoke/run.sh on the bare path (exit 3). klt drc has
+# lint-envelope` exits 3 on the bare path and flow/smoke/run.sh exits 1. klt drc has
 # no portable_paths at that pin, and its documentation names scrubbing the
 # field as the remedy: the directory is the host-specific part and becomes the
 # tag; the basename and the digest beside it carry through unchanged.

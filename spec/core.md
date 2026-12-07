@@ -99,6 +99,9 @@ a claimed result.
   [decision 0022, the `klt` 0.10.0 and ASAP7 DRC deck pin](decisions/0022-pin-klt-0-10-0-and-ratify-asap7-drc-deck.md),
   which replaces `sha256:14f146f0…e0f12d13`, 267 categories, of decision 0012
   and `sha256:08dba3ee…aa6a`, 263 categories, of decision 0005).
+  Both December counter DRC reports ran on standalone KLayout 0.30.12 and record
+  `klayout_version_mismatch: true`. The release was tested on 0.30.13. The reported
+  deck hash, skipped rules and category counts can differ on another engine build.
   The deck is passed by file, so the report records `provenance.deck.released: false`; that is expected
   and the pin is the hash, not that flag (decision 0013). Clean against the released 0.7.0 deck
   (`sha256:a14ce43a…dbd0`, 106 FEOL/MOL categories) does **not** imply metal
