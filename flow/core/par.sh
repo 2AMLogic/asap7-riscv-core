@@ -80,6 +80,8 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$REPO/flow/lib.sh"
 # shellcheck source=flow/core/record_publish.sh
 source "$REPO/flow/core/record_publish.sh"
+# shellcheck source=flow/core/committed_gds.sh
+source "$REPO/flow/core/committed_gds.sh"
 TOP=cve2_rv32imc_wrapper
 CELL_LIB=asap7sc7p5t_28_R
 GDS_OUT="$REPO/layout/cve2_top.gds"
@@ -167,8 +169,7 @@ fi
 # tree is never consulted, so an untracked or edited netlist cannot become the
 # routed input, and the bytes hashed for the records are the bytes the router
 # receives (a pristine copy is hashed; the router gets a second copy).
-NETLIST_SRC="$(git -C "$REPO" ls-tree -r --name-only "$INPUT_REV" -- flow/core/records/ \
-  | grep -E '^flow/core/records/[^/]+/netlist\.v$' | LC_ALL=C sort | tail -n 1)" || true
+NETLIST_SRC="$(committed_record_path "$INPUT_REV" netlist.v)"
 [[ -n "$NETLIST_SRC" ]] \
   || die "no committed netlist to place: no flow/core/records/<date>/netlist.v at HEAD"
 W="$SCRATCH/work"; mkdir -p "$W"
@@ -189,9 +190,10 @@ NETLIST_SHA="$(sha "$NETLIST_IN")"
 # committed par.json at all (first run) there is no pin and behaviour is
 # unchanged. Record mode never passes this gate: it is how a moved input is
 # re-pinned, routing the newest netlist and writing the record that pins it.
+# The record is selected by the shared lookup (flow/core/committed_gds.sh),
+# the same one drc.sh and lvs.sh bind their evidence to.
 if [[ $CHECK == 1 ]]; then
-  PIN_PAR="$(git -C "$REPO" ls-tree -r --name-only "$INPUT_REV" -- flow/core/records/ \
-    | grep -E '^flow/core/records/[^/]+/par\.json$' | LC_ALL=C sort | tail -n 1)" || true
+  PIN_PAR="$(committed_record_path "$INPUT_REV" par.json)"
   if [[ -n "$PIN_PAR" ]]; then
     if ! PIN_ROW="$(python3 -I - "$REPO" "$INPUT_REV" "$PIN_PAR" <<'PY'
 import json, subprocess, sys

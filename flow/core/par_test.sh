@@ -171,7 +171,7 @@ init_asap7_fixture
 FX="$W/repo"
 mkdir -p "$FX/flow/core/records/2026-11-20" "$FX/spec" "$FX/layout"
 cp "$REPO/flow/lib.sh" "$REPO/flow/record_lib.py" "$REPO/flow/merge_lib.py" "$FX/flow/"
-cp "$PAR" "$REPO/flow/core/record_publish.sh" "$FX/flow/core/"
+cp "$PAR" "$REPO/flow/core/record_publish.sh" "$REPO/flow/core/committed_gds.sh" "$FX/flow/core/"
 chmod +x "$FX/flow/core/par.sh"
 cat >"$FX/spec/pdk-bringup.md" <<EOF
 | Upstream repo | $SHA_UP |
