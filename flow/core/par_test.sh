@@ -742,6 +742,35 @@ eq "export records the commit that supplied the reference GDS" "$FX_HEAD" "$mani
 eq "export GDS digest matches the blob at the manifest's input_rev" \
   "$(git -C "$FX" show "$manifest_rev:layout/cve2_top.gds" | sha256sum | cut -d' ' -f1)" \
   "$(j 'd["gds"]["sha256"]' "$EXP_MOVED/manifest.json")"
+rm "$BIN/git"
+
+# A record written from a Git path containing a tab or newline must replay
+# the same input and preserve its path and digest in the export manifest.
+for pin_label in tab newline; do
+  case "$pin_label" in
+    tab) netlist_label=$'2027-01-08\ttapeout'; record_date=2027-01-10 ;;
+    newline) netlist_label=$'2027-01-09\ntapeout'; record_date=2027-01-11 ;;
+  esac
+  netlist_path="flow/core/records/$netlist_label/netlist.v"
+  mkdir -p "$FX/${netlist_path%/*}"
+  printf 'module whitespace_case; /* %s */ endmodule\n' "$pin_label" >"$FX/$netlist_path"
+  fx_commit "commit netlist under a $pin_label label" "$netlist_path"
+  netlist_sha="$(sha256sum <"$FX/$netlist_path" | cut -d' ' -f1)"
+  expect_run "$W/record-$pin_label.err" 0 "P&R records an input path containing a $pin_label" \
+    RECORD_DATE="$record_date" STUB_GDS_CONTENT="router-gds-v5" STUB_RESPONSE_JSON="$VALID_RESP" run_par
+  fx_commit "commit P&R output for the $pin_label input" "flow/core/records/$record_date" layout/cve2_top.gds
+  pin_export="$W/exp-$pin_label"
+  expect_run "$W/replay-$pin_label.err" 0 "P&R replays an input path containing a $pin_label" \
+    STUB_GDS_CONTENT="router-gds-v5" STUB_RESPONSE_JSON="$VALID_RESP" run_par --check --export "$pin_export"
+  if [[ -f "$pin_export/manifest.json" ]]; then
+    eq "the export preserves the $pin_label input path" \
+      "$netlist_path" "$(j 'd["input_netlist"]["path"]' "$pin_export/manifest.json")"
+    eq "the export pins the $pin_label input digest" \
+      "$netlist_sha" "$(j 'd["input_netlist"]["sha256"]' "$pin_export/manifest.json")"
+  else
+    no "the $pin_label replay publishes an export manifest"
+  fi
+done
 
 # No staging directory survives any export path in this section.
 if compgen -G "$W/exp*.export.*" >/dev/null; then
