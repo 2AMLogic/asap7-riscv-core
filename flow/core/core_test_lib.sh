@@ -1,7 +1,8 @@
 # shellcheck shell=bash
 # Shared fixture-setup, execution, refusal, directory-listing, and JSON helpers
 # for the core-driver self-tests (flow/core/drc_test.sh, flow/core/lvs_test.sh
-# and flow/core/par_test.sh). Sourced, never executed: it has no driver of its
+# and flow/core/par_test.sh) and flow/core/committed_gds_test.sh. Sourced,
+# never executed: it has no driver of its
 # own, and its name deliberately does not end in _test.sh, so the CI step that
 # runs every `git ls-files '*_test.sh'` skips it (the convention of
 # flow/core/test_result.sh and flow/core/record_publish_contract.sh).

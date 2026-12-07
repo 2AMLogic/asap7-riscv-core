@@ -435,4 +435,28 @@ contract_run() {  # <date> <log>: the fixture driver with a matching report, for
 source "$REPO/flow/core/record_publish_contract.sh"
 record_publish_contract contract_run lvs.json "$FX/flow/core/records"
 
+# Compare a committed pin and a bundle that carry the same input path and
+# digest, including path characters that are also whitespace separators.
+for pin_label in tab newline; do
+  case "$pin_label" in
+    tab) netlist_label=$'2026-12-10\ttapeout' ;;
+    newline) netlist_label=$'2026-12-11\ntapeout' ;;
+  esac
+  NL_PATH="flow/core/records/$netlist_label/netlist.v"
+  par_record=flow/core/records/2026-11-22/par.json
+  python3 -I - "$GDS_SHA" "$NL_PATH" "$NL_SHA" >"$FX/$par_record" <<'PY'
+import json, sys
+
+gds_sha, nl_path, nl_sha = sys.argv[1:]
+print(json.dumps({"core_flow": {
+    "gds": {"sha256": gds_sha},
+    "input_netlist": {"path": nl_path, "sha256": nl_sha},
+}}))
+PY
+  fx_commit "commit par record pinning a path containing a $pin_label" "$par_record"
+  manifest
+  expect_run "$W/lvs-$pin_label.err" 0 "LVS accepts matching pins with a $pin_label in the input path" \
+    FXDATE="2026-12-20-$pin_label" run_lvs
+done
+
 test_summary flow/core/lvs_test.sh
