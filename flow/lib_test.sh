@@ -4,7 +4,8 @@
 # provenance-row head of the flow tool-versions.txt records, the
 # record-selection rule behind synth.sh --check, and extract_rvt_liberty's
 # counted fail-closed guard -- plus the record redaction plumbing: the
-# leak guard and the substitution order behind flow/*/records/.
+# leak guard, the substitution order behind flow/*/records/, and the smoke
+# driver's record assembler, built by one Python process per record.
 #
 # Needs no PDK checkout, no klt and no network: every case is either a read of
 # this repo's own spec/ or flow/ scripts, a read of a crafted spec/ or
@@ -404,8 +405,8 @@ for f in flow/smoke/run.sh flow/core/synth.sh flow/core/par.sh flow/core/drc.sh 
     no "$f does not invoke record_write"
   fi
 done
-eq "flow/smoke/run.sh routes both record writes through record_write" \
-  "2" "$(grep -c 'record_write ' "$SELF_REPO/flow/smoke/run.sh")"
+eq "flow/smoke/run.sh writes every record through one record_write pipe" \
+  "1" "$(grep -v '^[[:space:]]*#' "$SELF_REPO/flow/smoke/run.sh" | grep -c 'record_write ')"
 if grep -q 'record_write ' "$SELF_REPO/flow/core/ff_simple_record.sh"; then
   ok "flow/core/ff_simple_record.sh invokes record_write"
 else
@@ -630,6 +631,205 @@ for filename, layout, top, reference in cases:
     assert req["options"]["finfet_bulk"] == {"nmos": "VSS", "pmos": "VDD"}
     assert req["options"]["flatten_layout"] is True
 PY
+
+echo
+echo "# 15. the smoke driver's record assembler: one Python process per record"
+# flow/smoke/run.sh embeds its record assembler ($SCRATCH/mkrecord.py, a
+# heredoc) and the wrappers that feed it: step (runs the pinned klt), not_run
+# (a step that did not run) and mkrecord (the one pipe through record_write).
+# Pull the real pieces out of the driver -- the heredoc body and the four
+# function bodies -- and run them with a stub klt, a logging python3 first on
+# PATH and the real record_write, so every case below is the driver's own code
+# writing the record: the shell runs the step and owns control flow; the
+# assembler owns exit_code, the failed attempt and klt_build.
+SM="$(mktemp -d "$SCRATCH/smoke.XXXXXX")"
+# shfn <name>: the driver's definition of one function, on stdout -- its
+# `name() {` line through the line that is just `}`, or that line alone when
+# the definition is one line.
+shfn() {
+  awk -v n="$1" '
+    index($0, n "() {") == 1 { f = 1; print; if ($0 ~ /\}[[:space:]]*$/) exit; next }
+    f { print }
+    f && /^}/ { exit }
+  ' "$SELF_REPO/flow/smoke/run.sh"
+}
+{ shfn usable; shfn mkrecord; shfn step; shfn not_run; } >"$SM/fns.sh"
+sed -n "/mkrecord.py\" <<'PY'/,/^PY\$/p" "$SELF_REPO/flow/smoke/run.sh" | sed '1d;$d' >"$SM/mkrecord.py"
+eq "the wrappers come out of the driver" "mkrecord not_run step usable" \
+  "$(grep -oE '^[a-z_]+\(\) \{' "$SM/fns.sh" | sed 's/() {//' | sort | tr '\n' ' ' | sed 's/ $//')"
+ok_if "and so does the embedded assembler" grep -q '^import json, os, sys$' "$SM/mkrecord.py"
+
+mkdir -p "$SM/bin" "$SM/work"
+cat >"$SM/klt-stub" <<'K'
+#!/usr/bin/env bash
+# Stands in for the pinned klt: emits the stdout / stderr the case prepared
+# and exits with its status.
+[[ -n "${STUB_OUT:-}" ]] && cat "$STUB_OUT"
+[[ -n "${STUB_ERR:-}" ]] && cat "$STUB_ERR" >&2
+exit "${STUB_RC:-0}"
+K
+# The real python3 behind a log: one line per interpreter the wrappers launch.
+REAL_PYTHON="$(command -v python3)"
+cat >"$SM/bin/python3" <<PY
+#!/usr/bin/env bash
+echo "\$*" >>"\$PYLOG"
+exec "$REAL_PYTHON" "\$@"
+PY
+cat >"$SM/harness.sh" <<'H'
+#!/usr/bin/env bash
+# The wrappers as run.sh runs them: errexit and pipefail on, the shared lib
+# sourced for record_write, a stub klt, and the two pins the assembler derives
+# klt_build from in the environment.
+set -euo pipefail
+REPO="$1"; SCRATCH="$2"; OUT="$3"; ASAP7="$4"; shift 4
+source "$REPO/flow/lib.sh"
+W="$SCRATCH/work"
+KLT=("$SCRATCH/klt-stub")
+V_PIN="klt 0.9.0"
+export V_PIN PIN_KLT="klayout-tools==0.9.0"
+source "$SCRATCH/fns.sh"
+"$@"
+echo "${STEP_OK:-unset}" >"$OUT/step_ok"
+H
+chmod +x "$SM/klt-stub" "$SM/bin/python3" "$SM/harness.sh"
+
+# smoke_case <rc> <stdout> <stderr> <wrapper args...>: one run of the harness
+# in a fresh record directory, the stub klt exiting <rc> with the two captured
+# streams. STEP_EXTRA / RAN_ISSUES go in front of the call, as the driver sets
+# them. Prints the wrappers' stderr; the record is then $SM/out/<step>.json,
+# $SM/out/step_ok the control-flow result and $SM/out/python3.log the launches.
+smoke_case() {  # rc stdout stderr step|not_run args...
+  local rc="$1" so="$2" se="$3"; shift 3
+  rm -rf "$SM/out"; mkdir -p "$SM/out"
+  STUB_RC="$rc" STUB_OUT="$so" STUB_ERR="$se" PYLOG="$SM/out/python3.log" \
+    PATH="$SM/bin:$PATH" bash "$SM/harness.sh" "$SELF_REPO" "$SM" "$SM/out" /fixture/asap7 "$@" \
+    >/dev/null 2>"$SM/out/stderr"
+  cat "$SM/out/stderr"
+}
+launches() { grep -c '' "$SM/out/python3.log"; }
+# Compare the bytes written by record_write, including its final newline.
+record_eq() {  # label, step, expected JSON
+  local got rc=0
+  got="$(python3 -I -c '
+import json, sys
+from pathlib import Path
+got = Path(sys.argv[1]).read_bytes()
+expected = json.dumps(json.loads(sys.argv[2]), indent=2, sort_keys=True) + "\n"
+if got == expected.encode("utf-8"):
+    sys.exit(0)
+print("got " + repr(got))
+sys.exit(1)' "$SM/out/$2.json" "$3" 2>&1)" || rc=$?
+  if [[ $rc -eq 0 ]]; then ok "$1"; else no "$1: ${got:0:200}"; fi
+}
+drc_error_eq() {  # label, expected diagnostic as a JSON string
+  record_eq "$1" drc \
+    '{"status":"not_run","smoke":{"step":"drc","run_state":"not_run","klt_build":{"role":"none","version":"","ref":""},
+      "input":"counter routed layout","note":"Step failed on the pinned build.","klayout_tools_issues":[],
+      "failed_attempts":[{"build":"pinned","version":"klt 0.9.0","error":'"$2"'}]}}'
+}
+
+# What the stub klt prints. A path under $SM is a host path record_write must
+# redact.
+printf '{"verdict":"not_checked"}\n' >"$SM/report.json"
+printf '{"schema_version":1,"error":{"command":"drc","message":"cannot read %s/in.gds"}}\n' "$SM" >"$SM/error.json"
+printf '[1, 2]\n' >"$SM/array.json"
+printf 'not json at all\n' >"$SM/malformed.out"
+printf 'klt: boom: no such deck\n' >"$SM/deck.err"
+printf 'stderr is not read beside a JSON document\n' >"$SM/ignored.err"
+python3 -I -c 'print("x" * 2000)' >"$SM/long.err"
+: >"$SM/empty"
+
+# A ran step whose klt exits non-zero (erc: not_checked is still a report).
+SERR="$(RAN_ISSUES=4090 STEP_EXTRA='{"antenna":"no ASAP7 antenna-ratio table"}' \
+  smoke_case 4 "$SM/report.json" "$SM/empty" \
+    step erc "counter routed layout" "Pinned klt, --deck asap7." "4090" erc --deck asap7 in.gds spec.json)"
+eq "a usable report with a nonzero exit code: the wrapper prints nothing on stderr" "" "$SERR"
+eq "a usable report with a nonzero exit code: the step counts as run" "1" "$(cat "$SM/out/step_ok")"
+record_eq "a usable report with a nonzero exit code: the whole report, the raw exit code, the issue IDs and the pinned build" erc \
+  '{"verdict":"not_checked","smoke":{"step":"erc","run_state":"ran","klt_build":{"role":"pinned","version":"klt 0.9.0","ref":"klayout-tools==0.9.0"},
+    "input":"counter routed layout","note":"Pinned klt, --deck asap7.","klayout_tools_issues":["4090"],
+    "antenna":"no ASAP7 antenna-ratio table","exit_code":4}}'
+eq "a usable report with a nonzero exit code: three interpreter launches (probe, assembler, writer)" "3" "$(launches)"
+
+# A failed attempt whose stdout is klt's structured error: the one attempt
+# carries the error message, its host path redacted, tagged with the pinned
+# build; no issue is recorded for the gap, so the warning pair is printed.
+SERR="$(smoke_case 2 "$SM/error.json" "$SM/empty" \
+  step drc "counter routed layout" "Pinned klt, --engine klayout." "" drc --format json in.gds)"
+eq "a structured error: the no-issue warning and the not_run line on stderr" \
+  $'run.sh: WARNING: drc is not_run with no klayout-tools issue recorded: file one for this gap\nrun.sh: drc not_run: Step failed on the pinned build.' "$SERR"
+eq "a structured error: the step did not run" "0" "$(cat "$SM/out/step_ok")"
+drc_error_eq "a structured error: the attempt's error message with its path redacted, under the pinned version" \
+  '"cannot read <scratch>/in.gds"'
+eq "a structured error: the same three interpreter launches" "3" "$(launches)"
+
+# Exercise the old print-and-capture conversion through the real writer.
+diagnostic_case() {  # label, stdout text, stderr file, expected JSON string
+  printf '%s\n' "$2" >"$SM/diagnostic.out"
+  smoke_case 2 "$SM/diagnostic.out" "$3" step drc "counter routed layout" "" "" drc >/dev/null
+  drc_error_eq "$1" "$4"
+}
+diagnostic_case "internal newlines survive and all trailing newlines are removed" \
+  '{"error":{"message":"one\ntwo\n\n"}}' "$SM/empty" '"one\ntwo"'
+diagnostic_case "a JSON null message is stored as the text None" \
+  '{"error":{"message":null}}' "$SM/empty" '"None"'
+diagnostic_case "NUL bytes are dropped before trailing newlines are removed" \
+  '{"error":{"message":"bad\u0000input\n\u0000"}}' "$SM/empty" '"badinput"'
+diagnostic_case "an unprintable JSON surrogate falls back to stderr" \
+  '{"error":{"message":"\ud800"}}' "$SM/deck.err" '"klt: boom: no such deck"'
+prefix="$(printf 'x%.0s' {1..1499})"
+printf '%s\nnext\n' "$prefix" >"$SM/truncated.err"
+diagnostic_case "a newline at stderr character 1,500 disappears after truncation" \
+  'malformed' "$SM/truncated.err" "\"$prefix\""
+
+# Malformed stdout: stderr is the attempt's error, stripped; the step's gap
+# issues are kept and suppress the no-issue warning.
+SERR="$(smoke_case 1 "$SM/malformed.out" "$SM/deck.err" \
+  step par "counter synthesized netlist" "" "4086,4087,4088" place-and-route par.req.json)"
+eq "malformed stdout: stderr is the error, and the step's issues suppress the warning" \
+  "run.sh: par not_run: Step failed on the pinned build." "$SERR"
+record_eq "malformed stdout: the issue IDs beside the stderr fallback" par \
+  '{"status":"not_run","smoke":{"step":"par","run_state":"not_run","klt_build":{"role":"none","version":"","ref":""},
+    "input":"counter synthesized netlist","note":"Step failed on the pinned build.","klayout_tools_issues":["4086","4087","4088"],
+    "failed_attempts":[{"build":"pinned","version":"klt 0.9.0","error":"klt: boom: no such deck"}]}}'
+
+# A JSON document that is no error report: the exit status is the error and
+# stderr is not read.
+smoke_case 2 "$SM/array.json" "$SM/ignored.err" \
+  step lvs "counter routed layout" "" "" lvs lvs.req.json >/dev/null
+record_eq "a JSON document without an error field names the exit status; stderr is not read" lvs \
+  '{"status":"not_run","smoke":{"step":"lvs","run_state":"not_run","klt_build":{"role":"none","version":"","ref":""},
+    "input":"counter routed layout","note":"Step failed on the pinned build.","klayout_tools_issues":[],
+    "failed_attempts":[{"build":"pinned","version":"klt 0.9.0","error":"no error field (exit 2)"}]}}'
+
+# A long stderr is cut at 1,500 characters.
+smoke_case 2 "$SM/malformed.out" "$SM/long.err" \
+  step lvs "counter routed layout" "" "" lvs lvs.req.json >/dev/null
+record_eq "a 2,000-character stderr is cut to 1,500" lvs \
+  '{"status":"not_run","smoke":{"step":"lvs","run_state":"not_run","klt_build":{"role":"none","version":"","ref":""},
+    "input":"counter routed layout","note":"Step failed on the pinned build.","klayout_tools_issues":[],
+    "failed_attempts":[{"build":"pinned","version":"klt 0.9.0","error":"'"$(printf 'x%.0s' {1..1500})"'"}]}}'
+
+# A silent failure names the exit status.
+smoke_case 127 "$SM/empty" "$SM/empty" \
+  step sta "counter synthesized netlist" "" "" sta sta.req.json >/dev/null
+record_eq "a silent failure names the exit status" sta \
+  '{"status":"not_run","smoke":{"step":"sta","run_state":"not_run","klt_build":{"role":"none","version":"","ref":""},
+    "input":"counter synthesized netlist","note":"Step failed on the pinned build.","klayout_tools_issues":[],
+    "failed_attempts":[{"build":"pinned","version":"klt 0.9.0","error":"no output (exit 127)"}]}}'
+
+# A skipped step: no klt ran, so no attempt reaches the assembler.
+SERR="$(STEP_EXTRA='{}' smoke_case 0 "$SM/empty" "$SM/empty" \
+  not_run par "counter synthesized netlist" "" "no synthesized netlist: the synth step did not produce one")"
+eq "a skipped step: the no-issue warning and the not_run line on stderr" \
+  $'run.sh: WARNING: par is not_run with no klayout-tools issue recorded: file one for this gap\nrun.sh: par not_run: no synthesized netlist: the synth step did not produce one' \
+  "$SERR"
+eq "a skipped step: the step did not run" "0" "$(cat "$SM/out/step_ok")"
+record_eq "a skipped step: an empty failed_attempts array and no klt build" par \
+  '{"status":"not_run","smoke":{"step":"par","run_state":"not_run","klt_build":{"role":"none","version":"","ref":""},
+    "input":"counter synthesized netlist","note":"no synthesized netlist: the synth step did not produce one",
+    "klayout_tools_issues":[],"failed_attempts":[]}}'
+eq "a skipped step: two interpreter launches (assembler, writer)" "2" "$(launches)"
 
 echo
 test_summary flow/lib_test.sh
