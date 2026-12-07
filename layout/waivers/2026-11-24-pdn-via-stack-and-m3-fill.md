@@ -46,6 +46,11 @@
 - **Status note (decision 0022, 2026-12-07)**: the reason above is **historical**.
   It describes the 0.9.0 build. The counter replay at the released 0.10.0
   ([replay](../../flow/smoke/analysis/2026-12-06-klt-0-10-0-replay.md)) measures
-  these families at 0 markers, so "no released klt can produce a clean core GDS"
-  no longer holds. The waiver still binds to the 0.9.0 deck hash of the
-  report it waives and is retired by the #277 re-route, not by this note.
+  these families on the explicit-strap **counter** as follows: `V4.M4.EN.1`
+  28 → 0 and `V4.M5.EN.2` 7 → 0 (`power_stack_repair`, every target repaired),
+  and `M3.S.2` 0 in both counter records, so the replay says nothing about
+  it. The counter is not the core: whether a released klt now produces a core
+  GDS free of these markers is **not** established here. The 0.10.0 release
+  shipped the power-stack repair, and #277 determines the core result. The
+  waiver still binds to the 0.9.0 deck hash of the report it waives and is
+  retired by the #277 re-route, not by this note.

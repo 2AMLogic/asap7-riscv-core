@@ -187,10 +187,13 @@ was applied. The clean criterion remains zero violations, and core T1 item 3 rem
 ## Not changed
 
 Every other pin in `spec/core.md` and `spec/pdk-bringup.md` (ASAP7 upstream, cell library, PDK, core,
-sv2v); every earlier record directory; the waiver files under `layout/waivers/`, which bind to the
-0.9.0 deck hash of the core DRC record they waive. Their stated reason ("no released klt can produce a clean
-core GDS") is historical: the counter replay in this PR measures the waived families (28/7/2 markers) at 0 on
-0.10.0. Each waiver carries a note to that effect and stays pending retirement under #277.
+sv2v); every earlier record directory. The two waiver files under `layout/waivers/` that this PR
+touches bind to the 0.9.0 deck hash of the core DRC record they waive and stay pending retirement
+under #277. Their stated reason ("no released klt can produce a clean core GDS") is historical for the
+tool fixes that shipped in 0.10.0, but the counter replay does not show the core clean: it measures
+`V4.M4.EN.1` 28 → 0, `V4.M5.EN.2` 7 → 0 and `M1.S.5` 2 → 0, while `M1.S.4` stays at 1 (the same
+bounding box as in November, one marker); `M1.S.2`, `M1.S.3` and `M3.S.2` are 0 in both counter
+records. Each of those two waivers carries a status note saying so. No other waiver file is edited.
 
 **The core's artifacts stay bound to 0.9.0 until they are re-run.** The accepted netlist
 (`flow/core/records/2026-11-20/`), the committed layout (`flow/core/records/2026-11-22/`) and the first
