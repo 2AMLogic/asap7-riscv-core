@@ -5,6 +5,11 @@ triage role. Newest first.
 
 ## Entries
 
+### 2026-12-06
+
+- **PR #403**: feat(flow/erc): replay the counter supply ERC on released klt 0.10.0
+- **Issue #226** (closed): Write the klt erc supply spec for VDD/VSS and exercise it on the routed counter before the core
+
 ### 2026-12-05
 
 - **PR #401**: chore(loom): resync installed Loom to v0.20.92

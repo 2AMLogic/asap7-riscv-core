@@ -59,7 +59,7 @@
         "role": "testbench",
         "path": "flow/smoke/run.sh",
         "passed": true,
-        "content_hash": "sha256:596033b1afb6c793371d29ca2f5b7a674b8994966583ba44bde7efae70e3589f"
+        "content_hash": "sha256:8336be09baa2a4fb6fe4d7f03d7053e23d843ac84211bb5a2b379357c45aca41"
       },
       {
         "check": "present",
