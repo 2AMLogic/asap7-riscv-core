@@ -45,7 +45,9 @@ on the placeholder counter through the pinned deck, not a result about the core.
 5. **The explicit-strap PDN recipe is kept.** At 0.10.0 the `asap7sc7p5t` preset is accepted with the RVT
    overlay key and builds a PDN (klayout-tools #7001, fixed by PR #7231). The released deck reports
    8 markers on the explicit-strap counter and 20 on the preset counter. On that evidence the flow
-   retains the explicit request in `flow/lib.sh`. [Replay and per-rule comparison](../../flow/smoke/analysis/2026-12-06-klt-0-10-0-replay.md)
+   retains the explicit request in `flow/lib.sh`. Both counts, and every December DRC report, were measured on
+   standalone KLayout 0.30.12 (`klayout_version_mismatch: true`; 0.10.0 was tested against 0.30.13), so this
+   choice is scoped to that engine build and is not re-measured on 0.30.13. [Replay and per-rule comparison](../../flow/smoke/analysis/2026-12-06-klt-0-10-0-replay.md)
 6. **The DRC engine's binary is scrubbed, not allowed.** Since klayout-tools #5844 (first released in
    0.10.0; 0.9.2 recorded only an explicit `--klayout-binary` override) every
    `klt drc --engine klayout` report records the standalone KLayout that ran
@@ -186,7 +188,9 @@ was applied. The clean criterion remains zero violations, and core T1 item 3 rem
 
 Every other pin in `spec/core.md` and `spec/pdk-bringup.md` (ASAP7 upstream, cell library, PDK, core,
 sv2v); every earlier record directory; the waiver files under `layout/waivers/`, which bind to the
-0.9.0 deck hash of the core DRC record they waive.
+0.9.0 deck hash of the core DRC record they waive. Their stated reason ("no released klt can produce a clean
+core GDS") is historical: the counter replay in this PR measures the waived families (28/7/2 markers) at 0 on
+0.10.0. Each waiver carries a note to that effect and stays pending retirement under #277.
 
 **The core's artifacts stay bound to 0.9.0 until they are re-run.** The accepted netlist
 (`flow/core/records/2026-11-20/`), the committed layout (`flow/core/records/2026-11-22/`) and the first

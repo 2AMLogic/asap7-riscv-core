@@ -100,8 +100,10 @@ a claimed result.
   which replaces `sha256:14f146f0…e0f12d13`, 267 categories, of decision 0012
   and `sha256:08dba3ee…aa6a`, 263 categories, of decision 0005).
   Both December counter DRC reports ran on standalone KLayout 0.30.12 and record
-  `klayout_version_mismatch: true`. The release was tested on 0.30.13. The reported
-  deck hash, skipped rules and category counts can differ on another engine build.
+  `klayout_version_mismatch: true`. The release was tested on 0.30.13. The deck hash (the SHA-256 of the packaged
+  `asap7.drc`) and the 272-category count (the deck's static rule-id contract) do not
+  depend on the engine build; marker counts can, so a marker count is quoted with the
+  engine build that produced it.
   The deck is passed by file, so the report records `provenance.deck.released: false`; that is expected
   and the pin is the hash, not that flag (decision 0013). Clean against the released 0.7.0 deck
   (`sha256:a14ce43a…dbd0`, 106 FEOL/MOL categories) does **not** imply metal
@@ -112,7 +114,12 @@ a claimed result.
   empty, so PAD is not named there (decision 0022; decision 0013, correcting
   [decision 0012, the `klt` 0.9.0 and ASAP7 DRC deck pin](decisions/0012-pin-klt-0-9-0-and-ratify-asap7-drc-deck.md)
   item 3); a clean claim states these as unchecked itself and does not claim
-  full DRM coverage.
+  full DRM coverage. Wherever the DRC row is quoted (README status line
+  included), the unchecked set is named: the 62 `unmodeled_rules`, PAD, and the
+  opt-in `FIN.GRID` / `GATE.GRID` checks. The 272 count is the klt engine's
+  registered categories, not the public deck's 263 `output()` names (that deck
+  merges `M1.S.4-5` and `V9.S.1-2` into one category each), so it is not a
+  like-for-like coverage comparison.
 - **"LVS clean" means:** `klt lvs` status `match` (released `klt` 0.10.0, the
   pin above; released 0.7.0 refuses FinFET LVS), with the layout hash,
   reference hash and deck hash recorded, the report's `provenance.deck.content_hash`
@@ -120,7 +127,11 @@ a claimed result.
   `sha256:5c58a50e5f6a9099810b3fde37eaa8d93b0897653cb6597a831baac1f5ebee76`
   (deck `asap7`, decision 0013; unchanged at 0.10.0, decision 0022), and `options.finfet_bulk` set to `{"nmos":"VSS","pmos":"VDD"}`
   (the cells draw no taps; the tie is an opt-in assumption disclosed in the
-  report as `device.finfet_bulk_tied`).
+  report as `device.finfet_bulk_tied`, which is quoted beside any "LVS clean"
+  claim). The report's `power_connectivity` section carries a second verdict;
+  at this pin it is derived `match` (VDD and VSS paired in `net_correspondence`).
+  "LVS clean" requires both verdicts `match`. That derivation proves supply
+  pairing only, not power-grid continuity.
 
 A buyer-facing "DRC clean" or "LVS clean" names the klt ASAP7 deck by hash;
 it does not refer to the upstream Calibre deck (decision 0013).
