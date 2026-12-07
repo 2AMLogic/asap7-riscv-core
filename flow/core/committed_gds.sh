@@ -1,8 +1,19 @@
 # shellcheck shell=bash
-# The committed-GDS capture and par.json pin check shared by the post-route
-# core checkers (flow/core/drc.sh, flow/core/lvs.sh). Sourced, not executed,
-# after flow/lib.sh. Its name deliberately does not end in _test.sh, so the
-# CI step that runs every `git ls-files '*_test.sh'` skips it.
+# The committed-record lookup, the committed-GDS capture and the par.json pin
+# check shared by the core drivers. Sourced, not executed, after flow/lib.sh.
+# Its name deliberately does not end in _test.sh, so the CI step that runs
+# every `git ls-files '*_test.sh'` skips it.
+#
+# flow/core/par.sh takes the lookup alone, for the netlist it routes and for
+# the par.json its --check reads the input pin from; flow/core/drc.sh and
+# flow/core/lvs.sh take the capture and the pin check, which read that
+# par.json through the same lookup. One lookup for every committed core
+# record a driver reads is the point (issue #411): par.sh carried two copies
+# of the same Git tree, path filter and bytewise sort and this file a third,
+# so route replay could validate against one routing record while DRC or LVS
+# bound their evidence to another. The lookup selects and nothing more;
+# whether a missing record is par.sh's first replay or a checker's refusal
+# stays at each call site.
 #
 # The input is captured once from one Git revision: the routed GDS at HEAD,
 # read as a blob. The working tree is never consulted, so an edited or
@@ -23,9 +34,18 @@
 # Needs the caller's REPO, SCRATCH (flow/lib.sh's setup_scratch), TOP and
 # GDS_PATH, flow/lib.sh's die and sha, and `set -o pipefail`: the pin read is
 # a pipeline, and without pipefail a par.json the reader cannot parse would
-# read as an empty pin instead of the broken record it is.
+# read as an empty pin instead of the broken record it is. The lookup alone
+# needs only REPO and die.
 #
 # Provides:
+#   committed_record_path <rev> <filename>
+#       print the bytewise-last committed path flow/core/records/<dir>/<filename>
+#       at <rev>, among the paths whose <filename> sits exactly one directory
+#       below flow/core/records/ and is matched exactly; print nothing (exit 0)
+#       when <rev> commits none, exit 2 unless both arguments are given. The
+#       commit is the caller's captured one, never HEAD: every record a driver
+#       reads then comes from the revision its other inputs came from, even if
+#       the checkout advances mid-run. The working tree is never consulted.
 #   capture_committed_gds [--with-netlist]
 #       resolve INPUT_REV from HEAD once (exit 2 when it cannot be), refuse
 #       unless that commit holds $GDS_PATH (exit 2), extract it to
@@ -40,22 +60,48 @@
 #       either is unreadable; without it a par.json that pins no input netlist
 #       is accepted, so the GDS check alone stays possible on such records.
 
+committed_record_path() {  # <rev> <filename> -- bytewise-last committed flow/core/records/<dir>/<filename> at <rev>; nothing when none
+  [[ $# -eq 2 ]] || die "usage: committed_record_path <rev> <filename>" 2
+  # Paths are read raw (-z): without it Git double-quotes and octal-escapes a
+  # path holding non-ASCII bytes, and a name-based filter would silently drop
+  # it. The filename is then compared literally, not as a pattern, and the
+  # depth by counting slashes: a record is flow/core/records/<dir>/<filename>.
+  # The comparison runs under LC_ALL=C, so which of two directories is
+  # "newest" is bytewise and does not depend on the locale. Nothing found is
+  # the caller's decision, not an error.
+  local prefix=flow/core/records/ name="$2"
+  { git -C "$REPO" ls-tree -rz --name-only "$1" -- "$prefix" \
+    | (
+      export LC_ALL=C
+      best=""
+      while IFS= read -r -d '' path; do
+        rest="${path#"$prefix"}"
+        [[ "$rest" == */* && "${rest#*/}" == "$name" && "${rest%%/*}" != "" ]] || continue
+        [[ -z "$best" || "$path" > "$best" ]] && best="$path"
+      done
+      [[ -z "$best" ]] || printf '%s\n' "$best"
+    ); } || true
+}
+
 capture_committed_gds() {  # [--with-netlist]
   [[ $# -eq 0 || ( $# -eq 1 && $1 == --with-netlist ) ]] \
     || die "usage: capture_committed_gds [--with-netlist]" 2
-  local with_netlist=$# gds_ref pin_row
+  local with_netlist=$# gds_ref pin_file="$SCRATCH/par-pins"
   local what="core_flow.gds.sha256" broken="without it"
   if ((with_netlist)); then
     what="core_flow.gds.sha256 and core_flow.input_netlist"; broken="without them"
   fi
-  # The pins of one par.json in one read, tab-separated: the GDS pin always,
-  # the netlist pins when the record carries a core_flow.input_netlist object.
-  # Whether they are required is decided below, by the flag.
-  local pins_py='import json,sys
+  # Read one par.json for the GDS pin and any required netlist pins. Git
+  # paths can contain tabs and newlines, so delimit fields with NUL.
+  local pins_py='import json, os, sys
 c = json.load(sys.stdin)["core_flow"]
-n = c.get("input_netlist")
+n = c.get("input_netlist") if sys.argv[1] == "1" else None
 n = n if isinstance(n, dict) else {}
-print(c["gds"]["sha256"], n.get("path", ""), n.get("sha256", ""), sep="\t")'
+pins = (c["gds"]["sha256"], n.get("path", ""), n.get("sha256", ""))
+fields = [os.fsencode(str(pin)) for pin in pins]
+if any(b"\0" in field for field in fields):
+    sys.exit("NUL in par.json pin")
+sys.stdout.buffer.write(b"\0".join(fields) + b"\0")'
 
   INPUT_REV="$(git -C "$REPO" rev-parse --verify 'HEAD^{commit}')" \
     || die "cannot resolve HEAD to select the committed GDS" 2
@@ -69,14 +115,17 @@ print(c["gds"]["sha256"], n.get("path", ""), n.get("sha256", ""), sep="\t")'
   [[ -s "$GDS_IN" ]] || die "committed $GDS_PATH is empty" 1
   GDS_SHA="$(sha "$GDS_IN")"
 
-  PIN_PAR="$(git -C "$REPO" ls-tree -r --name-only "$INPUT_REV" -- flow/core/records/ \
-    | grep -E '^flow/core/records/[^/]+/par\.json$' | LC_ALL=C sort | tail -n 1)" || true
+  PIN_PAR="$(committed_record_path "$INPUT_REV" par.json)"
   [[ -n "$PIN_PAR" ]] || die "no committed flow/core/records/<date>/par.json at HEAD: nothing pins the GDS this run would check" 2
-  if ! pin_row="$(git -C "$REPO" cat-file blob "$INPUT_REV:$PIN_PAR" \
-    | python3 -I -c "$pins_py" 2>/dev/null)"; then
+  if ! git -C "$REPO" cat-file blob "$INPUT_REV:$PIN_PAR" \
+    | python3 -I -c "$pins_py" "$with_netlist" >"$pin_file" 2>/dev/null; then
     die "cannot read $what from $PIN_PAR at ${INPUT_REV:0:12} (a committed par.json $broken is a broken record)" 1
   fi
-  IFS=$'\t' read -r PIN_GDS_SHA PIN_NL_PATH PIN_NL_SHA <<<"$pin_row"
+  {
+    IFS= read -r -d '' PIN_GDS_SHA
+    IFS= read -r -d '' PIN_NL_PATH
+    IFS= read -r -d '' PIN_NL_SHA
+  } <"$pin_file"
   # Without --with-netlist an empty GDS pin is left to the mismatch below, which
   # names both digests; with it, every pin must have been read.
   if ((with_netlist)) && [[ -z "$PIN_GDS_SHA" || -z "$PIN_NL_PATH" || -z "$PIN_NL_SHA" ]]; then

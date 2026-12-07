@@ -80,6 +80,8 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$REPO/flow/lib.sh"
 # shellcheck source=flow/core/record_publish.sh
 source "$REPO/flow/core/record_publish.sh"
+# shellcheck source=flow/core/committed_gds.sh
+source "$REPO/flow/core/committed_gds.sh"
 TOP=cve2_rv32imc_wrapper
 CELL_LIB=asap7sc7p5t_28_R
 GDS_OUT="$REPO/layout/cve2_top.gds"
@@ -167,8 +169,7 @@ fi
 # tree is never consulted, so an untracked or edited netlist cannot become the
 # routed input, and the bytes hashed for the records are the bytes the router
 # receives (a pristine copy is hashed; the router gets a second copy).
-NETLIST_SRC="$(git -C "$REPO" ls-tree -r --name-only "$INPUT_REV" -- flow/core/records/ \
-  | grep -E '^flow/core/records/[^/]+/netlist\.v$' | LC_ALL=C sort | tail -n 1)" || true
+NETLIST_SRC="$(committed_record_path "$INPUT_REV" netlist.v)"
 [[ -n "$NETLIST_SRC" ]] \
   || die "no committed netlist to place: no flow/core/records/<date>/netlist.v at HEAD"
 W="$SCRATCH/work"; mkdir -p "$W"
@@ -189,25 +190,34 @@ NETLIST_SHA="$(sha "$NETLIST_IN")"
 # committed par.json at all (first run) there is no pin and behaviour is
 # unchanged. Record mode never passes this gate: it is how a moved input is
 # re-pinned, routing the newest netlist and writing the record that pins it.
+# The record is selected by the shared lookup (flow/core/committed_gds.sh),
+# the same one drc.sh and lvs.sh bind their evidence to.
 if [[ $CHECK == 1 ]]; then
-  PIN_PAR="$(git -C "$REPO" ls-tree -r --name-only "$INPUT_REV" -- flow/core/records/ \
-    | grep -E '^flow/core/records/[^/]+/par\.json$' | LC_ALL=C sort | tail -n 1)" || true
+  PIN_PAR="$(committed_record_path "$INPUT_REV" par.json)"
   if [[ -n "$PIN_PAR" ]]; then
-    if ! PIN_ROW="$(python3 -I - "$REPO" "$INPUT_REV" "$PIN_PAR" <<'PY'
-import json, subprocess, sys
+    # Transfer the pins without splitting tabs or newlines in a Git path.
+    PIN_FILE="$SCRATCH/par-pins"
+    if ! python3 -I - "$REPO" "$INPUT_REV" "$PIN_PAR" >"$PIN_FILE" <<'PY'
+import json, os, subprocess, sys
 repo, rev, path = sys.argv[1:4]
 blob = subprocess.run(["git", "-C", repo, "cat-file", "blob", f"{rev}:{path}"],
                       check=True, capture_output=True).stdout
 try:
     pin = json.loads(blob)["core_flow"]["input_netlist"]
-    print(f"{pin['path']}\t{pin['sha256']}")
+    fields = [os.fsencode(str(pin[key])) for key in ("path", "sha256")]
+    if any(b"\0" in field for field in fields):
+        raise ValueError("NUL in input netlist pin")
+    sys.stdout.buffer.write(b"\0".join(fields) + b"\0")
 except Exception as e:
     sys.exit(f"cannot read core_flow.input_netlist from {path}: {e}")
 PY
-)"; then
+    then
       die "--check cannot read the input pin: $PIN_PAR at ${INPUT_REV:0:12} has no readable core_flow.input_netlist (a committed par.json without it is a broken record)" 1
     fi
-    IFS=$'\t' read -r PIN_NL_PATH PIN_NL_SHA <<<"$PIN_ROW"
+    {
+      IFS= read -r -d '' PIN_NL_PATH
+      IFS= read -r -d '' PIN_NL_SHA
+    } <"$PIN_FILE"
     if [[ "$PIN_NL_SHA" != "$NETLIST_SHA" ]]; then
       die "--check input pin mismatch: HEAD selects $NETLIST_SRC (sha256:$NETLIST_SHA) but the newest committed record $PIN_PAR pins $PIN_NL_PATH (sha256:$PIN_NL_SHA); rerun without --check to write the record that re-pins the new input" 1
     fi
