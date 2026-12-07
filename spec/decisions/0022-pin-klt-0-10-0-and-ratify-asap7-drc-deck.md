@@ -47,6 +47,9 @@ on the placeholder counter through the pinned deck, not a result about the core.
    now rewrites that field's directory to `<klayout-bin-dir>`, the remedy the pinned release documents;
    the basename and `environment.klayout_binary_sha256` are carried unchanged, and the lint keeps an
    empty allow-list.
+7. **Renew the shipped-cell disclosure for the December explicit-strap counter.** The six
+   `SDT.ACTIVE.AUX.2` markers identified below remain in the violation total under this decision's
+   0.10.0 deck hash. Core attribution under this deck requires a new core DRC run (#277).
 
 ## Release identity
 
@@ -106,13 +109,45 @@ byte-identical to the 2026-11-21 record's; only the DEF→GDS merge differs. `dr
 hash and 272 categories. LVS is `match` with 0 errors on the unchanged deck hash, and its
 `power_connectivity.status` reads `match` where the 0.9.0 record read `unchecked` (klayout-tools #5757).
 
-The counter is **not DRC clean**: 8 markers, against 44 at 0.9.0. Six are the shipped-cell
-`SDT.ACTIVE.AUX.2` markers decision 0021 discloses. The 28 `V4.M4.EN.1` and 7 `V4.M5.EN.2` PDN-stack
+The December counter reports **8 violations**, against 44 in the November 0.9.0 record.
+Six are the shipped-cell `SDT.ACTIVE.AUX.2` markers documented below.
+The 28 `V4.M4.EN.1` and 7 `V4.M5.EN.2` PDN-stack
 markers are gone (the power-stack repair), and so are the two `M1.S.5` router tips (the pad-to-wire
 repair grew each landing's cut-flush face from 22 nm to 37 nm). Two markers remain at one router via
 landing that no repair reaches: the `M1.S.4` tip at its 2026-11-21 coordinates and one `V1.M1.EN.1`
 on the same cut, the rule this release began checking. klayout-tools #9122 is the open tracker for
 that class. Nothing is waived here and nothing claims DRC clean.
+
+### Shipped-cell disclosure at the new deck hash
+
+Decision 0021 requires a fresh attribution when the deck hash changes.
+[Decision 0021](0021-sdt-active-aux-2-shipped-cell-disclosure.md)
+
+The December DRC report binds these six markers to the explicit-strap counter GDS with SHA-256
+`2e5292225f4687ceca788279c3e4d202619e9072a1a8a169f7981b8d62c806e7` under the 0.10.0 deck in
+decision item 2. [December DRC report](../../flow/smoke/records/2026-12-06/drc.json)
+
+Running that deck on the bare `BUFx4_ASAP7_75t_R` from the pinned library
+(`f970bd3c3292b79ae4d022a3ec80533534614066`) reports exactly two violations, both
+`SDT.ACTIVE.AUX.2`. They are horizontal SDT edges at x = 42–66 nm and y = 108 and 162 nm
+with no overlapping horizontal ACTIVE edge. The placed masters, including GDS variant
+`BUFx4_ASAP7_75t_R$VAR1`, have identical SDT (88/0) and ACTIVE (11/0) polygons on those layers.
+
+Applying the GDS instance transforms to the two bare-cell edges gives the six report boxes
+below. Each box is a horizontal segment. Origins and box coordinates use the GDS database
+unit of 0.25 nm. Local y values are ordered to match the corresponding box y values.
+
+| DEF instance | GDS origin and transform | Report box x span | Report box y values | Cell-local y (nm) | Report source cell |
+|---|---|---|---|---|---|
+| `clkbuf_1_1__f_clk` | (5832, 15120), reflect across x-axis (FS) | 6000–6096 | 14472, 14688 | 162, 108 | `VIA_via5_6_216_288_1_1_58_322` |
+| `clkbuf_0_clk` | (7344, 6480), reflect across x-axis (FS) | 7512–7608 | 5832, 6048 | 162, 108 | `BUFx4_ASAP7_75t_R` |
+| `clkbuf_1_0__f_clk` | (10152, 4320), translation (N) | 10320–10416 | 4752, 4968 | 108, 162 | `VIA_via5_6_216_288_1_1_58_322` |
+
+The source-cell field uses bounding-box containment. The four boxes attributed to a via
+overlap its instance bounds. That via contains M5, V5 and M6 geometry only. The transformed
+bare-cell edges account for all six markers. Decision 0021's disclosure therefore applies to
+these six counted counter violations at the new deck hash. No waiver or marker suppression
+was applied. The clean criterion remains zero violations, and core T1 item 3 remains unmet.
 
 ## Differences from decision 0012 and decision 0013, accounted for
 
