@@ -13,7 +13,8 @@ on the placeholder counter through the pinned deck, not a result about the core.
 ## Decision
 
 1. **The `klt` pin in [`spec/core.md`](../core.md) becomes the release `klayout-tools==0.10.0`.** It
-   supersedes the 0.9.0 release pin of decision 0012 for DRC, LVS, the smoke flow and core synthesis.
+   supersedes the 0.9.0 release pin of decision 0012 for DRC, LVS, the smoke flow,
+   core synthesis and core place-and-route.
    `klt signoff` stays at `klayout-tools==0.8.0` (decision 0008, `manifests/README.md`,
    `.github/workflows/signoff.yml`). Items 9 and 10 were re-attested at 0.8.0 after their inputs changed.
    Item 9 ran the core cold start. Each regenerated envelope passed `klt signoff --attest <item>
@@ -197,9 +198,12 @@ records. Each of those two waivers carries a status note saying so. No other wai
 
 **The core's artifacts stay bound to 0.9.0 until they are re-run.** The accepted netlist
 (`flow/core/records/2026-11-20/`), the committed layout (`flow/core/records/2026-11-22/`) and the first
-core DRC record (`flow/core/records/2026-11-24/`) were produced at 0.9.0 against the 0.9.0 deck. This
-decision changes what "DRC clean" means for a report produced from now on; it does not re-grade a
-committed report. Issue #277 owns the core re-route at this pin and the re-grading that follows.
+core DRC record (`flow/core/records/2026-11-24/`) were produced with klt 0.9.0. At the new pin,
+`flow/core/synth.sh --check` would compare a 0.10.0 synthesis against the November netlist.
+That comparison has yet to run. The T1 item 1 synthesis flow owns netlist regeneration and
+re-attestation if the netlist changes. Issue #277 takes the committed netlist as input and owns
+the core re-route and DRC at 0.10.0. The November DRC verdict belongs to its original deck.
+[Item 1 inventory](../../rtl/inventory.json) · [November layout and DRC replay instructions](../../layout/README.md)
 
 **Rejected:** waiting for `klt drc --portable-paths` (#9008) before bumping — the repairs behind the
 core's 2026-11-24 waivers (klayout-tools #6909, #7397, #7817) are released now, and the scrub is the

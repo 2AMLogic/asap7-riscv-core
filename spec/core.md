@@ -51,7 +51,8 @@ and Yosys with the same pinned `sv2v` as `sky130-riscv-soc`: `sv2v v0.0.13`
   superseding the 0.9.0 release pin of
   [decision 0012, the `klt` 0.9.0 and ASAP7 DRC deck pin](decisions/0012-pin-klt-0-9-0-and-ratify-asap7-drc-deck.md),
   the unreleased tree pin of decision 0005 and the 0.8.0 pin of decision 0008
-  for these steps). `klt signoff` stays at `klayout-tools==0.8.0` (decision 0008).
+  for these steps). Core synthesis and place-and-route read the same 0.10.0 pin.
+  `klt signoff` stays at `klayout-tools==0.8.0` (decision 0008).
 - `klt pdk` does not resolve ASAP7 yet; the repo's flow points at the pinned
   checkout by path until klayout-tools #3782 closes.
 
@@ -116,10 +117,7 @@ a claimed result.
   item 3); a clean claim states these as unchecked itself and does not claim
   full DRM coverage. Wherever the DRC row is quoted (README status line
   included), the unchecked set is named: the 62 `unmodeled_rules`, PAD, and the
-  opt-in `FIN.GRID` / `GATE.GRID` checks. The 272 count is the klt engine's
-  registered categories, not the public deck's 263 `output()` names (that deck
-  merges `M1.S.4-5` and `V9.S.1-2` into one category each), so it is not a
-  like-for-like coverage comparison.
+  opt-in `FIN.GRID` / `GATE.GRID` checks.
 - **"LVS clean" means:** `klt lvs` status `match` (released `klt` 0.10.0, the
   pin above; released 0.7.0 refuses FinFET LVS), with the layout hash,
   reference hash and deck hash recorded, the report's `provenance.deck.content_hash`
