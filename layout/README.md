@@ -12,33 +12,29 @@ are recorded separately.
   60 % utilisation target, aspect 1.0, single block, no macro).
   sha256 `abaf794b569e5956e5f4340e1ffc5ae5e6395b087ef7cf91f83591d3cec407e1`.
 
-## Reproduce
+## Reproduce the November core layout
 
-Reproducible from a clean checkout with:
+Run the following from the repository root. Revision `1f1d006` contains the
+November GDS, its input netlist, the P&R and DRC records, and the
+0.9.0 flow pin. Set `ASAP7_DIR` to the absolute path of the pinned ASAP7 checkout
+with both submodules initialised. Put OpenROAD `26Q3-1510-g6cb3f2b704` on
+`PATH` and provide `uvx` with network access. The route used the KLayout
+0.30.13 Python package for the GDS merge. [ASAP7 checkout pins](../spec/pdk-bringup.md)
+· [Recorded tool versions](../flow/core/records/2026-11-22/tool-versions.txt)
 
-- the pinned ASAP7 checkout of `spec/pdk-bringup.md` section 1 (~3 GB,
-  `asap7_pdk_r1p7` and `asap7sc7p5t_28` submodules initialised),
-- `openroad` on `$PATH` (required by `klt place-and-route`; build
-  `26Q3-1510-g6cb3f2b704` — commit `6cb3f2b704` of
-  `The-OpenROAD-Project/OpenROAD`, recorded in
-  `flow/core/records/2026-11-22/tool-versions.txt` — produced the committed
-  GDS),
-- `uvx` and network egress (the pinned `klt` `0.9.0` and `py7zr` are resolved
-  automatically; writing a new dated record also queries `yosys -V` on `$PATH`
-  for `tool-versions.txt`):
-
-```
-flow/core/par.sh <asap7-checkout> --check    # regenerates, validates, and byte-compares against HEAD:layout/cve2_top.gds
-flow/core/par.sh <asap7-checkout>            # validates and writes a new dated record + layout/cve2_top.gds
-flow/core/par.sh <asap7-checkout> --check --export <dir>    # as --check, and publishes the routed DEF/Verilog bundle with a manifest at <dir>
+```sh
+git worktree add --detach ../asap7-core-november 1f1d006d912ec2df39c979a6a0ee5385c6b77a3f
+KLT_CMD='uvx --quiet --from klayout-tools==0.9.0 --with klayout==0.30.13 klt' \
+  ../asap7-core-november/flow/core/par.sh "$ASAP7_DIR" --check
 ```
 
-`--export <dir>` (with `--check`) publishes the routed
+To export the November layout, append `--export /path/to/new-bundle` to that
+same check command. It publishes the routed
 `cve2_rv32imc_wrapper.def` and the matching routed Verilog — plus the ODB when
 the pinned run produced one, and a `manifest.json` naming the top cell, the
 input revision, the input netlist's path and sha256, the compared GDS's
 sha256 and every exported artifact's filename and sha256 — as one directory,
-staged beside `<dir>` and made visible in a single rename only after the
+staged beside the destination and made visible in a single rename only after the
 byte-compare has passed. That bundle is what a Spot worker copies as a unit
 (#284); the manifest's GDS digest lets it verify the bundle against the
 committed `layout/cve2_top.gds` before accepting it. Export requires Linux
@@ -56,30 +52,35 @@ this file's generator: `flow/core/records/2026-11-22/par.json` (`status: ok`,
 `flow/core/records/2026-11-22/tool-versions.txt`. Predicted areas from that
 response: die 4763.62 µm², core 4465.56 µm², utilisation 63.49 %.
 
-## DRC (T1 item 3): not clean — every marker waived or disclosed
+## Reproduce the November DRC report
 
-`flow/core/drc.sh` runs `klt drc --engine klayout` on the committed GDS
-(read from Git, byte-bound to the par record's pin) against the pinned deck
-(decision 0012: `sha256:14f146f0…e0f12d13`, 267 categories). The first
-record is `flow/core/records/2026-11-24/drc.json`: **`status: violations`,
-20,540 markers in 11 rule ids**, every marker attributed by measurement in
-[`flow/core/analysis/2026-11-24-drc.md`](../flow/core/analysis/2026-11-24-drc.md).
+The November 24 run checked the committed GDS with the klt 0.9.0 deck from
+decision 0012 (`sha256:14f146f0…e0f12d13`, 267 categories). It reported
+**`status: violations`, 20,540 markers in 11 rule ids**. The November
+analysis attributes every marker. [DRC report](../flow/core/records/2026-11-24/drc.json)
+· [Marker analysis](../flow/core/analysis/2026-11-24-drc.md)
 
-ASAP7 is a predictive PDK; every figure is a tool result against the pinned
-deck, never a silicon claim. Reproduce with `flow/core/drc.sh` (needs `uvx`
-and network egress; the run raises klt's default 300 s timeout because a
-core-sized stream needs it).
+From the same repository root, run the driver in the November worktree with
+standalone `klayout` on `PATH`. The report records version 0.30.14 of the
+KLayout Python package. The standalone binary version is unknown. The driver
+writes a fresh dated record in that worktree and queries `yosys -V` for
+`tool-versions.txt`.
+
+```sh
+printf '%s\n' 'klayout==0.30.14' > ../asap7-core-november/drc-constraints.txt
+UV_CONSTRAINT="$PWD/../asap7-core-november/drc-constraints.txt" ../asap7-core-november/flow/core/drc.sh
+```
 
 - **15,486 PDN-stack and router-fill markers** (`V4.M4.EN.1` 14,384,
   `V4.M5.EN.2` 232, `M3.S.2` 870; every `V4.*` bbox exactly 216 nm × 24 nm)
   and **2,741 router via-pad tips** (`M1.S.2`–`M1.S.5`) are router/PDN
-  emissions of the pinned build whose upstream fixes are merged but
-  unreleased (klayout-tools #7084, #7397): waived under
-  [`layout/waivers/`](waivers/) with their supersession condition — the
-  re-route at the bumped pin that #246 and #277 track.
+  emissions of the 0.9.0 build. The power-stack and via-pad repairs shipped
+  in 0.10.0 (klayout-tools #7084 and #7397). The November waivers apply to
+  that core report. Issue #277 tracks their reassessment on the re-routed core.
+  [November waivers](waivers/)
 - **20 router-emitted M4 markers off the deck's track grid**
-  (`M4.AUX.1/2`, `M4.W.3`) are waived the same way; the gap is filed
-  upstream as klayout-tools #7817.
+  (`M4.AUX.1/2`, `M4.W.3`) are waived in the November report. The M4
+  repair for klayout-tools #7817 shipped in 0.10.0.
 - **2,293 `SDT.ACTIVE.AUX.2` markers** are the pinned cell library's own
   shipped geometry (all inside `BUFx4`/`BUFx2`/`OAI22xp33` instances,
   0 outside): **disclosed, not waived**, by
@@ -94,3 +95,15 @@ corner/grid predicates, FEOL/MOL increments, PAD — are stated by the claim,
 not hidden behind the counts). **T1 item 3 stays `unmet`** until a clean
 report exists; the manifest cites this report so the verdict is graded
 against committed evidence (`manifests/asap7-riscv-core.signoff.json`).
+
+## Run the core flow at the 0.10.0 pin
+
+In the current checkout, `flow/core/par.sh "$ASAP7_DIR"` routes the committed
+netlist with klt 0.10.0 and writes a new GDS and dated P&R record. Its
+`--check` and `--check --export` modes use that same release.
+For the #277 re-route, commit the new GDS and P&R record together before
+running `flow/core/drc.sh`. DRC reads the GDS at `HEAD` and verifies its
+hash against the committed P&R record. Use a fresh `RECORD_DATE` for DRC
+if the P&R record already occupies today's directory. The 0.10.0 driver
+checks the decision 0022 deck (`sha256:82a03bff…dddd9f`, 272 categories).
+The December replay at that pin covers the counter. [Decision 0022](../spec/decisions/0022-pin-klt-0-10-0-and-ratify-asap7-drc-deck.md)

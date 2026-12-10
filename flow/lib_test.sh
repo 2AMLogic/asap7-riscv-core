@@ -4,8 +4,8 @@
 # provenance-row head of the flow tool-versions.txt records, the
 # record-selection rule behind synth.sh --check, and extract_rvt_liberty's
 # counted fail-closed guard -- plus the record redaction plumbing: the
-# leak guard, the substitution order behind flow/*/records/, and the smoke
-# driver's record assembler, built by one Python process per record.
+# leak guard, path substitution and tool-binary scrub behind flow/*/records/,
+# and the smoke driver's record assembler, built by one Python process per record.
 #
 # Needs no PDK checkout, no klt and no network: every case is either a read of
 # this repo's own spec/ or flow/ scripts, a read of a crafted spec/ or
@@ -67,9 +67,9 @@ fake_repo() {  # core-md-body
 }
 
 echo "# 1. the real spec reads the pins of record"
-eq "spec_klt_pin is the flow pin"      "klayout-tools==0.9.0" "$(read_pin "$SELF_REPO" 'spec_klt_pin')"
+eq "spec_klt_pin is the flow pin"      "klayout-tools==0.10.0" "$(read_pin "$SELF_REPO" 'spec_klt_pin')"
 eq "PIN_DECK is the pinned DRC deck" \
-  "sha256:14f146f02cd731de3e0b59452eadfdab9c2c947724a219a1002a31b5e0f12d13" \
+  "sha256:82a03bffe81e6335038cf687333983dde090d4c262f72bc64d4dde7345dddd9f" \
   "$(read_pin "$SELF_REPO" "spec_pin 'equal to the pinned hash' 'sha256:[0-9a-f]\{64\}' 1")"
 eq "PIN_LVS_DECK is the pinned LVS deck" \
   "sha256:5c58a50e5f6a9099810b3fde37eaa8d93b0897653cb6597a831baac1f5ebee76" \
@@ -105,34 +105,37 @@ expect_refusal "an unmatched row label dies with the spec_sha refusal" \
 
 echo
 echo "# 3. the pin survives a reorder of the spec paragraph (the point of the change)"
-# The hazard: spec/core.md states the flow pin (0.9.0) and the signoff pin
+# The hazard: spec/core.md states the flow pin (0.10.0) and the signoff pin
 # (0.8.0) two lines apart in one paragraph. `head -1` picks whichever is written
 # first, so swapping two prose sentences silently repins DRC, LVS and the smoke
 # flow. The label is attached to the flow pin, so the anchored read does not care.
 SWAPPED="$(fake_repo '## PDK and tools (pinned)
 
 - `klt signoff` stays at `klayout-tools==0.8.0` (decision 0008).
-- `klt`: release `klayout-tools==0.9.0` is the pinned release for DRC, LVS and the smoke flow
-  (decision 0012).')"
-eq "reordered pins: anchored read still gets 0.9.0" \
-  "klayout-tools==0.9.0" "$(read_pin "$SWAPPED" 'spec_klt_pin')"
+- `klt`: release `klayout-tools==0.10.0` is the pinned release for DRC, LVS and the smoke flow
+  (decision 0022).')"
+eq "reordered pins: anchored read still gets 0.10.0" \
+  "klayout-tools==0.10.0" "$(read_pin "$SWAPPED" 'spec_klt_pin')"
 eq "reordered pins: the old head -1 read would have got 0.8.0 (contrast only)" \
   "klayout-tools==0.8.0" \
   "$(grep -o 'klayout-tools==[0-9][0-9.]*' "$SWAPPED/spec/core.md" | head -1)"
 
 # Same hazard for PIN_DECK: a superseded deck hash written out in full above the
-# pinned one. Today spec/core.md is safe only because the superseded 0005 hash is
-# written truncated.
+# pinned one. Today spec/core.md is safe only because the superseded 0005 and
+# 0012 hashes are written truncated.
 SUPERSEDED="$(fake_repo '## DRC / LVS acceptance
 
 - Decision 0005 pinned
   `sha256:08dba3ee00000000000000000000000000000000000000000000000000000000`
   (263 categories), superseded.
-- The report`s `provenance.deck.content_hash` equal to the pinned hash:
+- Decision 0012 pinned
   `sha256:14f146f02cd731de3e0b59452eadfdab9c2c947724a219a1002a31b5e0f12d13`
-  (267 categories; decision 0012).')"
+  (267 categories), superseded.
+- The report`s `provenance.deck.content_hash` equal to the pinned hash:
+  `sha256:82a03bffe81e6335038cf687333983dde090d4c262f72bc64d4dde7345dddd9f`
+  (272 categories; decision 0022).')"
 eq "superseded hash above the pin: anchored read still gets the pin" \
-  "sha256:14f146f02cd731de3e0b59452eadfdab9c2c947724a219a1002a31b5e0f12d13" \
+  "sha256:82a03bffe81e6335038cf687333983dde090d4c262f72bc64d4dde7345dddd9f" \
   "$(read_pin "$SUPERSEDED" "spec_pin 'equal to the pinned hash' 'sha256:[0-9a-f]\{64\}' 1")"
 eq "superseded hash above the pin: the old head -1 read would have gated on it (contrast only)" \
   "sha256:08dba3ee00000000000000000000000000000000000000000000000000000000" \
@@ -141,14 +144,14 @@ eq "superseded hash above the pin: the old head -1 read would have gated on it (
 echo
 echo "# 4. klt_cmd builds one KLT array, KLT_CMD overrides it"
 eq "default is the pinned release through uvx --quiet" \
-  "uvx|--quiet|--from|klayout-tools==0.9.0|klt" \
+  "uvx|--quiet|--from|klayout-tools==0.10.0|klt" \
   "$(env -u KLT_CMD bash -c 'set -euo pipefail; source "$REPO_LIB"
-                             klt_cmd klayout-tools==0.9.0
+                             klt_cmd klayout-tools==0.10.0
                              IFS="|"; printf "%s\n" "${KLT[*]}"')"
 eq "KLT_CMD overrides the whole command" \
   "my-klt|--flag" \
   "$(KLT_CMD='my-klt --flag' bash -c 'set -euo pipefail; source "$REPO_LIB"
-                                      klt_cmd klayout-tools==0.9.0
+                                      klt_cmd klayout-tools==0.10.0
                                       IFS="|"; printf "%s\n" "${KLT[*]}"')"
 
 echo
@@ -206,7 +209,7 @@ for root in /home/ /tmp/ /Users/ /root/; do
 done
 
 guard_case "clean *.json + clean tool-versions.txt: passes" \
-  0 "$(recdir "synth.json=$CLEAN" "tool-versions.txt=klt: klayout-tools==0.9.0")"
+  0 "$(recdir "synth.json=$CLEAN" "tool-versions.txt=klt: klayout-tools==0.10.0")"
 
 guard_case "leaking tool-versions.txt beside a clean record dies, naming it" \
   1 "$(recdir "synth.json=$CLEAN" "tool-versions.txt=iverilog: /home/ubuntu/bin/iverilog")" \
@@ -218,7 +221,7 @@ guard_case "host path only inside a nested array dies" \
 
 # Fails closed: no *.json at all -- including when a tool-versions.txt exists.
 guard_case "a record dir holding only tool-versions.txt dies with its own reason" \
-  1 "$(recdir "tool-versions.txt=klt: klayout-tools==0.9.0")" \
+  1 "$(recdir "tool-versions.txt=klt: klayout-tools==0.10.0")" \
   'no *.json record' --not 'leaks an absolute host path'
 
 guard_case "an empty record dir dies too" 1 "$(recdir)"
@@ -328,6 +331,50 @@ if write_fixture "$FOUT/drc-empty-opt.json" "$DRC_IN" --scratch "$FS" --asap7 ""
     cmp -s "$FOUT/drc.json" "$FOUT/drc-empty-opt.json"
 else
   no "record_write with empty optional roots failed"
+fi
+
+# The tool-binary field. Every `--engine klayout` report records
+# environment.klayout_binary as an absolute host path at the pinned klt
+# (klayout-tools #5844: 0.9.2 recorded it only for an explicit override, 0.10.0
+# records the PATH-resolved path on every run), and `klt env-provenance
+# lint-envelope` exits 3 on the bare path and flow/smoke/run.sh exits 1. klt drc has
+# no portable_paths at that pin, and its documentation names scrubbing the
+# field as the remedy: the directory is the host-specific part and becomes the
+# tag; the basename and the digest beside it carry through unchanged.
+toolbin_record() {  # klayout_binary-value -> a record carrying it, as JSON
+  python3 -I -c 'import json,sys; print(json.dumps({"environment": {"klayout_binary": sys.argv[1], "klayout_binary_sha256": "0" * 64}, "deck": sys.argv[1], "listing": [{"klayout_binary": sys.argv[1]}]}))' "$1"
+}
+toolbin_field() {  # py-expr-over-d file -> its value, or the read error
+  python3 -I -c 'import json,sys; d=json.load(open(sys.argv[2])); print(eval(sys.argv[1]))' "$1" "$2" 2>&1
+}
+if write_fixture "$FOUT/toolbin.json" "$(toolbin_record /usr/bin/klayout)" \
+     --scratch "$FS" --repo "$FR" --home "$FH"; then
+  eq "a PATH-resolved tool binary has its directory replaced by the tag" \
+    "<klayout-bin-dir>/klayout" "$(toolbin_field 'd["environment"]["klayout_binary"]' "$FOUT/toolbin.json")"
+  eq "the digest beside the tool binary carries through unchanged" \
+    "0000000000000000000000000000000000000000000000000000000000000000" \
+    "$(toolbin_field 'd["environment"]["klayout_binary_sha256"]' "$FOUT/toolbin.json")"
+  eq "the rule follows the field name into nested lists" \
+    "<klayout-bin-dir>/klayout" "$(toolbin_field 'd["listing"][0]["klayout_binary"]' "$FOUT/toolbin.json")"
+  eq "the same path under another field is not rewritten (no global /usr/bin allowance)" \
+    "/usr/bin/klayout" "$(toolbin_field 'd["deck"]' "$FOUT/toolbin.json")"
+else
+  no "record_write of a report carrying environment.klayout_binary failed"
+fi
+if write_fixture "$FOUT/toolbin-home.json" "$(toolbin_record "$FH/.local/bin/klayout")" \
+     --scratch "$FS" --repo "$FR" --home "$FH"; then
+  eq "a tool binary under a tagged root takes the tool tag, not <home>" \
+    "<klayout-bin-dir>/klayout" \
+    "$(toolbin_field 'd["environment"]["klayout_binary"]' "$FOUT/toolbin-home.json")"
+else
+  no "record_write of a report carrying a tool binary under <home> failed"
+fi
+if write_fixture "$FOUT/toolbin-bare.json" "$(toolbin_record klayout)" \
+     --scratch "$FS" --repo "$FR" --home "$FH"; then
+  eq "a bare tool name (nothing on PATH resolved) is left alone" \
+    "klayout" "$(toolbin_field 'd["environment"]["klayout_binary"]' "$FOUT/toolbin-bare.json")"
+else
+  no "record_write of a report carrying a bare tool name failed"
 fi
 
 # Five-root fixture (LVS: scratch, asap7, routed-export nested under repo, repo, home):
@@ -443,15 +490,15 @@ rows() {
   PATH="$STUBS:$PATH" bash -c '
     set -euo pipefail
     source "$REPO_LIB"
-    PIN_KLT=klayout-tools==0.9.0 PIN_UPSTREAM=upstream-sha PIN_CELLS=cells-sha
-    provenance_rows flow/x.sh "klt 0.9.0"
+    PIN_KLT=klayout-tools==0.10.0 PIN_UPSTREAM=upstream-sha PIN_CELLS=cells-sha
+    provenance_rows flow/x.sh "klt 0.10.0"
   '
 }
 eq "header names the writing script" \
   "# Tool and input versions for flow/x.sh (predictive PDK; nothing here is fabricated)" \
   "$(rows | head -1)"
 eq "the one klt row is keyed klt: with the klt version ask" \
-  "klt:          klt 0.9.0  (klayout-tools==0.9.0)" \
+  "klt:          klt 0.10.0  (klayout-tools==0.10.0)" \
   "$(rows | grep '^klt:')"
 eq "shared rows carry exactly the shared vocabulary" \
   "asap7 asap7sc7p5t_28 klt py7zr python uv yosys" \

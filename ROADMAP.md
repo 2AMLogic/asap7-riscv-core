@@ -33,17 +33,23 @@ met, 1 not applicable**:
 | 11 Power delivery | unmet | #31, behind #28 and #30 |
 
 Also on `main`: the smoke flow on the placeholder counter runs every step on
-the pinned `klayout-tools==0.9.0` (`flow/smoke/records/2026-11-21/`). `par`
-is `ok` with DEF and GDS, LVS is `match` (0 errors, the `flatten_layout`
-recipe) and ERC is `not_checked`; DRC reports 44 violations in five rule ids,
-every marker attributed in `flow/smoke/analysis/2026-11-21-drc.md` — 35
-PDN-stack markers (klayout-tools #6909) and 3 router via-pad tips (1
-`M1.S.4`, 2 `M1.S.5`; klayout-tools #7397 — see the recheck below) wait
-upstream, and the 6 shipped-cell `BUFx4` markers
-are #29's disclosure question. The DRC deck (267 categories) and the LVS deck
-are pinned by content hash in `spec/core.md` (decisions
-`0012-pin-klt-0-9-0-and-ratify-asap7-drc-deck` and 0013 — two records share the
-number 0012, which #90 tracks).
+the pinned `klayout-tools==0.10.0` (`flow/smoke/records/2026-12-06/`,
+replayed at the pin bump of decision
+`0022-pin-klt-0-10-0-and-ratify-asap7-drc-deck`; the 0.9.0 record stays at
+`flow/smoke/records/2026-11-21/`). `par` is `ok` with DEF and GDS, LVS is
+`match` (0 errors, the `flatten_layout` recipe) and ERC is `not_checked`; DRC
+reports 8 violations in three rule ids, every marker attributed in
+`flow/smoke/analysis/2026-12-06-klt-0-10-0-replay.md` — the 6 shipped-cell
+`BUFx4` markers that are #29's disclosure question, and 2 at one router via
+landing (`M1.S.4` and `V1.M1.EN.1`). Upstream closed #9122 with documentation
+in [#9126](https://github.com/2AMLogic/klayout-tools/pull/9126).
+[A routing follow-up](https://github.com/2AMLogic/klayout-tools/issues/9335)
+tracks the paired failure. #277 will grade the rerouted core, and item 3
+requires zero violations on its final GDS. The DRC deck (272 categories) and the LVS deck
+are pinned by content hash in `spec/core.md` (decision
+`0022-pin-klt-0-10-0-and-ratify-asap7-drc-deck`, superseding
+`0012-pin-klt-0-9-0-and-ratify-asap7-drc-deck`, and 0013 — two records share
+the number 0012, which #90 tracks).
 
 The addendum's upstream citations were accurate at its date and moved after
 it: #4508 and #7001 closed on 2026-11-22, both with fixes merged to
@@ -55,16 +61,20 @@ this counter's 3 router tips — 1 `M1.S.4`, 2 `M1.S.5` — unchanged (they
 are pad–wire pairs outside the repair's pad–pad scope, so the open
 successor is klayout-tools #7397, not the closed #4508), while the RVT
 preset fix works at main — a verified later-version fix routed to the pin
-bump #246 tracks. The 35 PDN-stack markers still wait on the open #6909.
+bump #246 tracks. At the 0.9.0 pin the 35 PDN-stack markers still waited on
+#6909. Both fixes, and #6909's power-stack repair, shipped in `v0.10.0`; the
+replay at the new pin above measures what each one did to this counter.
 
 Three facts in the committed core synthesis record (`2026-11-20`, whose
 netlist is the accepted one item 1 binds to) shape what follows:
 
 1. It was produced by `klt 0.9.0`
-   (`flow/core/records/2026-11-20/tool-versions.txt`) — the same release
-   `spec/core.md` pins for DRC, LVS and the smoke flow (decision 0012), so the
-   cross-version caveat of the `2026-11-03` record (synthesized on 0.8.0) is
-   settled. `klt signoff` stays at `0.8.0` (decision 0008).
+   (`flow/core/records/2026-11-20/tool-versions.txt`) — the release
+   `spec/core.md` pinned for DRC, LVS and the smoke flow until decision 0022
+   moved the pin to 0.10.0, so the cross-version caveat of the `2026-11-03`
+   record (synthesized on 0.8.0) is settled at 0.9.0 and the accepted netlist
+   stays bound to that release until it is re-synthesized at the new pin.
+   `klt signoff` stays at `0.8.0` (decision 0008).
 2. `netlist.v` drives its constants with tie cells (2497 `TIEHIx1_ASAP7_75t_R`
    + 6847 `TIELOx1_ASAP7_75t_R`) and contains no x-valued constant assigns
    (the `2026-11-03` netlist had 14), so the constant-assign refusal that

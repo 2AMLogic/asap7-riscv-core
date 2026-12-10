@@ -91,7 +91,7 @@ eq "M5 strap width is 0.216 (wide-V4 bar applies)" "0.216" "$(j 'd["power"]["str
 eq "M5 strap pitch is a multiple of 0.048" "1.152" "$(j 'd["power"]["straps"][2]["pitch_um"]')"
 eq "M6 strap pitch is a multiple of 0.064" "1.152" "$(j 'd["power"]["straps"][3]["pitch_um"]')"
 eq "connects[0] snaps the M3/M4 via stubs on-grid" "['M3', 'M4']" "$(j 'd["power"]["connects"][0]["ongrid"]')"
-eq "no power.preset (rejected with the RVT overlay key)" "None" "$(j 'd["power"].get("preset")')"
+eq "no power.preset (explicit straps kept on measured DRC, decision 0022)" "None" "$(j 'd["power"].get("preset")')"
 eq "clock port is the wrapper's clk_i" "clk_i" "$(j 'd["constraints"]["clock_port"]')"
 eq "hdl toplevel is the wrapper" "cve2_rv32imc_wrapper" "$(j 'd["hdl_toplevel"]')"
 eq "netlist is derived from the top cell" "cve2_rv32imc_wrapper_synth.v" "$(j 'd["netlist"]')"
@@ -125,7 +125,7 @@ cat >"$BIN/stub-klt" <<'STUB'
 #!/usr/bin/env bash
 set -euo pipefail
 if [[ "${1:-}" == "version" ]]; then
-  echo "klt 0.9.0"
+  echo "klt 0.10.0"
   exit 0
 fi
 if [[ "${1:-}" == "place-and-route" ]]; then
@@ -179,7 +179,7 @@ cat >"$FX/spec/pdk-bringup.md" <<EOF
 | PDK (DRM | $SHA_PDK |
 EOF
 cat >"$FX/spec/core.md" <<'EOF'
-- `klt`: release `klayout-tools==0.9.0` is the pinned release for DRC, LVS and the smoke flow.
+- `klt`: release `klayout-tools==0.10.0` is the pinned release for DRC, LVS and the smoke flow.
 EOF
 printf 'module cve2_rv32imc_wrapper(input clk_i);\nendmodule\n' \
   >"$FX/flow/core/records/2026-11-20/netlist.v"

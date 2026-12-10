@@ -19,10 +19,10 @@
 # The request inherits the smoke flow's verified grid settings (PR #234's
 # flow/smoke/records/2026-11-21): floorplan.tracks offsets at the deck grid
 # origin (M4/M5 0.012, M6/M7 0.016; klayout-tools #4493) and the explicit
-# on-grid PDN strap recipe instead of power.preset (the pinned klt's
-# asap7sc7p5t preset is keyed to the unflavoured asap7sc7p5t_28 library and
-# rejects this flow's RVT overlay key asap7sc7p5t_28_R, klayout-tools
-# #7001): M5 0.216 um wide so the tech LEF's wide-V4 bar
+# on-grid PDN strap recipe. At klt 0.10.0 the asap7sc7p5t preset accepts
+# the RVT key asap7sc7p5t_28_R (#7001) and builds a PDN. The counter's
+# pinned deck reported 8 markers with explicit straps and 20 with the preset
+# (decision 0022). The explicit straps use M5 0.216 um wide so the tech LEF's wide-V4 bar
 # (VIARULE M5_M4widePWR0p864) applies, pitches that are multiples of the
 # layer pitch (0.048 M5 / 0.064 M6), strap centres on the deck's edge grid
 # (12 nm mod 24 for M5, 16 nm mod 32 for M6, measured against the core
