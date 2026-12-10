@@ -5,6 +5,25 @@ triage role. Newest first.
 
 ## Entries
 
+### 2026-12-10
+
+- **PR #405**: feat(flow): pin klt 0.10.0 and replay the counter smoke flow
+- **Issue #246** (closed): Bump the klt flow pin to 0.10.0 and re-verify the counter smoke flow
+
+### 2026-12-08
+
+- **PR #416**: chore(loom): resync installed Loom to v0.20.112
+- **PR #415**: chore(loom): resync installed Loom to v0.20.108
+
+### 2026-12-07
+
+- **PR #414**: chore(loom): resync installed Loom to v0.20.103
+- **PR #412**: refactor(flow): share the committed record lookup across core drivers
+- **Issue #411** (closed): Share committed core record selection across P&R, DRC and LVS
+- **PR #410**: refactor(flow): assemble each smoke record in one Python process
+- **PR #408**: chore(loom): resync installed Loom to v0.20.101
+- **Issue #407** (closed): Assemble smoke step metadata in one Python process
+
 ### 2026-12-06
 
 - **PR #403**: feat(flow/erc): replay the counter supply ERC on released klt 0.10.0
