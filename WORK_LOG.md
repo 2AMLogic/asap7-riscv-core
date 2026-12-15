@@ -5,6 +5,10 @@ triage role. Newest first.
 
 ## Entries
 
+### 2026-12-13
+
+- **PR #418**: chore(loom): resync installed Loom to v0.20.125
+
 ### 2026-12-10
 
 - **PR #405**: feat(flow): pin klt 0.10.0 and replay the counter smoke flow
