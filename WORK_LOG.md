@@ -3,7 +3,20 @@
 Chronological record of merged PRs and closed issues, maintained by the Guide
 triage role. Newest first.
 
+## Archives
+
+- [2026-10](work_log/WORK_LOG_2026-10.md)
+
 ## Entries
+
+### 2026-12-17
+
+- **PR #422**: Bump Repo Skills 0.26.1 -> 0.29.20
+
+### 2026-12-16
+
+- **PR #421**: chore(loom): resync installed Loom to v0.20.144
+- **PR #419**: chore(loom): resync installed Loom to v0.20.136
 
 ### 2026-12-13
 
@@ -389,9 +402,3 @@ triage role. Newest first.
 - **PR #8**: feat: add PDK-free cocotb + Icarus verification harness skeleton
 - **Issue #4** (closed): Add a PDK-free cocotb + Icarus verification harness skeleton (T1 item 9)
 
-### 2026-10-17
-
-- **PR #9**: docs(spec): ratify target spec and record ASAP7 bring-up under klt
-- **Issue #3** (closed): Draft and ratify the target spec
-- **PR #2**: chore(loom): commit the Loom merge-driver .gitattributes
-- **PR #1**: chore(loom): Install Loom 0.19.1180
