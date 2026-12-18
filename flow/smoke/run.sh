@@ -187,24 +187,24 @@ not_run() {
 }
 
 # ---- PDK overlay in scratch (the checkout is read only) ------------------
-LIBDIR="$ASAP7/asap7sc7p5t_28/LIB/NLDM"
 mkdir -p "$ROOT/libs/$CELL_LIB/lef" "$ROOT/libs/$CELL_LIB/techlef" "$ROOT/libs/$CELL_LIB/gds"
 build_liberty_overlay "$ASAP7" "$ROOT" "$CELL_LIB" SS TT
-LIBJSON="$SCRATCH/liberty.json"
-python3 -I - "$ROOT/lib" "$LIBDIR" "$CELL_LIB" >"$LIBJSON" <<'PY2'
-import glob, hashlib, json, os, sys
-root, libdir, cell_lib = sys.argv[1:4]
-sha = lambda p: "sha256:" + hashlib.sha256(open(p, "rb").read()).hexdigest()
-out = {}
-for c in ("SS", "TT"):
-    files = sorted(glob.glob(f"{root}/7z/*_RVT_{c}_nldm_*.lib"))
-    out[c] = {
-        "source_files": [{"name": os.path.basename(f), "extracted_sha256": sha(f),
-                          "archive_sha256": sha(f.replace(root + "/7z", libdir) + ".7z")} for f in files],
-        "merged_sha256": sha(f"{root}/{cell_lib}_{c}.lib"),
+LIB_SUMMARY="$(python3 -I - "$ROOT/lib" "$CELL_LIB" <<'PY2'
+import glob, hashlib, json, sys
+from pathlib import Path
+
+root = Path(sys.argv[1])
+cell_lib = sys.argv[2]
+summary = {}
+for corner in ("SS", "TT"):
+    merged = root / f"{cell_lib}_{corner}.lib"
+    summary[corner] = {
+        "source_files": sorted(glob.glob(f"*_RVT_{corner}_nldm_*.lib", root_dir=root / "7z")),
+        "merged_sha256": "sha256:" + hashlib.sha256(merged.read_bytes()).hexdigest(),
     }
-print(json.dumps(out, indent=1))
+print(json.dumps(summary))
 PY2
+)"
 # Copied, not symlinked: OpenROAD rejects a symlinked LEF (ORD-0001). The tech LEF is
 # used unmodified; klayout-tools #4088 (negative M2 OFFSET) is fixed in the pinned release.
 cp "$ASAP7/asap7sc7p5t_28/LEF/asap7sc7p5t_28_R_1x_220121a.lef" "$ROOT/libs/$CELL_LIB/lef/$CELL_LIB.lef"
@@ -242,7 +242,6 @@ CDL="$ASAP7/asap7sc7p5t_28/CDL/LVS/asap7sc7p5t_28_R.cdl"
 } >"$OUT/tool-versions.txt"
 
 cp "$DUT_SRC" "$W/$DUT.sv"
-LIB_SUMMARY="$(python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); print(json.dumps({c:{"source_files":[f["name"] for f in v["source_files"]],"merged_sha256":v["merged_sha256"]} for c,v in d.items()}))' "$LIBJSON")"
 
 # ---- 1. synth ---------------------------------------------------------------
 cat >"$W/synth.req.json" <<EOF
