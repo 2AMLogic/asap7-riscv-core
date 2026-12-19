@@ -38,7 +38,7 @@
         "role": "testbench",
         "path": "flow/lib.sh",
         "passed": true,
-        "content_hash": "sha256:9b4e4f74c2f8795369af50fa1d2c46aa8c8bde397ac331d028d125d25a7238af"
+        "content_hash": "sha256:b70fa925d2d7d633e0775274d16713f8ba0c2b7354d34dcb94ed047b14294e5b"
       },
       {
         "check": "present",
@@ -59,7 +59,7 @@
         "role": "testbench",
         "path": "flow/smoke/run.sh",
         "passed": true,
-        "content_hash": "sha256:35722969c802f3b5a32601605a1eef5a86691dc60a2a47cc5e7a69cdea1c323a"
+        "content_hash": "sha256:3ce71ffc799307557d42d6d4af61da611bd7694b2d0d0faaf9a58950ef83dfae"
       },
       {
         "check": "present",
