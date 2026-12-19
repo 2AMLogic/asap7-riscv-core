@@ -1,8 +1,11 @@
 # shellcheck shell=bash
-# Exclusive publication of dated records, shared by flow/core/par.sh and
-# flow/core/drc.sh. Sourced, not executed, after flow/lib.sh. The caller
-# declares CREATED=() before publishing and removes those pathnames on
-# rollback.
+# Exclusive publication of dated records, shared by the dated-record drivers
+# (flow/core/par.sh, flow/core/drc.sh, flow/core/lvs.sh). Sourced, not
+# executed, after flow/lib.sh. Rollback is bookkeeping over CREATED, the list
+# of final pathnames this run's own links established: record_publish_begin
+# starts the list and notes whether the record directory existed, and
+# record_rollback removes the listed pathnames and the directory if this run
+# created it.
 #
 # ASAP7 is a predictive PDK; nothing here is fabricated or measured.
 #
@@ -33,12 +36,52 @@
 # the link inside it (the flow's Linux host, like the --export rename).
 #
 # Provides:
+#   record_publish_begin <record-dir>  start a publication: empty the rollback list and note
+#                                        whether <record-dir> existed before this run
+#   record_rollback                    remove every pathname in the rollback list, then the record
+#                                        directory if this run created it; never fails
 #   record_publish <stage-dir> <record-dir> <name>...
 #                                        install <stage-dir>/<name> as <record-dir>/<name>, in order;
 #                                        non-zero at the first name that cannot be installed
 #   record_install <staged-file> <dest>  install one file exclusively: non-zero when the copy or
 #                                        the link fails; <dest> joins CREATED once the link
 #                                        succeeded; the private directory never does
+#   record_date_gate <subdir> [<die-arg>...]
+#                                        the append-only preflight shared by the dated-record drivers
+#                                        (par.sh, drc.sh, lvs.sh): set RECORD_DATE (default: today,
+#                                        UTC), DATE and OUT=flow/<subdir>/records/<DATE>, and, when
+#                                        that directory already holds records, die with the <die-arg>s
+#                                        appended to the diagnostic. flow/lib.sh's die prints every
+#                                        argument and takes the exit status from the second, so the
+#                                        refusal is exit 2 either way: `record_date_gate core 2`
+#                                        (drc.sh, lvs.sh) prints the diagnostic and a literal
+#                                        trailing ` 2`, as they always have; a bare `record_date_gate
+#                                        core` (par.sh) prints the diagnostic alone, as it always has.
+#                                        The directory is not created here but by the driver's
+#                                        publication (record_publish_dir, or par.sh's own publish), so
+#                                        a refused or failed run leaves no empty dated directory
+#                                        behind (unlike flow/lib.sh's new_record_dir, which creates
+#                                        it up front)
+#   record_publish_dir <stage-dir> <record-dir> <name>...
+#                                        a records-only publication: begin, create <record-dir>,
+#                                        install the names in order, then leak-check the published
+#                                        directory (flow/lib.sh's record_leak_guard, in a subshell);
+#                                        on any failure roll back and exit 1, so the driver that
+#                                        publishes nothing but its record needs no wrapper of its own
+
+record_publish_begin() {  # record-dir -- empty the rollback list; note whether the record directory existed
+  CREATED=()
+  RECORD_DIR="$1"
+  RECORD_DIR_MADE=0
+  [[ -d "$RECORD_DIR" ]] || RECORD_DIR_MADE=1
+}
+
+record_rollback() {  # remove every installed pathname, then the record directory if this run created it
+  local f
+  for f in ${CREATED[@]+"${CREATED[@]}"}; do rm -f "$f"; done
+  if [[ ${RECORD_DIR_MADE:-0} == 1 ]]; then rmdir "$RECORD_DIR" 2>/dev/null || true; fi
+  return 0
+}
 
 record_publish() {  # stage-dir record-dir name... -- install each, in order
   local stage="$1" dir="$2" name
@@ -58,4 +101,24 @@ record_install() {  # staged-file dest-pathname -- install exclusively, owning d
   if ! ln -T -- "$tmp" "$dest"; then rm -rf -- "$tmpd"; return 1; fi
   CREATED+=("$dest")
   rm -rf -- "$tmpd" || return 1
+}
+
+record_date_gate() {  # <subdir> [<die-arg>...] -- set RECORD_DATE, DATE and OUT; die with the <die-arg>s when the dated directory already has records
+  RECORD_DATE="${RECORD_DATE:-$(date -u +%Y-%m-%d)}"
+  DATE="$RECORD_DATE"
+  OUT="$REPO/flow/$1/records/$DATE"
+  if compgen -G "$OUT/*.json" >/dev/null; then
+    local message="records already exist in flow/$1/records/$DATE; set RECORD_DATE to a new label (records are append-only evidence)"
+    die "$message" "${@:2}"
+  fi
+}
+
+record_publish_dir() {  # stage-dir record-dir name... -- publish a records-only dated directory, or roll it back and exit 1
+  local stage="$1" dir="$2"
+  shift 2
+  record_publish_begin "$dir"
+  if ! { mkdir -p "$dir" && record_publish "$stage" "$dir" "$@" && ( record_leak_guard "$dir" ); }; then
+    record_rollback
+    die "publishing the record failed; nothing was left published, retry the run" 1
+  fi
 }

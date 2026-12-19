@@ -25,7 +25,7 @@
 #   spec_sha <row-label>                 first 40-hex sha on the pdk-bringup.md row starting "| <label>"
 #   spec_pin <label> <regex> [after]     first <regex> match on the first spec/core.md line containing
 #                                        the literal <label>, or within <after> lines below it
-#   spec_klt_pin                         the flow's klt pin from spec/core.md (e.g. klayout-tools==0.9.0)
+#   spec_klt_pin                         the flow's klt pin from spec/core.md (e.g. klayout-tools==0.10.0)
 #   klt_cmd <klt-pin>                    sets the KLT array to the pinned klt, KLT_CMD overriding it
 #   check_pin <dir> <want-sha> <label>   refuse a checkout that is not at the pin
 #   setup_scratch <name>                 sets SCRATCH (mktemp) and removes it on exit unless KEEP_SCRATCH=1
@@ -34,8 +34,10 @@
 #   newest_record_with <root> <file>     newest directory under <root> holding <file> as a regular
 #                                        file (trailing slash included); empty output, non-zero,
 #                                        when none does
-#   record_subs <dest> <path>=<tag>...   write the host-path substitution list every record is
-#                                        redacted with, for flow/record_lib.py
+#   record_write <dest> --scratch <dir> [--asap7 <dir>] [--routed-export <dir>] --repo <dir> --home <dir>
+#                                        redact host paths on stdin JSON in flow/record_lib.py's
+#                                        canonical order, the tool-binary field included, and
+#                                        write <dest>
 #   record_leak_guard <record-dir>       die if any *.json in <dir> -- plus tool-versions.txt, when
 #                                        present -- names a host path; fails closed on no *.json
 #   sha <file>                           first hex field of the file's sha256sum
@@ -63,6 +65,10 @@
 #                                        the klt place-and-route request both flow drivers send (the
 #                                        smoke flow's counter, the core wrapper), on stdout, with
 #                                        <toplevel>_synth.v as its netlist
+#   lvs_request <layout> <top> <netlist> [pin-order-cdl]
+#                                        write the klt LVS request to stdout. A routed Verilog
+#                                        netlist needs the cell CDL for pin order. A direct CDL
+#                                        reference needs only the netlist and top.
 
 die() { echo "$(basename "$0"): $*" >&2; exit "${2:-2}"; }
 
@@ -88,7 +94,7 @@ spec_pin() {  # label regex [lines-after]
 
 spec_klt_pin() {
   # The one klt the flow runs. spec/core.md states it as the pinned release for
-  # DRC, LVS and the smoke flow (decision 0012), and core synthesis runs that
+  # DRC, LVS and the smoke flow (decision 0022), and core synthesis runs that
   # same release. `klt signoff` is a separate pin (0.8.0, decision 0008), read
   # by .github/workflows/signoff.yml and never here -- the two sit two lines
   # apart in one spec paragraph, so this read must not depend on their order.
@@ -148,16 +154,11 @@ newest_record_with() {  # records-root filename -- print the newest directory ho
   return 1
 }
 
-record_subs() {  # dest path=tag...
-  # The one convention for naming the host paths a record may not contain: a
-  # JSON array of "<path>=<tag>" strings, applied by flow/record_lib.py in the
-  # order given, so a path that is a prefix of another is listed first.
-  local dest="$1" sep="" p; shift
-  {
-    printf '['
-    for p in "$@"; do printf '%s"%s"' "$sep" "$p"; sep=","; done
-    printf ']'
-  } >"$dest"
+record_write() {  # dest --scratch <dir> [--asap7 <dir>] [--routed-export <dir>] --repo <dir> --home <dir>
+  # The one shared record writer: forward <dest> and each raw host root as
+  # separately quoted arguments to flow/record_lib.py write, which owns the
+  # path-to-tag pairing and canonical replacement order.
+  python3 -I "$REPO/flow/record_lib.py" write "$@"
 }
 
 sha() {  # file -- first hex field of the file's sha256sum
@@ -311,9 +312,15 @@ par_request() {  # toplevel clock-port cell-lib -- the klt place-and-route reque
   # not ohm as the field is named. ASAP7 ships no antenna diode cell, hence
   # null. The power grid is the ORFS M1/M2 followpin scheme plus M5/M6 straps
   # rebuilt on the deck's grids (klayout-tools #4494's recipe, carried as
-  # explicit straps rather than power.preset: the pinned klt's asap7sc7p5t
-  # preset is gated to the unflavoured cell-library key asap7sc7p5t_28 and
-  # rejects the RVT overlay key asap7sc7p5t_28_R -- klayout-tools #7001). M5
+  # explicit straps rather than power.preset). At the 0.9.0 pin the choice
+  # was forced: the asap7sc7p5t preset was gated to the unflavoured
+  # cell-library key asap7sc7p5t_28 and rejected this flow's RVT overlay key
+  # asap7sc7p5t_28_R (klayout-tools #7001, fixed in 0.10.0). At 0.10.0 both
+  # recipes build a PDN, and the explicit straps are kept on measured DRC:
+  # the same released deck reports 8 markers on the explicit-strap counter
+  # and 20 on the preset counter: 8 M5.AUX.1 strap-edge markers and 4 more at
+  # via landings (decision 0022,
+  # flow/smoke/analysis/2026-12-06-klt-0-10-0-replay.md). M5
   # is 0.216 um wide so the tech LEF's wide-V4 bar (VIARULE M5_M4widePWR0p864)
   # applies and the V4 cut is exactly as wide as the strap (V4.M5.AUX.2);
   # pitches are multiples of 0.048 (M5) / 0.064 (M6) so every strap of a net
@@ -374,4 +381,26 @@ par_request() {  # toplevel clock-port cell-lib -- the klt place-and-route reque
  "output_dbu_um":0.00025,
  "seed":1,"target_stage":"route"}
 EOF
+}
+
+lvs_request() {
+  python3 -I - "$1" "$2" "$3" "${4:-}" <<'PY'
+import json
+import sys
+
+layout, top, netlist, pin_order_cdl = sys.argv[1:]
+reference = {"netlist": netlist, "top": top}
+if pin_order_cdl:
+    reference["form"] = "gate-level-verilog"
+    reference["pin_order_files"] = [pin_order_cdl]
+
+request = {
+    "schema": "klt.lvs.request/1",
+    "engine": "klayout",
+    "layout": {"file": layout, "deck": "asap7", "top": top},
+    "reference": reference,
+    "options": {"finfet_bulk": {"nmos": "VSS", "pmos": "VDD"}, "flatten_layout": True},
+}
+print(json.dumps(request))
+PY
 }

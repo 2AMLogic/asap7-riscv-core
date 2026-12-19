@@ -19,10 +19,10 @@
 # The request inherits the smoke flow's verified grid settings (PR #234's
 # flow/smoke/records/2026-11-21): floorplan.tracks offsets at the deck grid
 # origin (M4/M5 0.012, M6/M7 0.016; klayout-tools #4493) and the explicit
-# on-grid PDN strap recipe instead of power.preset (the pinned klt's
-# asap7sc7p5t preset is keyed to the unflavoured asap7sc7p5t_28 library and
-# rejects this flow's RVT overlay key asap7sc7p5t_28_R, klayout-tools
-# #7001): M5 0.216 um wide so the tech LEF's wide-V4 bar
+# on-grid PDN strap recipe. At klt 0.10.0 the asap7sc7p5t preset accepts
+# the RVT key asap7sc7p5t_28_R (#7001) and builds a PDN. The counter's
+# pinned deck reported 8 markers with explicit straps and 20 with the preset
+# (decision 0022). The explicit straps use M5 0.216 um wide so the tech LEF's wide-V4 bar
 # (VIARULE M5_M4widePWR0p864) applies, pitches that are multiples of the
 # layer pitch (0.048 M5 / 0.064 M6), strap centres on the deck's edge grid
 # (12 nm mod 24 for M5, 16 nm mod 32 for M6, measured against the core
@@ -80,6 +80,8 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$REPO/flow/lib.sh"
 # shellcheck source=flow/core/record_publish.sh
 source "$REPO/flow/core/record_publish.sh"
+# shellcheck source=flow/core/committed_gds.sh
+source "$REPO/flow/core/committed_gds.sh"
 TOP=cve2_rv32imc_wrapper
 CELL_LIB=asap7sc7p5t_28_R
 GDS_OUT="$REPO/layout/cve2_top.gds"
@@ -139,14 +141,14 @@ klt_cmd "$PIN_KLT"
 setup_scratch corepar
 
 # ---- mode gate: immutable --check baseline or append-only precheck ----------
-# Pin RECORD_DATE once so a run crossing UTC midnight checks and writes the
-# same directory, and defer creating $OUT until the staged record passes every
-# check so a rejected run leaves neither a partial record dir nor a replaced
-# layout behind. Capture HEAD once so the reference GDS, netlist and P&R
-# record come from the same commit even if the checkout advances mid-run.
-RECORD_DATE="${RECORD_DATE:-$(date -u +%Y-%m-%d)}"
-DATE="$RECORD_DATE"
-OUT="$REPO/flow/core/records/$DATE"
+# Record mode takes its date from the shared gate (flow/core/record_publish.sh,
+# the same selection and occupied-directory refusal as drc.sh and lvs.sh,
+# refusing with exit 2 and the diagnostic alone) and defers creating $OUT
+# until the staged record passes every check, so a rejected run leaves
+# neither a partial record dir nor a replaced layout behind. --check writes
+# no record: it selects no date and is never refused for one. Capture HEAD
+# once so the reference GDS, netlist and P&R record come from the same commit
+# even if the checkout advances mid-run.
 INPUT_REV="$(git -C "$REPO" rev-parse --verify 'HEAD^{commit}')" \
   || die "cannot resolve HEAD to select the committed routing inputs" 2
 if [[ $CHECK == 1 ]]; then
@@ -158,9 +160,7 @@ if [[ $CHECK == 1 ]]; then
   [[ -s "$COMMITTED_GDS" ]] \
     || die "committed HEAD:layout/cve2_top.gds is empty" 2
 else
-  if compgen -G "$OUT/*.json" >/dev/null; then
-    die "records already exist in flow/core/records/$DATE; set RECORD_DATE to a new label (records are append-only evidence)"
-  fi
+  record_date_gate core
 fi
 
 # ---- input: the committed gate-level netlist -----------------------------
@@ -169,8 +169,7 @@ fi
 # tree is never consulted, so an untracked or edited netlist cannot become the
 # routed input, and the bytes hashed for the records are the bytes the router
 # receives (a pristine copy is hashed; the router gets a second copy).
-NETLIST_SRC="$(git -C "$REPO" ls-tree -r --name-only "$INPUT_REV" -- flow/core/records/ \
-  | grep -E '^flow/core/records/[^/]+/netlist\.v$' | LC_ALL=C sort | tail -n 1)" || true
+NETLIST_SRC="$(committed_record_path "$INPUT_REV" netlist.v)"
 [[ -n "$NETLIST_SRC" ]] \
   || die "no committed netlist to place: no flow/core/records/<date>/netlist.v at HEAD"
 W="$SCRATCH/work"; mkdir -p "$W"
@@ -191,25 +190,34 @@ NETLIST_SHA="$(sha "$NETLIST_IN")"
 # committed par.json at all (first run) there is no pin and behaviour is
 # unchanged. Record mode never passes this gate: it is how a moved input is
 # re-pinned, routing the newest netlist and writing the record that pins it.
+# The record is selected by the shared lookup (flow/core/committed_gds.sh),
+# the same one drc.sh and lvs.sh bind their evidence to.
 if [[ $CHECK == 1 ]]; then
-  PIN_PAR="$(git -C "$REPO" ls-tree -r --name-only "$INPUT_REV" -- flow/core/records/ \
-    | grep -E '^flow/core/records/[^/]+/par\.json$' | LC_ALL=C sort | tail -n 1)" || true
+  PIN_PAR="$(committed_record_path "$INPUT_REV" par.json)"
   if [[ -n "$PIN_PAR" ]]; then
-    if ! PIN_ROW="$(python3 -I - "$REPO" "$INPUT_REV" "$PIN_PAR" <<'PY'
-import json, subprocess, sys
+    # Transfer the pins without splitting tabs or newlines in a Git path.
+    PIN_FILE="$SCRATCH/par-pins"
+    if ! python3 -I - "$REPO" "$INPUT_REV" "$PIN_PAR" >"$PIN_FILE" <<'PY'
+import json, os, subprocess, sys
 repo, rev, path = sys.argv[1:4]
 blob = subprocess.run(["git", "-C", repo, "cat-file", "blob", f"{rev}:{path}"],
                       check=True, capture_output=True).stdout
 try:
     pin = json.loads(blob)["core_flow"]["input_netlist"]
-    print(f"{pin['path']}\t{pin['sha256']}")
+    fields = [os.fsencode(str(pin[key])) for key in ("path", "sha256")]
+    if any(b"\0" in field for field in fields):
+        raise ValueError("NUL in input netlist pin")
+    sys.stdout.buffer.write(b"\0".join(fields) + b"\0")
 except Exception as e:
     sys.exit(f"cannot read core_flow.input_netlist from {path}: {e}")
 PY
-)"; then
+    then
       die "--check cannot read the input pin: $PIN_PAR at ${INPUT_REV:0:12} has no readable core_flow.input_netlist (a committed par.json without it is a broken record)" 1
     fi
-    IFS=$'\t' read -r PIN_NL_PATH PIN_NL_SHA <<<"$PIN_ROW"
+    {
+      IFS= read -r -d '' PIN_NL_PATH
+      IFS= read -r -d '' PIN_NL_SHA
+    } <"$PIN_FILE"
     if [[ "$PIN_NL_SHA" != "$NETLIST_SHA" ]]; then
       die "--check input pin mismatch: HEAD selects $NETLIST_SRC (sha256:$NETLIST_SHA) but the newest committed record $PIN_PAR pins $PIN_NL_PATH (sha256:$PIN_NL_SHA); rerun without --check to write the record that re-pins the new input" 1
     fi
@@ -379,8 +387,7 @@ fi
 # a redaction miss or tool error never leaves published outputs behind.
 STAGE="$SCRATCH/record"; mkdir -p "$STAGE"
 GDS_SHA="$(sha "$PR/$TOP.gds")"
-record_subs "$SCRATCH/subs.json" "$SCRATCH=<scratch>" "$ASAP7=<asap7-checkout>" "$REPO=<repo>" "$HOME=<home>"
-python3 -I - "$SCRATCH/par.out" "$GDS_SHA" "$NETLIST_SRC" "$NETLIST_SHA" <<'PY' | python3 -I "$REPO/flow/record_lib.py" write "$STAGE/par.json" "$SCRATCH/subs.json"
+python3 -I - "$SCRATCH/par.out" "$GDS_SHA" "$NETLIST_SRC" "$NETLIST_SHA" <<'PY' | record_write "$STAGE/par.json" --scratch "$SCRATCH" --asap7 "$ASAP7" --repo "$REPO" --home "$HOME"
 import json, sys
 src, gds_sha, netlist_path, netlist_sha = sys.argv[1:5]
 d = json.load(open(src, encoding="utf-8"))
@@ -427,16 +434,11 @@ record_leak_guard "$STAGE"
 # atomic rename. Any failure before that rename removes exactly what this
 # run created, leaving the previous layout in place and the record directory
 # free for a retry.
-CREATED=()
+record_publish_begin "$OUT"
 GDS_TMP="$GDS_OUT.tmp.$$"
-OUT_MADE=0
-[[ -d "$OUT" ]] || OUT_MADE=1
 publish_rollback() {
-  local f
   rm -f "$GDS_TMP"
-  for f in ${CREATED[@]+"${CREATED[@]}"}; do rm -f "$f"; done
-  if [[ $OUT_MADE == 1 ]]; then rmdir "$OUT" 2>/dev/null || true; fi
-  return 0
+  record_rollback
 }
 publish() {
   mkdir -p "$OUT" "$(dirname "$GDS_OUT")" || return 1

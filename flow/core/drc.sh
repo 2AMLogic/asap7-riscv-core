@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Core DRC flow (T1 item 3): runs `klt drc --engine klayout` on the
 # committed routed GDS (HEAD:layout/cve2_top.gds, read from Git, never from
-# the working tree) against the pinned ASAP7 deck (decision 0012: the
-# 0.9.0 packaged asap7.drc, sha256 14f146f0...e0f12d13, 267 rule
+# the working tree) against the pinned ASAP7 deck (decision 0022: the
+# 0.10.0 packaged asap7.drc, sha256 82a03bff...dddd9f, 272 rule
 # categories; spec/core.md "DRC / LVS acceptance"), and writes a dated
 # record under flow/core/records/<date>/.
 #
@@ -43,6 +43,8 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$REPO/flow/lib.sh"
 # shellcheck source=flow/core/record_publish.sh
 source "$REPO/flow/core/record_publish.sh"
+# shellcheck source=flow/core/committed_gds.sh
+source "$REPO/flow/core/committed_gds.sh"
 TOP=cve2_rv32imc_wrapper
 GDS_PATH=layout/cve2_top.gds
 
@@ -53,57 +55,28 @@ GDS_PATH=layout/cve2_top.gds
 # itself consumes just the GDS and the deck file.
 PIN_UPSTREAM="$(spec_sha 'Upstream repo')" || exit 1
 PIN_CELLS="$(spec_sha 'Cell library')" || exit 1
-PIN_PDK="$(spec_sha 'PDK (DRM')" || exit 1
 PIN_KLT="$(spec_klt_pin)" || exit 1
 PIN_DECK="$(spec_pin 'equal to the pinned hash' 'sha256:[0-9a-f]\{64\}' 1)" || exit 1
-# 267: the deck's declared rule-category count at the decision 0012 pin
-# (263 was the decision 0005 deck; the 0.9.0 deck adds the four predictive
-# THICKOX rules). spec/core.md "DRC / LVS acceptance" states the count.
-EXPECT_CATEGORIES=267
+# 272: the deck's declared rule-category count at the decision 0022 pin
+# (263 was the decision 0005 deck, 267 the decision 0012 deck, which adds
+# the four predictive THICKOX rules; the 0.10.0 deck checks five more via
+# rules). spec/core.md "DRC / LVS acceptance" states the count.
+EXPECT_CATEGORIES=272
 
 # ---- mode gate: append-only records, one pinned date ---------------------
-RECORD_DATE="${RECORD_DATE:-$(date -u +%Y-%m-%d)}"
-DATE="$RECORD_DATE"
-OUT="$REPO/flow/core/records/$DATE"
-if compgen -G "$OUT/*.json" >/dev/null; then
-  die "records already exist in flow/core/records/$DATE; set RECORD_DATE to a new label (records are append-only evidence)" 2
-fi
+# The shared date gate (flow/core/record_publish.sh) with this driver's
+# refusal forwarded as it has always been emitted: the diagnostic, then the
+# status 2 (flow/lib.sh's die prints it).
+record_date_gate core 2
 
 klt_cmd "$PIN_KLT"
 setup_scratch coredrc
 
-# ---- input: the committed routed GDS, byte-bound -------------------------
-# Captured once from one Git revision: the routed GDS at HEAD, read as a
-# blob. The working tree is never consulted, so an edited or replaced
-# layout cannot become the checked input, and the bytes hashed for the
-# record are the bytes the deck checks.
-INPUT_REV="$(git -C "$REPO" rev-parse --verify 'HEAD^{commit}')" \
-  || die "cannot resolve HEAD to select the committed GDS" 2
-git -C "$REPO" cat-file -e "HEAD:$GDS_PATH" 2>/dev/null \
-  || die "no committed HEAD:$GDS_PATH to check (T1 item 2 has not landed)" 2
-W="$SCRATCH/work"; mkdir -p "$W"
-GDS_IN="$W/$TOP.gds"
-git -C "$REPO" cat-file blob "HEAD:$GDS_PATH" >"$GDS_IN" \
-  || die "cannot read $GDS_PATH at $INPUT_REV" 1
-[[ -s "$GDS_IN" ]] || die "committed $GDS_PATH is empty" 1
-GDS_SHA="$(sha "$GDS_IN")"
-
-# ---- input pin: the GDS the newest committed par.json pins ---------------
-# The record must bind to the GDS the committed place-and-route record
-# pins in core_flow.gds.sha256, so a future re-route (a new par record and
-# a new GDS) cannot leave this DRC record silently describing a superseded
-# layout: rerun this script after the new par record lands. Without this
-# gate a moved input would record a DRC verdict for bytes no par record
-# claims.
-PIN_PAR="$(git -C "$REPO" ls-tree -r --name-only "$INPUT_REV" -- flow/core/records/ \
-  | grep -E '^flow/core/records/[^/]+/par\.json$' | LC_ALL=C sort | tail -n 1)" || true
-[[ -n "$PIN_PAR" ]] || die "no committed flow/core/records/<date>/par.json at HEAD: nothing pins the GDS this run would check" 2
-PIN_GDS_SHA="$(git -C "$REPO" cat-file blob "$INPUT_REV:$PIN_PAR" \
-  | python3 -I -c 'import json,sys; print(json.load(sys.stdin)["core_flow"]["gds"]["sha256"])' 2>/dev/null)" \
-  || die "cannot read core_flow.gds.sha256 from $PIN_PAR at ${INPUT_REV:0:12} (a committed par.json without it is a broken record)" 1
-if [[ "$PIN_GDS_SHA" != "$GDS_SHA" ]]; then
-  die "input pin mismatch: HEAD:$GDS_PATH is sha256:$GDS_SHA but the newest committed record $PIN_PAR pins sha256:$PIN_GDS_SHA; land the new par record first (run flow/core/par.sh), then rerun this script" 1
-fi
+# ---- input: the committed routed GDS, byte-bound and pinned --------------
+# The GDS blob at the resolved commit, never the working tree, bound to the
+# GDS the newest committed par.json pins (flow/core/committed_gds.sh, which
+# also states why both reads name the captured commit).
+capture_committed_gds
 
 # ---- the deck: the pinned build's own file, hash-checked before the run --
 DECK_FILE="${KLT_DECK_FILE:-}"
@@ -113,7 +86,7 @@ fi
 [[ -n "$DECK_FILE" && -f "$DECK_FILE" ]] || die "cannot locate the pinned asap7.drc: set KLT_DECK_FILE" 1
 DECK_SHA="$(sha "$DECK_FILE")"
 [[ "sha256:$DECK_SHA" == "$PIN_DECK" ]] \
-  || die "asap7.drc at $DECK_FILE is sha256:$DECK_SHA, not the pin $PIN_DECK (decision 0012)" 1
+  || die "asap7.drc at $DECK_FILE is sha256:$DECK_SHA, not the pin $PIN_DECK (decision 0022)" 1
 mkdir -p "$SCRATCH/deck"; cp "$DECK_FILE" "$SCRATCH/deck/asap7.drc"
 
 # ---- run the pinned klt ---------------------------------------------------
@@ -159,22 +132,22 @@ fi
 # record_leak_guard before creating flow/core/records/$DATE, so a redaction
 # miss or tool error never leaves published outputs behind.
 STAGE="$SCRATCH/record"; mkdir -p "$STAGE"
-record_subs "$SCRATCH/subs.json" "$SCRATCH=<scratch>" "$REPO=<repo>" "$HOME=<home>"
-python3 -I - "$SCRATCH/drc.out" "$GDS_SHA" "$PIN_PAR" "$INPUT_REV" <<'PY' | python3 -I "$REPO/flow/record_lib.py" write "$STAGE/drc.json" "$SCRATCH/subs.json"
+python3 -I - "$SCRATCH/drc.out" "$GDS_SHA" "$PIN_PAR" "$INPUT_REV" <<'PY' | record_write "$STAGE/drc.json" --scratch "$SCRATCH" --repo "$REPO" --home "$HOME"
 import json, sys
 src, gds_sha, pin_par, input_rev = sys.argv[1:5]
 d = json.load(open(src, encoding="utf-8"))
 d["core_flow"] = {
     "note": "klt drc of the committed routed GDS on the pinned ASAP7 deck "
-            "(decision 0012); predictive PDK, a tool result never a silicon "
-            "claim. A violations report is a recorded outcome: every marker "
-            "is waived under layout/waivers/ or disclosed by a spec decision "
-            "record (decision 0005); nothing is filtered or suppressed.",
+            "(decision 0022). ASAP7 is a predictive PDK.",
     "predicted": True,
     "input_gds": {"path": "layout/cve2_top.gds", "sha256": gds_sha,
                   "top_cell": "cve2_rv32imc_wrapper"},
     "input_pin": {"record": pin_par, "at_commit": input_rev[:12]},
 }
+if d["status"] == "violations":
+    d["core_flow"]["note"] += (
+        " Marker dispositions are pending review against this report under decision 0005."
+    )
 print(json.dumps(d))
 PY
 
@@ -183,7 +156,7 @@ PY
 KLT_V="$("${KLT[@]}" version 2>&1 | head -1 || true)"
 {
   provenance_rows flow/core/drc.sh "$KLT_V"
-  echo "pinned_drc_deck: $PIN_DECK  ($EXPECT_CATEGORIES categories, decision 0012)"
+  echo "pinned_drc_deck: $PIN_DECK  ($EXPECT_CATEGORIES categories, decision 0022)"
   echo "gds:          layout/cve2_top.gds  sha256:$GDS_SHA  (blob at HEAD ${INPUT_REV:0:12})"
   echo "input_pin:    $PIN_PAR  (core_flow.gds.sha256 equals the checked blob)"
 } >"$STAGE/tool-versions.txt"
@@ -196,24 +169,7 @@ record_leak_guard "$STAGE"
 # without replacement, so nothing existing is overwritten and a copy that
 # fails partway leaves no record behind), and a failure removes exactly what
 # this run created.
-CREATED=()
-OUT_MADE=0
-[[ -d "$OUT" ]] || OUT_MADE=1
-publish_rollback() {
-  local f
-  for f in ${CREATED[@]+"${CREATED[@]}"}; do rm -f "$f"; done
-  if [[ $OUT_MADE == 1 ]]; then rmdir "$OUT" 2>/dev/null || true; fi
-  return 0
-}
-publish() {
-  mkdir -p "$OUT" || return 1
-  record_publish "$STAGE" "$OUT" drc.json tool-versions.txt || return 1
-  ( record_leak_guard "$OUT" ) || return 1
-}
-if ! publish; then
-  publish_rollback
-  die "publishing the record failed; nothing was left published, retry the run" 1
-fi
+record_publish_dir "$STAGE" "$OUT" drc.json tool-versions.txt
 
 # ---- summary ----------------------------------------------------------------
 echo "drc.sh: records -> flow/core/records/$DATE" >&2

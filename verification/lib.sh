@@ -1,12 +1,9 @@
 # shellcheck shell=bash
-# Shared plumbing for the verification scripts (verification/run.sh,
-# verification/fv.sh, verification/core/setup.sh). Sourced, not executed.
+# Shared plumbing for the verification scripts. Sourced, not executed.
 #
 # The counterpart of flow/lib.sh for the PDK-free harness: kept separate so
 # verification/ does not have to source the PDK flow helpers, and so the one
 # place that reads verification/tool-versions.txt lives beside that file.
-#
-# These helpers read tool pins only; they make no claim about any design.
 #
 # Provides:
 #   die <msg>                  message prefixed with the script name, exit 1
@@ -17,6 +14,9 @@
 #   check_version <key> <got>  refuse an installed tool whose version is not the
 #                              pinned one; <got> matches the pin exactly or as a
 #                              more specific revision of it (5.050 -> 5.050.1)
+#   setup_venv <venv> <requirements>
+#                              create the venv if needed and install requirements
+#                              when their SHA-256 differs from the last install
 #   leak_guard <file>          die when <file> still names an absolute host path
 #                              (/home/, /tmp/, /Users/, /root/ -- the same
 #                              four-root grep flow/smoke/run.sh runs on its own
@@ -84,6 +84,18 @@ check_version() {  # key installed-version
     "$want"|"$want".*) ;;
     *) die "$1 version mismatch: installed $2, pinned $want (verification/tool-versions.txt)" ;;
   esac
+}
+
+setup_venv() {  # venv requirements
+  local venv=$1 requirements=$2 stamp="$1/.requirements.sha" want
+  if [ ! -x "$venv/bin/python" ]; then
+    python3 -m venv "$venv" || return $?
+  fi
+  want="$(sha256sum < "$requirements" | cut -d' ' -f1)" || return $?
+  if [ "$(cat "$stamp" 2>/dev/null || true)" != "$want" ]; then
+    "$venv/bin/python" -m pip install --quiet --disable-pip-version-check -r "$requirements" || return $?
+    echo "$want" > "$stamp"
+  fi
 }
 
 leak_guard() {  # file

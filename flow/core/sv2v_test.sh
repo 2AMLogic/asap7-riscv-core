@@ -14,22 +14,14 @@
 # ASAP7 is a predictive PDK; nothing here is fabricated or measured, and this
 # script makes no claim about any design -- it only checks how a pin is read.
 #
-# Not wired into CI (no step executes shell self-tests, see #125); run by hand.
-#
 # usage: flow/core/sv2v_test.sh
 # Exit status: 0 every case passed; 1 a case failed.
 set -uo pipefail
 
 SELF_REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-PASS=0
-FAIL=0
 
-ok() { PASS=$((PASS + 1)); echo "ok   - $1"; }
-no() { FAIL=$((FAIL + 1)); echo "FAIL - $1"; }
-
-eq() {  # label want got
-  if [[ "$2" == "$3" ]]; then ok "$1"; else no "$1: want '$2', got '$3'"; fi
-}
+# shellcheck source=flow/core/test_result.sh
+source "$SELF_REPO/flow/core/test_result.sh"
 
 PIN_VERSION="v0.0.13"  # the pins of record, spec/core.md decision 0010; a spec
 PIN_SHA="552799a1d76cd177b9b4cc63a3e77823a3d2a6eb4ec006569288abeff28e1ff8"  # bump updates this test in the same PR
@@ -44,16 +36,14 @@ SCRATCH="$(mktemp -d "${TMPDIR:-/tmp}/asap7-sv2vtest.XXXXXX")" || exit 1
 cleanup() { rm -rf "$SCRATCH"; }
 trap cleanup EXIT
 
-# A scratch tree holding copies of the real sv2v.sh + fetch_checked.sh and a
-# spec/core.md (a control body if given, else this repo's real spec).
-# shellcheck disable=SC2120  # the bare calls are deliberate: no body means the real spec copy
-fake_tree() {  # [core-md-body]
+# A scratch tree holding copies of the real sv2v.sh + fetch_checked.sh and
+# this repo's spec/core.md.
+fake_tree() {
   local d; d="$(mktemp -d "$SCRATCH/tree.XXXXXX")"
   mkdir -p "$d/flow/core" "$d/spec" "$d/build"
   cp "$SELF_REPO/flow/core/sv2v.sh" "$d/flow/core/sv2v.sh"
   cp "$SELF_REPO/fetch_checked.sh" "$d/fetch_checked.sh"
-  if [[ $# -gt 0 ]]; then printf '%s\n' "$1" >"$d/spec/core.md"
-  else cp "$SELF_REPO/spec/core.md" "$d/spec/core.md"; fi
+  cp "$SELF_REPO/spec/core.md" "$d/spec/core.md"
   printf '#!/bin/sh\necho "sv2v %s"\n' "$PIN_VERSION" >"$d/stub"
   chmod +x "$d/stub"
   # One sourcing caller's exact mode: set -euo pipefail, then sv2v_ensure.
@@ -74,13 +64,9 @@ run_ensure() {  # tree -> the two pins on stdout; exit status as a caller sees
 }
 
 expect_fail() {  # label tree want-substring [nopipefail]
-  local out err rc
+  local out err rc=0
   err="$2/run.err"
-  if [[ "${4:-}" == nopipefail ]]; then
-    out="$(env NO_PIPEFAIL=1 bash "$2/drive.sh" "$2" "$2/stub" "$2/build" 2>"$err")"; rc=$?
-  else
-    out="$(bash "$2/drive.sh" "$2" "$2/stub" "$2/build" 2>"$err")"; rc=$?
-  fi
+  out="$(NO_PIPEFAIL="${4:+1}" run_ensure "$2" 2>"$err")" || rc=$?
   if [[ $rc -eq 1 && -z "$out" ]] && grep -q "$3" "$err"; then
     ok "$1"
   else
@@ -135,15 +121,10 @@ expect_fail "no sha: exits 1 naming the sha pin" "$NOSHA" "no sha256"
 
 echo
 echo "# 6. sv2v.sh stays self-contained: no lib.sh sourced, no foreign failure helper"
-if bash -n "$SELF_REPO/flow/core/sv2v.sh"; then ok "bash -n parses sv2v.sh"
-else no "bash -n fails on sv2v.sh"; fi
-if grep -q 'die' "$SELF_REPO/flow/core/sv2v.sh"; then
-  no "sv2v.sh mentions a foreign failure helper (die)"
-else ok "no die in sv2v.sh"; fi
-if grep -Eq '^[[:space:]]*(\.|source)[[:space:]].*lib\.sh' "$SELF_REPO/flow/core/sv2v.sh"; then
-  no "sv2v.sh sources a lib.sh"
-else ok "sv2v.sh sources no lib.sh"; fi
+ok_if "bash -n parses sv2v.sh" bash -n "$SELF_REPO/flow/core/sv2v.sh"
+eq "no die in sv2v.sh" "0" "$(grep -c 'die' "$SELF_REPO/flow/core/sv2v.sh" || true)"
+eq "sv2v.sh sources no lib.sh" "0" \
+  "$(grep -cE '^[[:space:]]*(\.|source)[[:space:]].*lib\.sh' "$SELF_REPO/flow/core/sv2v.sh" || true)"
 
 echo
-echo "flow/core/sv2v_test.sh: $PASS passed, $FAIL failed"
-[[ $FAIL -eq 0 ]]
+test_summary flow/core/sv2v_test.sh

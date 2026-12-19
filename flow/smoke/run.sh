@@ -68,24 +68,52 @@ echo "run.sh: records -> flow/smoke/records/$DATE" >&2
 # ---- helper: assemble a record ------------------------------------------
 # Assembles one record on stdout only. flow/record_lib.py redacts it and writes
 # the file, so every record under flow/*/records/ leaves through one redactor
-# (shared with flow/core/synth.sh). The klt_build triple and each failed
-# attempt's "build" tag are derived here from run_state and the exported
-# V_PIN / PIN_KLT pins (one pinned build, decision 0012), not passed in.
+# (shared with flow/core/synth.sh). The assembler owns every smoke field the
+# step's result determines -- the klt_build triple, a ran step's exit_code and
+# a failed attempt with its "build" tag -- deriving them from the raw klt exit
+# status, the attempt's captured stdout / stderr and the exported V_PIN /
+# PIN_KLT pins (one pinned build, decision 0012), none passed in assembled. It
+# is the one Python process that builds a record: the shell runs the step and
+# owns control flow.
+#
+# usage: mkrecord.py <step> <run_state> <note> <issues> <input> <report-or-dash> <extras-json> [<rc> [<stdout> <stderr>]]
+#   <report-or-dash>  the step's report, merged into the record; "-" when none
+#   <rc>              the klt exit status, recorded as exit_code on a ran step
+#   <stdout> <stderr> a failed attempt's captured streams; its error is the
+#                     report's error message, else stderr (first 1,500
+#                     characters), else "no output (exit <rc>)". Omitted for a
+#                     skipped step, whose failed_attempts is empty.
 cat >"$SCRATCH/mkrecord.py" <<'PY'
 import json, os, sys
 
-step, run_state, note, issues, input_kind, rc_out = sys.argv[1:7]
-extras = json.loads(sys.argv[7]) if len(sys.argv) > 7 else {}
+step, run_state, note, issues, input_kind, rc_out, extras = sys.argv[1:8]
+extras = json.loads(extras)
+rc = sys.argv[8] if len(sys.argv) > 8 else None  # the klt exit status; none when no klt ran
+out, err = sys.argv[9:11] if len(sys.argv) > 9 else (None, None)  # a failed attempt's captured streams
+
+def captured_text(value):
+    # Match print(value) captured by Bash and passed back as a Python argv entry.
+    raw = str(value).encode(sys.stdout.encoding, sys.stdout.errors)
+    return os.fsdecode(raw.replace(b"\0", b"").rstrip(b"\n"))
+
+def attempt_error(out, err, rc):  # the report's error message, else stderr, else rc
+    try:
+        d = json.load(open(out))
+        return captured_text(d["error"]["message"] if "error" in d else f"no error field (exit {rc})")
+    except Exception:
+        return captured_text((open(err).read().strip() or f"no output (exit {rc})")[:1500])
 
 report = {}
 if rc_out != "-":
     report = json.load(open(rc_out))
-rec = dict(report)
-if run_state == "not_run":
-    rec = {"status": "not_run"}
 ran = run_state == "ran"
-if "failed_attempts" in extras:
-    extras["failed_attempts"] = [{"build": "pinned", **a} for a in extras["failed_attempts"]]
+if ran:
+    rec = dict(report)
+    extras["exit_code"] = int(rc)
+else:
+    rec = {"status": "not_run"}
+    extras["failed_attempts"] = [] if out is None else [
+        {"build": "pinned", "version": os.environ["V_PIN"], "error": attempt_error(out, err, rc)}]
 rec["smoke"] = {
     "step": step,
     "run_state": run_state,
@@ -101,10 +129,9 @@ rec["smoke"] = {
 }
 print(json.dumps(rec))
 PY
-record_subs "$SCRATCH/subs.json" "$SCRATCH=<scratch>" "$ASAP7=<asap7-checkout>" "$REPO=<repo>" "$HOME=<home>"
 
 V_PIN="$("${KLT[@]}" version 2>&1 | head -1 || true)"
-# mkrecord.py derives klt_build from these two pins through the environment.
+# mkrecord.py derives klt_build and each failed attempt's version from these two pins.
 export V_PIN PIN_KLT
 
 # A klt run "worked" when stdout is a JSON object without a top-level "error";
@@ -113,58 +140,50 @@ usable() { python3 -I "$REPO/flow/record_lib.py" usable "$1"; }
 # A step "ran" when its record's smoke.run_state is "ran";
 # flow/record_lib.py owns that definition and the probe is silent by contract.
 record_ran() { python3 -I "$REPO/flow/record_lib.py" ran "$1"; }
-errmsg() {  # first error message from stdout JSON, else stderr, else rc
-  python3 -I - "$1" "$2" "$3" <<'PY'
-import json, sys
-out, err, rc = sys.argv[1:4]
-try:
-    d = json.load(open(out))
-    print(d["error"]["message"] if "error" in d else f"no error field (exit {rc})")
-except Exception:
-    print((open(err).read().strip() or f"no output (exit {rc})")[:1500])
-PY
-}
 
 # deck_hash <record.json>: the report's provenance.deck.content_hash (drc / lvs).
 deck_hash() {
   python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["provenance"]["deck"]["content_hash"])' "$1"
 }
 
+# mkrecord <assembler arguments...>
+# The one way a record leaves this script: mkrecord.py assembles it and
+# record_write (flow/lib.sh) redacts and writes $OUT/<step>.json.
+mkrecord() {
+  python3 -I "$SCRATCH/mkrecord.py" "$@" \
+    | record_write "$OUT/$1.json" --scratch "$SCRATCH" --asap7 "$ASAP7" --repo "$REPO" --home "$HOME"
+}
+
 # step <name> <input-label> <note-on-success> <issues-on-gap> <klt args...>
 # Runs the pinned klt. Sets STEP_OK=1 when a report exists; a step the pinned build
 # cannot perform gets a not_run record carrying that build's error in failed_attempts.
-# mkrecord.py derives klt_build and the attempts' "build" tag itself (see below),
-# so no build identity is passed here.
+# Only the raw result reaches the assembler (the report, the exit status and the
+# captured streams): mkrecord.py derives klt_build, exit_code and the attempt itself.
 step() {
   local name="$1" input="$2" note="$3" issues="$4"; shift 4
-  local out="$SCRATCH/$name.out" err="$SCRATCH/$name.err" rc=0 attempts extra
+  local out="$SCRATCH/$name.out" err="$SCRATCH/$name.err" rc=0
   STEP_OK=0
   ( cd "$W" && "${KLT[@]}" "$@" ) >"$out" 2>"$err" || rc=$?
   if usable "$out"; then
     STEP_OK=1
-    extra="$(python3 -I -c 'import json,sys; print(json.dumps({"exit_code":int(sys.argv[1]),**json.loads(sys.argv[2])}))' "$rc" "${STEP_EXTRA:-{\}}")"
-    python3 -I "$SCRATCH/mkrecord.py" "$name" ran "$note" "${RAN_ISSUES:-}" "$input" "$out" "$extra" \
-      | python3 -I "$REPO/flow/record_lib.py" write "$OUT/$name.json" "$SCRATCH/subs.json"
+    mkrecord "$name" ran "$note" "${RAN_ISSUES:-}" "$input" "$out" "${STEP_EXTRA:-{\}}" "$rc"
     return
   fi
-  local pin_err; pin_err="$(errmsg "$out" "$err" "$rc")"
-  attempts="$(python3 -I -c 'import json,sys; print(json.dumps([{"version":sys.argv[1],"error":sys.argv[2]}]))' "$V_PIN" "$pin_err")"
-  not_run "$name" "$input" "$issues" "$attempts" "Step failed on the pinned build."
+  not_run "$name" "$input" "$issues" "Step failed on the pinned build." "$rc" "$out" "$err"
 }
 
-# not_run <name> <input> <issues> <attempts-json> <why>
-# attempts-json entries carry no "build": with one pinned build, mkrecord.py
-# stamps every attempt "pinned" itself.
+# not_run <name> <input> <issues> <why> [<rc> <stdout> <stderr>]
+# A step that did not run, skipped (no trailing arguments: an empty failed_attempts)
+# or failed on the pinned build (its exit status and captured streams become the
+# one failed attempt).
 not_run() {
-  local extra
-  extra="$(python3 -I -c 'import json,sys; print(json.dumps({"failed_attempts":json.loads(sys.argv[1]),**json.loads(sys.argv[2])}))' "$4" "${STEP_EXTRA:-{\}}")"
-  python3 -I "$SCRATCH/mkrecord.py" "$1" not_run "$5" "$3" "$2" - "$extra" \
-    | python3 -I "$REPO/flow/record_lib.py" write "$OUT/$1.json" "$SCRATCH/subs.json"
+  local name="$1" input="$2" issues="$3" why="$4"; shift 4
+  mkrecord "$name" not_run "$why" "$issues" "$input" - "${STEP_EXTRA:-{\}}" "$@"
   STEP_OK=0
-  if [[ -z "$3" ]]; then
-    echo "run.sh: WARNING: $1 is not_run with no klayout-tools issue recorded: file one for this gap" >&2
+  if [[ -z "$issues" ]]; then
+    echo "run.sh: WARNING: $name is not_run with no klayout-tools issue recorded: file one for this gap" >&2
   fi
-  echo "run.sh: $1 not_run: $5" >&2
+  echo "run.sh: $name not_run: $why" >&2
 }
 
 # ---- PDK overlay in scratch (the checkout is read only) ------------------
@@ -197,6 +216,7 @@ PDKARGS=(--pdk asap7 --pdk-root "$ROOT")
 # ---- tool-versions.txt ----------------------------------------------------
 # Shared head rows from flow/lib.sh (one provenance vocabulary, shared with
 # flow/core/synth.sh), then this driver's own rows.
+CDL="$ASAP7/asap7sc7p5t_28/CDL/LVS/asap7sc7p5t_28_R.cdl"
 {
   provenance_rows flow/smoke/run.sh "$V_PIN"
   echo "openroad:     $(openroad -version 2>&1 | head -1)"
@@ -206,7 +226,7 @@ PDKARGS=(--pdk asap7 --pdk-root "$ROOT")
   echo "layer_map:    sha256:$(sha "$LAYERMAP_SRC")  (asap7_pdk_r1p7 cdslib/asap7_TechLib_10/asap7_fromAPR.layermap)"
   echo "cell_lef:     sha256:$(sha "$CELL_LEF_SRC")"
   echo "cell_gds:     sha256:$(sha "$CELL_GDS_SRC")"
-  echo "cell_cdl:     sha256:$(sha "$ASAP7/asap7sc7p5t_28/CDL/LVS/asap7sc7p5t_28_R.cdl")"
+  echo "cell_cdl:     sha256:$(sha "$CDL")"
   echo "counter.sv:   sha256:$(sha "$DUT_SRC")"
 } >"$OUT/tool-versions.txt"
 
@@ -239,7 +259,7 @@ if [[ -n "$SYNTH_NETLIST" ]]; then
   STEP_EXTRA="{}" step par "$DUT synthesized netlist; target_stage route with a power grid" \
     "" "$PAR_ISSUES" place-and-route "$W/par.req.json" "${PDKARGS[@]}" --format json
 else
-  STEP_EXTRA="{}" not_run par "$DUT synthesized netlist" "" "[]" "no synthesized netlist: the synth step did not produce one"
+  STEP_EXTRA="{}" not_run par "$DUT synthesized netlist" "" "no synthesized netlist: the synth step did not produce one"
 fi
 
 # ---- layout for drc / lvs / erc ------------------------------------------------
@@ -259,7 +279,7 @@ if record_ran "$OUT/par.json"; then
     PAR_RAN=1; LAYOUT_OK=1; LAYOUT="$OUT/layout/$DUT.gds"
     LAYOUT_LABEL="$DUT routed layout (layout/$DUT.gds from the par step of this run)"
     LVS_TOP="$DUT"
-    LVS_REF="{\"netlist\":\"$OUT/layout/${DUT}_asbuilt.v\",\"form\":\"gate-level-verilog\",\"top\":\"$DUT\",\"pin_order_files\":[\"$ASAP7/asap7sc7p5t_28/CDL/LVS/asap7sc7p5t_28_R.cdl\"]}"
+    LVS_REF=("$OUT/layout/${DUT}_asbuilt.v" "$CDL")
     LVS_INPUT_NOTE="$LAYOUT_LABEL, against the as-built gate-level netlist written by place-and-route (cells expanded to the pinned cell CDL)"
   fi
 fi
@@ -271,10 +291,10 @@ if [[ $PAR_RAN == 0 ]]; then
   fi
   LAYOUT_LABEL="library cell $STANDIN_CELL clipped from the pinned cell GDS (stand-in: the counter has no layout because place-and-route is not_run)"
   LVS_TOP="$STANDIN_CELL"
-  LVS_REF="{\"netlist\":\"$ASAP7/asap7sc7p5t_28/CDL/LVS/asap7sc7p5t_28_R.cdl\",\"top\":\"$STANDIN_CELL\"}"
+  LVS_REF=("$CDL")
   LVS_INPUT_NOTE="$LAYOUT_LABEL, against its subckt in the pinned cell CDL"
 fi
-standin_missing() { STEP_EXTRA="{}" not_run "$1" "$LAYOUT_LABEL" "" "[]" "layout could not be produced: $(head -c 400 "$SCRATCH/clip.err" 2>/dev/null)"; }
+standin_missing() { STEP_EXTRA="{}" not_run "$1" "$LAYOUT_LABEL" "" "layout could not be produced: $(head -c 400 "$SCRATCH/clip.err" 2>/dev/null)"; }
 
 # ---- 3. drc ------------------------------------------------------------------
 DECK_FILE="${KLT_DECK_FILE:-}"
@@ -286,8 +306,8 @@ mkdir -p "$SCRATCH/deck"; cp "$DECK_FILE" "$SCRATCH/deck/asap7.drc"
 if [[ $LAYOUT_OK == 1 ]]; then
   STEP_EXTRA='{"unchecked":"Rules needing track/net/corner/grid predicates, FEOL/MOL increments and PAD are not checked (spec/pdk-bringup.md section 3; spec/core.md DRC acceptance)."}' \
   step drc "$LAYOUT_LABEL" \
-    "Pinned klt, --engine klayout with the packaged ASAP7 deck, --expect-rule-categories 267." "" \
-    drc --engine klayout --deck-file "$SCRATCH/deck/asap7.drc" --expect-rule-categories 267 --format json "$LAYOUT"
+    "Pinned klt, --engine klayout with the packaged ASAP7 deck, --expect-rule-categories 272." "" \
+    drc --engine klayout --deck-file "$SCRATCH/deck/asap7.drc" --expect-rule-categories 272 --format json "$LAYOUT"
 else standin_missing drc; fi
 
 # ---- 4. lvs ------------------------------------------------------------------
@@ -296,12 +316,7 @@ else standin_missing drc; fi
 # hierarchy-asymmetric -- the reference's flat cell instances find no layout-side
 # counterparts and every circuit reports "could not be matched".
 if [[ $LAYOUT_OK == 1 ]]; then
-  cat >"$W/lvs.req.json" <<EOF
-{"schema":"klt.lvs.request/1","engine":"klayout",
- "layout":{"file":"$LAYOUT","deck":"asap7","top":"$LVS_TOP"},
- "reference":$LVS_REF,
- "options":{"finfet_bulk":{"nmos":"VSS","pmos":"VDD"},"flatten_layout":true}}
-EOF
+  lvs_request "$LAYOUT" "$LVS_TOP" "${LVS_REF[@]}" >"$W/lvs.req.json"
   STEP_EXTRA='{"bulk_policy":"options.finfet_bulk nmos=VSS pmos=VDD (decision 0005); disclosed by the tool as device.finfet_bulk_tied"}' \
   step lvs "$LVS_INPUT_NOTE" \
     "Pinned klt; layout, reference and deck hashes are in environment and provenance." "" \
@@ -334,12 +349,12 @@ if [[ -n "$SYNTH_NETLIST" ]]; then
  "pdk":{"cell_library":"$CELL_LIB","corners":["SS","TT"]},
  "constraints":{"clock_port":"clk","clock_period_ns":1.0,"input_delay_ns":0,"output_delay_ns":0}}
 EOF
-  RAN_ISSUES=4089 STEP_EXTRA="{\"predicted\":true,\"corners\":{\"SS\":\"setup corner, 0.63 V / 100 C\",\"TT\":\"reference, 0.7 V / 25 C\"},\"liberty\":$LIB_SUMMARY,\"geometry\":\"netlist_estimate: the synthesized netlist with an ideal clock and no placement, routing or wire load. This is NOT a post-route figure.\",\"unit_caveat\":\"Liberty time_unit is 1ps: the aggregate worst_slack_ns, worst_hold_slack_ns and fmax_mhz fields are 1000x off from worst_setup_path.slack_ns (klayout-tools #4089). Read the worst-path slack. FF is not run (decision 0002).\"}" \
+  STEP_EXTRA="{\"predicted\":true,\"corners\":{\"SS\":\"setup corner, 0.63 V / 100 C\",\"TT\":\"reference, 0.7 V / 25 C\"},\"liberty\":$LIB_SUMMARY,\"geometry\":\"netlist_estimate: the synthesized netlist with an ideal clock and no placement, routing or wire load. This is NOT a post-route figure.\",\"timing_units\":\"Setup and hold slacks are in ns. Aggregate and path slacks use the same units with the 1 ps Liberty time unit. Decision 0002 defers the FF corner.\"}" \
   step sta "$DUT synthesized netlist, RVT, SS and TT; predicted, not a design claim" \
-    "Two corners from one request; the file lists name every Liberty source." "4089" \
+    "Two corners from one request; the file lists name every Liberty source." "" \
     sta "$W/sta.req.json" "${PDKARGS[@]}" --format json
 else
-  STEP_EXTRA="{}" not_run sta "$DUT synthesized netlist" "" "[]" "no synthesized netlist: the synth step did not produce one"
+  STEP_EXTRA="{}" not_run sta "$DUT synthesized netlist" "" "no synthesized netlist: the synth step did not produce one"
 fi
 
 # ---- final checks ------------------------------------------------------------

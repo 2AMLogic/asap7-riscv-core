@@ -11,11 +11,13 @@ two runs are separate evidence, not replacements for each other.
 - `supply.spec.json` — the supply spec: VDD and VSS as `nets[]` entries with
   `"kind": "supply"`, a stackup covering every PDN layer the counter's
   `par.json` reports, and two `ties[]` entries (choices below). Every released
-  klt (0.9.0 and 0.9.2) accepts it; it stays byte-identical.
+  klt this probe has run (0.9.0, 0.9.2 and 0.10.0) accepts it; it stays
+  byte-identical.
 - `supply-common-substrate.spec.json` — the same spec plus a top-level
   `"common_native_substrate": true` declaration, for engines carrying the
-  klayout-tools #7143 fix (see the 2026-11-23 section). Released klts reject
-  the key, so it is a separate file, not an edit of the base spec.
+  klayout-tools #7143 fix (see the 2026-11-23 and 2026-12-06 sections). klt
+  0.9.0 and 0.9.2 reject the key and 0.10.0 accepts it, so it is a separate
+  file, not an edit of the base spec.
 - `records/<date>/erc-supply.json` — the committed report of a run, exactly
   as the klt that produced it wrote it (each record's `provenance.klt_version`
   names the tool; the flow's klt pin is the one ratified in `spec/core.md`
@@ -473,3 +475,155 @@ the old GDS, so the drift carries no observed signal.
   the core run — klt 0.9.2's item-11 grader is the arbiter, and no release
   past 0.9.2 exists as of this run.
 
+## The 2026-12-06 released-tool replay (klt 0.10.0)
+
+The release link of the chain above has landed: klayout-tools v0.10.0 was
+published 2026-12-05T04:30Z, a full release. Its notes name neither fix this
+probe waits on, so ancestry was checked through the GitHub compare API:
+`85bb426402…` (PR #7143, the klayout-tools#6948 substrate fix) and
+`e08fd190…` (PR #5925, the klayout-tools#5757 `power_connectivity` fix) each
+compare to v0.10.0 as `ahead, behind_by: 0` (an ancestor of the tag) and to
+v0.9.2 as `behind` (in no earlier release).
+
+The same declaration-and-control pair as the grid-fix section, on the
+unchanged newest committed GDS, with the newest released klt in a throwaway
+`uvx` environment (host tool and repo pin untouched):
+
+```
+uvx --python 3.12 --from "klayout-tools==0.10.0" klt erc --deck asap7 --format json \
+  flow/smoke/records/2026-11-21/layout/counter.gds flow/erc/supply-common-substrate.spec.json \
+  > flow/erc/records/2026-12-06/erc-supply.json
+# control: the same command with the base spec
+uvx --python 3.12 --from "klayout-tools==0.10.0" klt erc --deck asap7 --format json \
+  flow/smoke/records/2026-11-21/layout/counter.gds flow/erc/supply.spec.json \
+  > flow/erc/records/2026-12-06/erc-supply-control.json
+```
+
+Both exit 4 — the antenna half (384 gate levels skipped
+`missing_antenna_pdk`, klayout-tools #4090), the verdict shape of every
+record in this directory. The top-level `status: not_checked` is that half
+only; the supply half's own verdict is `erc_status`, and its
+`erc_coverage.nothing_checked` is `false`. No environment drift: KLayout
+0.30.14, as in the 2026-11-23 records. `--validate-spec` accepts both specs
+on 0.10.0 (9 stackup, 8 vias, 2 nets, 2 ties). The released tool now takes
+`common_native_substrate`; the pinned 0.9.0 still refuses it (re-measured:
+exit 1, "unknown field").
+
+| what | value |
+| --- | --- |
+| klt | 0.10.0 (`klayout-tools==0.10.0`, git `9152898a…`, KLayout 0.30.14) |
+| layout | `flow/smoke/records/2026-11-21/layout/counter.gds`, sha256 `07c29a72…` (unchanged) |
+| spec | declaration run: `supply-common-substrate.spec.json`, sha256 `866115fa…`; control: `supply.spec.json`, sha256 `5c8033e0…` (both as committed, unchanged) |
+| deck | `asap7` (released, sha256 `5c58a50e…` — unchanged) |
+
+### The released record is the pre-release record
+
+Set against `records/2026-11-23/erc-supply-gridfix-decl.json`, the 0.10.0
+declaration report equals it in every field but the three provenance version
+keys and one new additive top-level key, `top: "counter"`. The 4301 commits
+between the fix and the tag changed nothing this spec measures on this
+stream.
+
+The base-spec control keeps the shape the fix-commit engine gave: ties and
+net connectivity checked, `erc.supply_short` in `erc_coverage.inapplicable`
+as `substrate_isolation_undecidable`, with a `missing` list naming the
+declaration ("declare ties[].isolation_boxes for isolated regions, or
+common_native_substrate: true for a shared native substrate"). Against
+0.9.2's grid-fix record only that wording differs. So on the released tool,
+as on the fix commit, the engine alone changes nothing for this stream; the
+declaration does.
+
+### Read against tiers item 11
+
+- **Islands and findings.** VDD and VSS each resolve to one labelled island
+  (`matched_islands: 1`). `erc_finding_count: 0`, `erc_status: clean`: zero
+  `erc.unconnected_net`, `erc.supply_short` and `erc.missing_tie`.
+- **Ties checked, not skipped.** `erc_coverage.checked` lists
+  `erc.missing_tie:["nwell"]` and `erc.missing_tie:["psub"]`; `skipped` is
+  empty, `nothing_checked: false`, `missing_tie_checked: true`. `psub`
+  remains in `checked_by_well_assertion`, disclosed as above.
+- **The substrate supply-short path is evaluated.** `erc.supply_short` and
+  `erc.supply_short.substrate` are in `checked`, the substrate check in
+  `checked_by_assertion`. Provenance records `common_native_substrate: true`
+  and the same body structure as before: one substrate body `vsubs` tied by
+  `psub`, five drawn n-well strips tied by `nwell`.
+- **Verdict.** Item 11's supply-short clause now holds in its measurable
+  form on a released klt, with the assertion disclosed in the report. The
+  released evidence ceiling moves from 0.9.2's
+  `substrate_isolation_undecidable` to 0.10.0's evaluated substrate check.
+- **Still not a pin-tool record.** The repo pin is `klayout-tools==0.9.0`
+  (`spec/core.md`, decision 0012). It refuses the declaration spec, and on
+  the base spec it reports `substrate_continuity_not_modelled` — the shape
+  of the `090` record above. That changes only with the pin decision
+  (#246), which this issue does not make.
+- The antenna half is unchanged (`not_checked`, klayout-tools #4090) and
+  outside this supply-scoped run.
+
+### Falsification controls on the released engine (not committed)
+
+Same layout, deck and tool as the declaration run; only the named input
+changes.
+
+- **Tie check measures the drawn connection.** Flipping the `psub` tie's
+  declared net from VSS to VDD in the declaration spec turns the run to exit
+  3 with one `erc.missing_tie` finding: "well/tub tap is not connected to
+  declared net 'VDD'", `layer: "psub"`. The same result as on the fix commit:
+  the 20 drawn substrate taps are measured on their VSS rails.
+- **A wrong declaration does not fabricate a short.** Adding a second,
+  geometrically identical substrate tie declared to VDD, beside the VSS one,
+  gives exit 3 with one `erc.missing_tie` on the added tie and no
+  `erc.supply_short`; provenance still lists `vsubs` tied by `psub` alone.
+  The body merge follows the measured tap-to-rail connection, not the
+  declared net — the gate klayout-tools #5745 added, holding on this stream.
+- **A real wrong-rail tap is caught, and only with the declaration.** A
+  scratch copy of the GDS carries one extra substrate tap: the
+  `TAPCELL_ASAP7_75t_R` p-substrate half, copied to bare substrate left of
+  the placed rows (Pselect 13/0 `3664,5400–4096,5940`, Active 11/0
+  `3848,5508–3912,5832`, LISD 17/0 `3832,5400–3928,5832`, V0 18/0
+  `3844,5364–3916,5436`, in database units), with an M1 19/0 piece
+  `3700,5364–4110,5436` overlapping the left end of a VDD rail that spans
+  the placed rows (`4104,5364–15768,5436`, 26 `VDD` pin labels). With the
+  declaration spec the run is exit 3 with
+  one `erc.supply_short`: "declared nets 'VDD' and 'VSS' are electrically
+  the same net through the substrate body 'vsubs' (shorted via tap geometry)",
+  `via: "substrate"`. With the base spec the same layout is exit 4,
+  `erc_status: clean`, zero findings: the short is missed. The 2026-11-23
+  section left the substrate check's firing to upstream's test table; on
+  this stream the declaration is the difference between catching and missing
+  a substrate tap landed on the wrong rail.
+
+### One gap in the finding's evidence
+
+In that short control the finding names VDD and VSS, but its `body.joins`
+lists the 20 VSS tap sites and no VDD site, though `docs/cli/erc.md` in
+0.10.0 promises one `{net, tie, bbox}` entry "per tap site that welded that
+`net` to this `body` through `tie`". The finding `bbox` is the union of every
+site on the body, so the short is reported but not located. The cause is in
+`erc_substrate_bodies.py`'s `_attribute_net`: every net the tap geometry
+reaches is unioned into the body, but the join record is appended only when
+the cluster carries the tie's declared net — the #5745 gate — so the one tap
+on the wrong rail is the one site it leaves out. A minimal synthetic fixture
+(two rails, one substrate tap on each) reproduces it on 0.10.0: exit 3, one
+finding, one VSS join. The gate is unchanged on klayout-tools main at
+`e023a1540f86`.
+
+This is a generic tool gap for the friction protocol and does not touch the
+clean-run reading above. It is filed as
+[klayout-tools#9117](https://github.com/2AMLogic/klayout-tools/issues/9117),
+with the synthetic fixture.
+
+### What the core run must add (#31) — updated by this replay
+
+- The release link has landed: klayout-tools#6948's fix is in v0.10.0, and
+  on a real routed stream the released tool evaluates the substrate short
+  path with the declaration. What remains is the repo pin decision (#246)
+  and the core run itself, which reuses the declaration spec and re-checks
+  the stackup against the core's own `par.json`. Once the pin accepts
+  0.10.0, the two spec files merge as the 2026-11-23 section planned.
+- The LVS half: klayout-tools#5757's fix is in v0.10.0 by ancestry.
+  Whether `power_connectivity.status` reads `match` on this PDK's streams
+  was not run here; the first record produced under a 0.10.0 pin shows it.
+- On 0.10.0 a real VDD–VSS substrate short on the core will be reported but
+  not located by `body.joins` (the gap above,
+  [klayout-tools#9117](https://github.com/2AMLogic/klayout-tools/issues/9117)):
+  expect to find the offending tap by other means.

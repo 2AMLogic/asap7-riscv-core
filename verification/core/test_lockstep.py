@@ -40,9 +40,8 @@ from lockstep_compare import CSR_NAMES, Lockstep  # noqa: E402 (PYTHONPATH=core)
 class Rvfi:
     """Handles for the RVFI port and the CSR write observation."""
 
-    t_name = "?"  # the test name, for sampling diagnostics
-
-    def __init__(self, dut):
+    def __init__(self, dut, t_name):
+        self.t_name = t_name  # the test name, for sampling diagnostics
         # hdl_toplevel is tb_core; the wrapper instance inside it is named
         # `dut`, and the core inside the wrapper `u_cve2_top`.
         top = dut.dut.u_cve2_top
@@ -95,7 +94,7 @@ class Rvfi:
                 cmp_.csr_pulse(num, self._csr_int(wdata, f"rvfi_{CSR_NAMES[num]}_csr_wdata"), cycle)
 
     def valid_now(self):
-        return int(self._int(self.valid, "rvfi_valid"))
+        return self._int(self.valid, "rvfi_valid")
 
     def sample_retirement(self, cycle):
         return {"order": self._int(self.order, "rvfi_order"),
@@ -126,15 +125,12 @@ async def test_lockstep(dut):
     max_cycles = int(t.get("max_cycles", 3_000_000))
 
     cmp_ = Lockstep(t["name"], t["reference"], t["tohost"])
-    rvfi = Rvfi(dut)
-    Rvfi.t_name = t["name"]
+    rvfi = Rvfi(dut, t["name"])
     stats = {"retirements": 0, "cycles": 0, "mismatch": None}
-    last_obs = [None]
 
     def fail(m):
         text = m.format_text(disasm)
         stats["mismatch"] = dict(m, text=text)
-        stats["last_obs"] = last_obs[0]
         with open(os.environ["LOCKSTEP_STATS"], "w") as f:
             json.dump(stats, f)
         raise AssertionError(text)
@@ -151,7 +147,6 @@ async def test_lockstep(dut):
         rvfi.sample_csr(cmp_, cycle)
         if rvfi.valid_now():
             obs = rvfi.sample_retirement(cycle)
-            last_obs[0] = obs
             if inject_ordinal is not None and cmp_.n + 1 == inject_ordinal:
                 obs["rd_wdata"] ^= 1 << inject_bit
             m = cmp_.retirement(obs)
