@@ -508,16 +508,36 @@ fx_commit "commit refreshed record and layout" flow/core/records/2026-12-01 layo
 expect_run "$W/pin_rematch.err" 0 "--check exits 0 again once the newest par.json re-pins the input" \
   STUB_GDS_CONTENT="router-gds-v4" STUB_RESPONSE_JSON="$VALID_RESP" run_par --check
 
+# Replay decodes the Git blob as JSON bytes. With the same matching digest,
+# a UTF-8 BOM is valid and a raw 0xff in the quoted path is a decode error.
+PIN_RECORD=flow/core/records/2026-12-02/par.json
+mkdir -p "$FX/${PIN_RECORD%/*}"
+{ printf '\xef\xbb\xbf'; cat "$FX/flow/core/records/2026-12-01/par.json"; } >"$FX/$PIN_RECORD"
+fx_commit "commit routing record with UTF-8 BOM" "$PIN_RECORD"
+expect_run "$W/pin_bom.err" 0 "--check accepts a UTF-8 BOM on the routing record" \
+  STUB_GDS_CONTENT="router-gds-v4" STUB_RESPONSE_JSON="$VALID_RESP" \
+  STUB_NETLIST_SEEN="$W/seen-bom.sha" run_par --check
+eq "BOM-prefixed record routes the selected netlist" "$NEW_NL_SHA" "$(cat "$W/seen-bom.sha" 2>/dev/null)"
+
+printf '{"core_flow":{"input_netlist":{"path":"bad\xff/netlist.v","sha256":"%s"}}}\n' "$NEW_NL_SHA" >"$FX/$PIN_RECORD"
+fx_commit "commit routing record with an invalid UTF-8 byte" "$PIN_RECORD"
+expect_refusal -F "$W/pin_encoding.err" 1 "--check rejects invalid UTF-8 in the netlist path" \
+  "the decoder reports the invalid byte" "cannot read core_flow.input_netlist from $PIN_RECORD: 'utf-8' codec can't decode byte 0xff" \
+  STUB_GDS_CONTENT="router-gds-v4" STUB_RESPONSE_JSON="$VALID_RESP" \
+  STUB_NETLIST_SEEN="$W/seen-invalid.sha" run_par --check
+ok_if "invalid UTF-8 refuses before routing" test ! -e "$W/seen-invalid.sha"
+
 # A committed par.json without core_flow.input_netlist is a broken record:
 # --check fails closed instead of silently skipping the pin comparison.
-mkdir -p "$FX/flow/core/records/2026-12-02"
-printf '{"note":"not a par record"}\n' >"$FX/flow/core/records/2026-12-02/par.json"
-fx_commit "commit broken par record" flow/core/records/2026-12-02/par.json
+printf '{"core_flow":{}}\n' >"$FX/$PIN_RECORD"
+fx_commit "commit broken par record" "$PIN_RECORD"
 expect_refusal "$W/pin_broken.err" 1 \
   "--check fails closed on a par.json without core_flow.input_netlist" \
-  "broken-record refusal names the par.json" "2026-12-02/par.json" \
+  "the driver summarizes the broken record" "--check cannot read the input pin: $PIN_RECORD" \
   STUB_GDS_CONTENT="router-gds-v4" STUB_RESPONSE_JSON="$VALID_RESP" \
-  run_par --check
+  STUB_NETLIST_SEEN="$W/seen10e.sha" run_par --check
+ok_if "the decoder reports the missing key" grep -Fxq "cannot read core_flow.input_netlist from $PIN_RECORD: 'input_netlist'" "$W/pin_broken.err"
+ok_if "the broken-record refusal comes before any routing" test ! -e "$W/seen10e.sha"
 
 # 11. --export (issue #283): --check --export <dir> publishes the routed DEF,
 # the matching routed Verilog and a provenance manifest as one directory, only

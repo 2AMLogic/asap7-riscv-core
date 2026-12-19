@@ -131,10 +131,12 @@ cat >"$FX/flow/core/records/2026-11-22/par.json" <<EOF
 EOF
 fx_commit "par record without the GDS digest"
 FX_REV="$(git -C "$FX" rev-parse HEAD)"
+mkdir -p "$W/nopinsha.args"
 expect_refusal -F "$W/nopinsha.err" 1 "a par record without core_flow.gds.sha256 refuses (exit 1)" \
   "the broken-record refusal names the missing pin and the record" \
   "cannot read core_flow.gds.sha256 from flow/core/records/2026-11-22/par.json at ${FX_REV:0:12} (a committed par.json without it is a broken record)" \
-  run_drc
+  STUB_ARGS_DIR="$W/nopinsha.args" run_drc
+eq "the broken-record refusal comes before klt drc runs" "" "$(ls -A "$W/nopinsha.args")"
 
 cat >"$FX/flow/core/records/2026-11-22/par.json" <<EOF
 {"core_flow":{"gds":{"path":"layout/cve2_top.gds","sha256":"$GDS_SHA"}}}

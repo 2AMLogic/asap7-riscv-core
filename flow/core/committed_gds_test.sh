@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Self-test for committed_record_path, the committed-record lookup the core
-# drivers share (flow/core/committed_gds.sh; issue #411). flow/core/par.sh
-# asks it for the netlist it routes and for the par.json its --check reads
-# the input pin from; capture_committed_gds -- as flow/core/drc.sh and
-# flow/core/lvs.sh call it -- asks it for that par.json.
+# Self-test for the committed-record lookup and the pin reader the core
+# drivers share (flow/core/committed_gds.sh; issue #411, issue #425).
+# flow/core/par.sh asks the lookup for the netlist it routes and for the
+# par.json whose input pin it then reads through the reader; capture_committed_gds
+# -- as flow/core/drc.sh and flow/core/lvs.sh call it -- asks for that par.json
+# and reads its pins the same way.
 #
 # Needs no PDK, no klt, no network and no GDS: a scratch Git repository is
 # advanced through four commits, each adding one kind of record the lookup
@@ -11,12 +12,14 @@
 # newer nested and look-alike ones, then a newer real one -- and after each
 # commit the lookup is asked for both filenames, through the drivers' own
 # call shape (sourced after flow/lib.sh under set -euo pipefail, a plain
-# assignment) while the working tree carries newer untracked records. It
-# also pins the lookup's spelling to the one helper: no other flow script
-# carries the Git tree listing it replaced. What a driver decides about a
-# missing record -- par.sh's first replay, drc.sh's and lvs.sh's refusal --
-# stays with the driver and is checked by par_test.sh, drc_test.sh and
-# lvs_test.sh.
+# assignment) while the working tree carries newer untracked records. The
+# reader is then asked for pins of a record holding every kind of pin a
+# driver needs and of records lacking one, the same call shape. It also
+# pins the lookup's spelling, and the decoder's, to the one helper: no other
+# flow script carries the Git tree listing or the pin decoding they replaced.
+# What a driver decides about a missing record -- par.sh's first replay,
+# drc.sh's and lvs.sh's refusal -- stays with the driver and is checked by
+# par_test.sh, drc_test.sh and lvs_test.sh.
 #
 # ASAP7 is a predictive PDK; nothing here is fabricated or measured, and
 # this script makes no claim about any design.
@@ -158,6 +161,120 @@ selects "the earlier selection is unchanged at the earlier commit" \
 SITES="$(cd "$REPO" && grep -l --exclude='*_test.sh' -e 'ls-tree' flow/*.sh flow/*/*.sh 2>/dev/null \
   | LC_ALL=C sort | tr '\n' ' ' | sed 's/ $//')"
 eq "the committed-record lookup is spelled in flow/core/committed_gds.sh alone" \
+  "flow/core/committed_gds.sh" "$SITES"
+
+# 8. The pin reader (issue #425). Every driver's pin read goes through it:
+#    par.sh --check asks for the netlist pins alone, drc.sh for the GDS digest
+#    alone and lvs.sh for both, so only what a caller asks for is required and
+#    one record can serve all three. Called as the drivers call it, and
+#    prints `<status>` then ` <var>=<value>` per pin: the brackets hold a
+#    value's own whitespace, and <unset> marks a variable a refused read must
+#    not have touched, even one whose pin the record does hold.
+PINS="$REC/2026-12-05"
+mkdir -p "$FX/$PINS"
+A64="$(printf 'a%.0s' {1..64})"; B64="$(printf 'b%.0s' {1..64})"; C64="$(printf 'c%.0s' {1..64})"
+WS_PATH=$'flow/core/records/2026-12-06\ttape\nout/netlist.v'
+python3 -I - "$FX/$PINS/full.json" "$A64" "$WS_PATH" "$B64" <<'PY'
+import json, sys
+out, gds_sha, nl_path, nl_sha = sys.argv[1:5]
+with open(out, "w", encoding="utf-8") as f:
+    f.write(json.dumps({"core_flow": {
+        "gds": {"path": "layout/cve2_top.gds", "sha256": gds_sha},
+        "input_netlist": {"path": nl_path, "sha256": nl_sha},
+    }}) + "\n")
+PY
+cat >"$FX/$PINS/gds-only.json" <<EOF
+{"core_flow":{"gds":{"path":"layout/cve2_top.gds","sha256":"$C64"}}}
+EOF
+cat >"$FX/$PINS/netlist-only.json" <<EOF
+{"core_flow":{"input_netlist":{"path":"flow/core/records/2026-11-20/netlist.v","sha256":"$B64"}}}
+EOF
+cat >"$FX/$PINS/empty.json" <<'EOF'
+{"core_flow":{"gds":{"path":"layout/cve2_top.gds","sha256":""}}}
+EOF
+cat >"$FX/$PINS/nul.json" <<'EOF'
+{"core_flow":{"gds":{"path":"layout/cve2_top.gds","sha256":"a\u0000b"}}}
+EOF
+cat >"$FX/$PINS/nocore.json" <<'EOF'
+{"status":"clean"}
+EOF
+cat >"$FX/$PINS/truncated.json" <<'EOF'
+{"core_flow":{"gds":
+EOF
+{ printf '\xef\xbb\xbf'; cat "$FX/$PINS/gds-only.json"; } >"$FX/$PINS/bom.json"
+RAW_PATH=$'bad\xff'
+printf '{"core_flow":{"gds":{"sha256":"%s"},"input_netlist":{"path":"%s","sha256":"%s"}}}\n' \
+  "$A64" "$RAW_PATH" "$B64" >"$FX/$PINS/raw-byte.json"
+fx_commit "records for the pin reader"
+REV8="$(git -C "$FX" rev-parse HEAD)"
+
+reader() {  # <rev> <record-path> <var>=<section.key>...: the reader's status, then each <var> and its value or <unset>
+  bash -c '
+    set -euo pipefail
+    source "$1/flow/lib.sh"
+    source "$1/flow/core/committed_gds.sh"
+    REPO="$2"; SCRATCH="$3"; shift 3
+    read_committed_pins "$1" "$2" "${@:3}" && status=0 || status=$?
+    printf "%s" "$status"
+    shift 2
+    for spec in "$@"; do
+      name="${spec%%=*}"
+      if declare -p "$name" >/dev/null 2>&1; then printf " %s=[%s]" "$name" "${!name}"
+      else printf " %s=<unset>" "$name"; fi
+    done
+    printf "\n"
+  ' _ "$REPO" "$FX" "$W" "$@"
+}
+
+eq "every pin asked for is set, a tab and a newline in a path intact" \
+  "0 PIN_GDS_SHA=[$A64] PIN_NL_PATH=[$WS_PATH] PIN_NL_SHA=[$B64]" \
+  "$(reader "$REV8" "$PINS/full.json" PIN_GDS_SHA=gds.sha256 PIN_NL_PATH=input_netlist.path PIN_NL_SHA=input_netlist.sha256)"
+eq "a GDS-only record serves a caller asking for the GDS digest alone (drc.sh's read)" \
+  "0 PIN_GDS_SHA=[$C64]" "$(reader "$REV8" "$PINS/gds-only.json" PIN_GDS_SHA=gds.sha256)"
+eq "post-route text decoding rejects a BOM" "1 PIN_GDS_SHA=<unset>" \
+  "$(reader "$REV8" "$PINS/bom.json" PIN_GDS_SHA=gds.sha256 2>"$W/bom.err")"
+ok_if "the post-route decoder leaves the refusal message to the driver" test ! -s "$W/bom.err"
+eq "post-route text decoding preserves a raw path byte for LVS" \
+  "0 PIN_GDS_SHA=[$A64] PIN_NL_PATH=[$RAW_PATH] PIN_NL_SHA=[$B64]" \
+  "$(reader "$REV8" "$PINS/raw-byte.json" PIN_GDS_SHA=gds.sha256 PIN_NL_PATH=input_netlist.path PIN_NL_SHA=input_netlist.sha256)"
+eq "a netlist-only record serves a caller asking for the netlist pins alone (par.sh --check's read)" \
+  "0 PIN_NL_PATH=[flow/core/records/2026-11-20/netlist.v] PIN_NL_SHA=[$B64]" \
+  "$(reader "$REV8" "$PINS/netlist-only.json" PIN_NL_PATH=input_netlist.path PIN_NL_SHA=input_netlist.sha256)"
+eq "a caller needing both sets of pins is refused by a GDS-only record, nothing set" \
+  "1 PIN_GDS_SHA=<unset> PIN_NL_PATH=<unset>" \
+  "$(reader "$REV8" "$PINS/gds-only.json" PIN_GDS_SHA=gds.sha256 PIN_NL_PATH=input_netlist.path)"
+eq "a pin holding a NUL is refused" "1 PIN_GDS_SHA=<unset>" \
+  "$(reader "$REV8" "$PINS/nul.json" PIN_GDS_SHA=gds.sha256)"
+eq "a record with no core_flow is refused" "1 PIN_GDS_SHA=<unset>" \
+  "$(reader "$REV8" "$PINS/nocore.json" PIN_GDS_SHA=gds.sha256)"
+eq "a record that is not JSON is refused" "1 PIN_GDS_SHA=<unset>" \
+  "$(reader "$REV8" "$PINS/truncated.json" PIN_GDS_SHA=gds.sha256)"
+eq "a record path the revision does not hold is refused" "1 PIN_GDS_SHA=<unset>" \
+  "$(reader "$REV1" "$PINS/gds-only.json" PIN_GDS_SHA=gds.sha256)"
+eq "an empty pin is read as empty and left to the caller" "0 PIN_GDS_SHA=[]" \
+  "$(reader "$REV8" "$PINS/empty.json" PIN_GDS_SHA=gds.sha256)"
+
+# A reader without a pin is refused (exit 2) rather than reading nothing
+# successfully: a caller would take an unset pin for a record that lacks it.
+rc=0
+bash -c '
+  set -euo pipefail
+  source "$1/flow/lib.sh"
+  source "$1/flow/core/committed_gds.sh"
+  REPO="$2"; SCRATCH="$3"
+  read_committed_pins "$4" "$5"
+' _ "$REPO" "$FX" "$W" "$REV8" "$PINS/full.json" >"$W/usage.out" 2>"$W/usage.err" || rc=$?
+eq "a reader without a pin refuses (exit 2)" 2 "$rc"
+ok_if "the usage refusal names the reader" grep -qF "usage: read_committed_pins [--replay] <rev> <record-path> <var>=<section.key>" "$W/usage.err"
+
+# 9. The decoder is spelled once, for the same reason as the lookup: par.sh
+#    and this file each decoded the record before, and a fix to that handoff
+#    (af5fef0, tabs and newlines in a Git path) had to be made twice. The
+#    NUL-delimited read is the handoff's shell side, the step that fix was;
+#    a second copy of it anywhere else in flow/ is a second decoder.
+SITES="$(cd "$REPO" && grep -l --exclude='*_test.sh' -e "-d ''" flow/*.sh flow/*/*.sh 2>/dev/null \
+  | LC_ALL=C sort | tr '\n' ' ' | sed 's/ $//')"
+eq "the pin decoder is spelled in flow/core/committed_gds.sh alone" \
   "flow/core/committed_gds.sh" "$SITES"
 
 test_summary flow/core/committed_gds_test.sh

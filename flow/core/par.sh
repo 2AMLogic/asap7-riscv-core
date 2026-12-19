@@ -191,33 +191,16 @@ NETLIST_SHA="$(sha "$NETLIST_IN")"
 # unchanged. Record mode never passes this gate: it is how a moved input is
 # re-pinned, routing the newest netlist and writing the record that pins it.
 # The record is selected by the shared lookup (flow/core/committed_gds.sh),
-# the same one drc.sh and lvs.sh bind their evidence to.
+# the same one drc.sh and lvs.sh bind their evidence to, and its pins are
+# read by the shared reader there, the same one decodes them for both
+# checkers. Only the netlist pins are asked for: a record may pin its input
+# without a GDS digest, which is the checkers' concern. An empty pin is read
+# as empty and falls to the digest comparison below.
 if [[ $CHECK == 1 ]]; then
   PIN_PAR="$(committed_record_path "$INPUT_REV" par.json)"
   if [[ -n "$PIN_PAR" ]]; then
-    # Transfer the pins without splitting tabs or newlines in a Git path.
-    PIN_FILE="$SCRATCH/par-pins"
-    if ! python3 -I - "$REPO" "$INPUT_REV" "$PIN_PAR" >"$PIN_FILE" <<'PY'
-import json, os, subprocess, sys
-repo, rev, path = sys.argv[1:4]
-blob = subprocess.run(["git", "-C", repo, "cat-file", "blob", f"{rev}:{path}"],
-                      check=True, capture_output=True).stdout
-try:
-    pin = json.loads(blob)["core_flow"]["input_netlist"]
-    fields = [os.fsencode(str(pin[key])) for key in ("path", "sha256")]
-    if any(b"\0" in field for field in fields):
-        raise ValueError("NUL in input netlist pin")
-    sys.stdout.buffer.write(b"\0".join(fields) + b"\0")
-except Exception as e:
-    sys.exit(f"cannot read core_flow.input_netlist from {path}: {e}")
-PY
-    then
-      die "--check cannot read the input pin: $PIN_PAR at ${INPUT_REV:0:12} has no readable core_flow.input_netlist (a committed par.json without it is a broken record)" 1
-    fi
-    {
-      IFS= read -r -d '' PIN_NL_PATH
-      IFS= read -r -d '' PIN_NL_SHA
-    } <"$PIN_FILE"
+    read_committed_pins --replay "$INPUT_REV" "$PIN_PAR" PIN_NL_PATH=input_netlist.path PIN_NL_SHA=input_netlist.sha256 \
+      || die "--check cannot read the input pin: $PIN_PAR at ${INPUT_REV:0:12} has no readable core_flow.input_netlist (a committed par.json without it is a broken record)" 1
     if [[ "$PIN_NL_SHA" != "$NETLIST_SHA" ]]; then
       die "--check input pin mismatch: HEAD selects $NETLIST_SRC (sha256:$NETLIST_SHA) but the newest committed record $PIN_PAR pins $PIN_NL_PATH (sha256:$PIN_NL_SHA); rerun without --check to write the record that re-pins the new input" 1
     fi
