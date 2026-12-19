@@ -201,6 +201,10 @@ EOF
 cat >"$FX/$PINS/truncated.json" <<'EOF'
 {"core_flow":{"gds":
 EOF
+{ printf '\xef\xbb\xbf'; cat "$FX/$PINS/gds-only.json"; } >"$FX/$PINS/bom.json"
+RAW_PATH=$'bad\xff'
+printf '{"core_flow":{"gds":{"sha256":"%s"},"input_netlist":{"path":"%s","sha256":"%s"}}}\n' \
+  "$A64" "$RAW_PATH" "$B64" >"$FX/$PINS/raw-byte.json"
 fx_commit "records for the pin reader"
 REV8="$(git -C "$FX" rev-parse HEAD)"
 
@@ -227,6 +231,12 @@ eq "every pin asked for is set, a tab and a newline in a path intact" \
   "$(reader "$REV8" "$PINS/full.json" PIN_GDS_SHA=gds.sha256 PIN_NL_PATH=input_netlist.path PIN_NL_SHA=input_netlist.sha256)"
 eq "a GDS-only record serves a caller asking for the GDS digest alone (drc.sh's read)" \
   "0 PIN_GDS_SHA=[$C64]" "$(reader "$REV8" "$PINS/gds-only.json" PIN_GDS_SHA=gds.sha256)"
+eq "post-route text decoding rejects a BOM" "1 PIN_GDS_SHA=<unset>" \
+  "$(reader "$REV8" "$PINS/bom.json" PIN_GDS_SHA=gds.sha256 2>"$W/bom.err")"
+ok_if "the post-route decoder leaves the refusal message to the driver" test ! -s "$W/bom.err"
+eq "post-route text decoding preserves a raw path byte for LVS" \
+  "0 PIN_GDS_SHA=[$A64] PIN_NL_PATH=[$RAW_PATH] PIN_NL_SHA=[$B64]" \
+  "$(reader "$REV8" "$PINS/raw-byte.json" PIN_GDS_SHA=gds.sha256 PIN_NL_PATH=input_netlist.path PIN_NL_SHA=input_netlist.sha256)"
 eq "a netlist-only record serves a caller asking for the netlist pins alone (par.sh --check's read)" \
   "0 PIN_NL_PATH=[flow/core/records/2026-11-20/netlist.v] PIN_NL_SHA=[$B64]" \
   "$(reader "$REV8" "$PINS/netlist-only.json" PIN_NL_PATH=input_netlist.path PIN_NL_SHA=input_netlist.sha256)"
@@ -255,7 +265,7 @@ bash -c '
   read_committed_pins "$4" "$5"
 ' _ "$REPO" "$FX" "$W" "$REV8" "$PINS/full.json" >"$W/usage.out" 2>"$W/usage.err" || rc=$?
 eq "a reader without a pin refuses (exit 2)" 2 "$rc"
-ok_if "the usage refusal names the reader" grep -q "usage: read_committed_pins <rev> <record-path> <var>=<section.key>" "$W/usage.err"
+ok_if "the usage refusal names the reader" grep -qF "usage: read_committed_pins [--replay] <rev> <record-path> <var>=<section.key>" "$W/usage.err"
 
 # 9. The decoder is spelled once, for the same reason as the lookup: par.sh
 #    and this file each decoded the record before, and a fix to that handoff

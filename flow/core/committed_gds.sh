@@ -51,7 +51,7 @@
 #       commit is the caller's captured one, never HEAD: every record a driver
 #       reads then comes from the revision its other inputs came from, even if
 #       the checkout advances mid-run. The working tree is never consulted.
-#   read_committed_pins <rev> <record-path> <var>=<section.key>...
+#   read_committed_pins [--replay] <rev> <record-path> <var>=<section.key>...
 #       read the committed record at <rev>:<record-path>, decode its pins and
 #       hand them to the caller: each core_flow.<section>.<key> is set in the
 #       shell variable <var>, as the string the record holds. Only the pins
@@ -61,7 +61,9 @@
 #       Return 1, setting nothing, when the blob is unreadable, is not JSON,
 #       has no core_flow, lacks a requested pin or a requested pin holds a
 #       NUL; exit 2 unless a pin is named. The caller turns that into its own
-#       refusal and status.
+#       refusal and status. For P&R, --replay decodes JSON from the blob
+#       bytes and reports the cause of an unreadable input-netlist pin.
+#       DRC and LVS keep their quiet text-stream decoding.
 #   capture_committed_gds [--with-netlist]
 #       resolve INPUT_REV from HEAD once (exit 2 when it cannot be), refuse
 #       unless that commit holds $GDS_PATH (exit 2), extract it to
@@ -99,30 +101,33 @@ committed_record_path() {  # <rev> <filename> -- bytewise-last committed flow/co
     ); } || true
 }
 
-read_committed_pins() {  # <rev> <record-path> <var>=<section.key>... -- set each <var> from core_flow.<section>.<key>; return 1, setting nothing, when any is unreadable
-  [[ $# -ge 3 ]] || die "usage: read_committed_pins <rev> <record-path> <var>=<section.key>..." 2
+read_committed_pins() {
+  local mode=signoff
+  if [[ ${1:-} == --replay ]]; then mode=replay; shift; fi
+  [[ $# -ge 3 ]] || die "usage: read_committed_pins [--replay] <rev> <record-path> <var>=<section.key>..." 2
   # Git paths can contain tabs and newlines, so the pins cross to Bash
   # NUL-delimited and are read with read -d '': a pin may hold any byte but
   # NUL, which the decoder refuses rather than hand over truncated. It is
   # encoded with os.fsencode because a Git path is a byte string, not text.
-  # The decoder writes every field or none, so a failed pipeline leaves the
-  # file empty and no caller variable is touched. Its own diagnostic is
-  # dropped: each caller names the record and the pin in its refusal, which
-  # is the message its tests and its users know.
+  # Assign the shell variables only after the whole pipeline succeeds.
   local pin_file="$SCRATCH/par-pins" pins_py='import json, os, sys
+mode, path, *pins = sys.argv[1:]
 try:
-    core = json.load(sys.stdin)["core_flow"]
+    stream = sys.stdin.buffer if mode == "replay" else sys.stdin
+    core = json.load(stream)["core_flow"]
     fields = []
-    for pin in sys.argv[1:]:
+    for pin in pins:
         section, key = pin.split("=", 1)[1].split(".", 1)
         fields.append(os.fsencode(str(core[section][key])))
     if any(b"\0" in field for field in fields):
-        sys.exit("NUL in par.json pin")
+        raise ValueError("NUL in input netlist pin")
     sys.stdout.buffer.write(b"\0".join(fields) + b"\0")
 except Exception as e:
-    sys.exit(f"cannot read a requested pin from the record: {e}")'
+    if mode == "replay":
+        sys.exit(f"cannot read core_flow.input_netlist from {path}: {e}")
+    sys.exit(1)'
   git -C "$REPO" cat-file blob "$1:$2" \
-    | python3 -I -c "$pins_py" "${@:3}" >"$pin_file" 2>/dev/null || return 1
+    | python3 -I -c "$pins_py" "$mode" "${@:2}" >"$pin_file" || return 1
   {
     local spec
     for spec in "${@:3}"; do

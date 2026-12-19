@@ -199,7 +199,7 @@ NETLIST_SHA="$(sha "$NETLIST_IN")"
 if [[ $CHECK == 1 ]]; then
   PIN_PAR="$(committed_record_path "$INPUT_REV" par.json)"
   if [[ -n "$PIN_PAR" ]]; then
-    read_committed_pins "$INPUT_REV" "$PIN_PAR" PIN_NL_PATH=input_netlist.path PIN_NL_SHA=input_netlist.sha256 \
+    read_committed_pins --replay "$INPUT_REV" "$PIN_PAR" PIN_NL_PATH=input_netlist.path PIN_NL_SHA=input_netlist.sha256 \
       || die "--check cannot read the input pin: $PIN_PAR at ${INPUT_REV:0:12} has no readable core_flow.input_netlist (a committed par.json without it is a broken record)" 1
     if [[ "$PIN_NL_SHA" != "$NETLIST_SHA" ]]; then
       die "--check input pin mismatch: HEAD selects $NETLIST_SRC (sha256:$NETLIST_SHA) but the newest committed record $PIN_PAR pins $PIN_NL_PATH (sha256:$PIN_NL_SHA); rerun without --check to write the record that re-pins the new input" 1
