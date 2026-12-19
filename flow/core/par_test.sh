@@ -517,7 +517,8 @@ expect_refusal "$W/pin_broken.err" 1 \
   "--check fails closed on a par.json without core_flow.input_netlist" \
   "broken-record refusal names the par.json" "2026-12-02/par.json" \
   STUB_GDS_CONTENT="router-gds-v4" STUB_RESPONSE_JSON="$VALID_RESP" \
-  run_par --check
+  STUB_NETLIST_SEEN="$W/seen10e.sha" run_par --check
+ok_if "the broken-record refusal comes before any routing" test ! -e "$W/seen10e.sha"
 
 # 11. --export (issue #283): --check --export <dir> publishes the routed DEF,
 # the matching routed Verilog and a provenance manifest as one directory, only

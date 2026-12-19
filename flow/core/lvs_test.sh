@@ -271,7 +271,8 @@ FX_REV="$(git -C "$FX" rev-parse HEAD)"
 expect_refusal "$W/nopinnl.err" 1 "a par record without core_flow.input_netlist refuses (exit 1)" \
   "the broken-record refusal names both pins and the record" \
   "cannot read core_flow.gds.sha256 and core_flow.input_netlist from flow/core/records/2026-11-22/par.json at ${FX_REV:0:12} (a committed par.json without them is a broken record)" \
-  run_lvs
+  STUB_REQ_COPY="$W/nopinnl.req" run_lvs
+ok_if "the broken-record refusal comes before klt lvs runs" test ! -e "$W/nopinnl.req"
 
 cat >"$FX/flow/core/records/2026-11-22/par.json" <<EOF
 {"core_flow":{"gds":{"path":"layout/cve2_top.gds","sha256":"$GDS_SHA"},
