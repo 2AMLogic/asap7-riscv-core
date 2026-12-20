@@ -9,6 +9,15 @@ triage role. Newest first.
 
 ## Entries
 
+### 2026-12-19
+
+- **PR #427**: refactor: share one par.json pin reader across the core drivers
+- **PR #426**: docs(spec): record ratification of the klt 0.9.0 pin and deck follow-ups
+- **PR #424**: refactor(flow): share the physical overlay staging between drivers
+- **Issue #425** (closed): Share the committed routing pin decoder across replay and signoff
+- **Issue #174** (closed): Decisions 0012 (klt 0.9.0 pin) and 0013 still read "proposed" while spec/core.md already carries their pins
+- **Issue #301** (closed): Stage the physical ASAP7 overlay once for both routing drivers
+
 ### 2026-12-17
 
 - **PR #422**: Bump Repo Skills 0.26.1 -> 0.29.20
@@ -396,9 +405,4 @@ triage role. Newest first.
 ### 2026-10-21
 
 - **PR #10**: Bump Repo Skills 0.24.3 -> 0.24.7
-
-### 2026-10-20
-
-- **PR #8**: feat: add PDK-free cocotb + Icarus verification harness skeleton
-- **Issue #4** (closed): Add a PDK-free cocotb + Icarus verification harness skeleton (T1 item 9)
 
