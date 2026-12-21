@@ -108,7 +108,7 @@
         "role": "testbench",
         "path": "verification/core/setup.sh",
         "passed": true,
-        "content_hash": "sha256:40e5e991afab6d6559a647cbe1ab53c30dfd8363bb51aad02d6e2e8e097c483f"
+        "content_hash": "sha256:c96b775f220a590e5b18340c8e5517d85b6393c3d8b69a0e04af15150f65bac2"
       },
       {
         "check": "present",
@@ -143,7 +143,7 @@
         "role": "testbench",
         "path": "verification/run.sh",
         "passed": true,
-        "content_hash": "sha256:5006c4f2d4ea5e9b651dad655eed13f81de53a34f47d4d16a51b094b327eba16"
+        "content_hash": "sha256:a4fbfbb147a83ebcf938e43a31c2172ce10a64000d466b73e44ee03e2b293b24"
       },
       {
         "check": "present",
