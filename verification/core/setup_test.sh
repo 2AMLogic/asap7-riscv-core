@@ -220,10 +220,21 @@ ok_if "the usage names the one accepted flag" grep -qF 'usage: setup.sh [--rtl]'
 ok_if "paths.env is untouched" cmp -s "$SCRATCH/paths.full" "$B/paths.env"
 
 echo
-echo "# 8. neither mode leaves a staging file behind"
+echo "# 8. first creation follows umask; replacement keeps the existing mode"
+rm -f "$B/paths.env"
+(umask 077; run_setup) || no "full setup under 077 failed: $(cat "$ERR")"
+eq "full setup under 077 creates a private file" "600" "$(stat -c %a "$B/paths.env")"
+(umask 022; run_setup) || no "full setup under 022 failed: $(cat "$ERR")"
+eq "full setup under 022 preserves the private mode" "600" "$(stat -c %a "$B/paths.env")"
+
+rm -f "$B/paths.env"
+(umask 022; run_setup) || no "full setup under 022 failed: $(cat "$ERR")"
+eq "full setup under 022 creates a shared file" "644" "$(stat -c %a "$B/paths.env")"
+echo 'AT=stale' >"$B/paths.env"
+(umask 077; run_setup --rtl) || no "--rtl setup under 077 failed: $(cat "$ERR")"
+eq "--rtl setup under 077 preserves the shared mode" "644" "$(stat -c %a "$B/paths.env")"
+ok_if "--rtl replaces stale paths with the current pins" cmp -s "$SCRATCH/paths.full" "$B/paths.env"
 eq "no paths.env.* staging file remains" "0" "$(temp_files)"
-: >"$B/probe"
-eq "the published file keeps the mode of a plain redirect" "$(stat -c %a "$B/probe")" "$(stat -c %a "$B/paths.env")"
 
 echo
 test_summary verification/core/setup_test.sh

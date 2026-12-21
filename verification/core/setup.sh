@@ -136,11 +136,12 @@ CELL_GROUPS_CSV="$(IFS=,; printf '%s' "${CELL_GROUPS[*]}")"
 # runner.py after the whole run has finished.
 RISCV_ARCH_TEST_COMMIT="$(pin riscv_arch_test_commit)"
 SAIL_RISCV_RELEASE="$(pin sail_riscv_release)"
-# The same keys in both modes, staged beside the destination and renamed into
-# place: a reader never sees a truncated file, whichever mode wrote it last.
-# A plain redirect, so the published file keeps the mode it always had.
-PATHS_TMP="$BUILD/paths.env.$$"
-trap 'rm -f "$PATHS_TMP"' EXIT
+# Stage on the same filesystem. The private directory keeps the contents
+# private until the file has its final permissions.
+PATHS="$BUILD/paths.env"
+PATHS_STAGE="$(umask 077; mktemp -d "$BUILD/paths.env.XXXXXX")"
+trap 'rm -rf -- "$PATHS_STAGE"' EXIT
+PATHS_TMP="$PATHS_STAGE/paths.env"
 cat >"$PATHS_TMP" <<EOF
 AT=$AT
 SAIL=$SAIL_DIR/sail-riscv-Linux-x86_64/bin/sail_riscv_sim
@@ -154,5 +155,11 @@ RISCV_ARCH_TEST_COMMIT=$RISCV_ARCH_TEST_COMMIT
 SAIL_RISCV_RELEASE=$SAIL_RISCV_RELEASE
 ASAP7_CELLS_COMMIT=$CELLS_COMMIT
 EOF
-mv -f "$PATHS_TMP" "$BUILD/paths.env"
+# The first publisher links the complete file with its creation mode. When a
+# destination already exists (including a racing first publication), copy its
+# permissions before atomically replacing it.
+if [ -e "$PATHS" ] || ! ln -T -- "$PATHS_TMP" "$PATHS" 2>/dev/null; then
+  chmod --reference="$PATHS" "$PATHS_TMP"
+  mv -fT -- "$PATHS_TMP" "$PATHS"
+fi
 echo "setup.sh: ok"
