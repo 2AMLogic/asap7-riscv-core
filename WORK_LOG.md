@@ -9,6 +9,17 @@ triage role. Newest first.
 
 ## Entries
 
+### 2026-12-22
+
+- **PR #433**: chore(loom): resync installed Loom to v0.20.165
+- **PR #432**: chore(loom): resync installed Loom to v0.20.164
+
+### 2026-12-21
+
+- **PR #430**: feat(verification): skip the ASAP7 cell models on RTL cold starts
+- **Issue #200** (closed): Fetch ASAP7 cell models only when preparing gate-level tests
+- **Issue #122** (closed): Commit the latch-mapped core netlist and re-attest T1 item 1 for layout #28
+
 ### 2026-12-19
 
 - **PR #427**: refactor: share one par.json pin reader across the core drivers
@@ -401,8 +412,4 @@ triage role. Newest first.
 - **Issue #18** (closed): Replace vacuous package.json check scripts (check:ci/test/lint always exit 0)
 - **Issue #14** (closed): Add an ASAP7 flow smoke on the counter DUT and re-run the bring-up under current klt (T1 items 2-4, 11 groundwork)
 - **Issue #13** (closed): Adopt sky130-riscv-soc's ratified CVE2 core pin (decision 0006 trigger met) (T1 item 1)
-
-### 2026-10-21
-
-- **PR #10**: Bump Repo Skills 0.24.3 -> 0.24.7
 
