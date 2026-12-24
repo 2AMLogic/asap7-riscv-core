@@ -9,6 +9,11 @@ triage role. Newest first.
 
 ## Entries
 
+### 2026-12-24
+
+- **PR #435**: Bump Repo Skills 0.29.20 -> 0.29.29
+- **PR #436**: chore(loom): resync installed Loom to v0.20.176
+
 ### 2026-12-22
 
 - **PR #433**: chore(loom): resync installed Loom to v0.20.165
@@ -398,18 +403,4 @@ triage role. Newest first.
 - **PR #38**: docs(spec): record T1 item 6 as not applicable and bump signoff grader to 0.8.0
 - **Issue #26** (closed): T1 item 10 (repo hygiene): README reproduction steps, harness in CI, and a klt signoff --attest 10 envelope
 - **Issue #33** (closed): T1 item 6 (statistical rows): commit the hash-bound "not applicable" statement for the ratified spec
-
-### 2026-10-24
-
-- **PR #7**: ci: add klt signoff block manifest and verdict-record freshness check
-- **Issue #5** (closed): Commit a T1 block manifest and a klt signoff CI job (T1 item 10)
-
-### 2026-10-23
-
-- **PR #19**: fix: wire package.json check/test/lint scripts to verification/run.sh
-- **PR #16**: feat: add ASAP7 smoke flow script with step records and a dated bring-up re-run
-- **PR #15**: spec: adopt the sky130-riscv-soc CVE2 core pin
-- **Issue #18** (closed): Replace vacuous package.json check scripts (check:ci/test/lint always exit 0)
-- **Issue #14** (closed): Add an ASAP7 flow smoke on the counter DUT and re-run the bring-up under current klt (T1 items 2-4, 11 groundwork)
-- **Issue #13** (closed): Adopt sky130-riscv-soc's ratified CVE2 core pin (decision 0006 trigger met) (T1 item 1)
 
