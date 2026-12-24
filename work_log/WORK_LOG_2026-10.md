@@ -2,6 +2,20 @@
 
 Sections moved byte-for-byte from [WORK_LOG.md](../WORK_LOG.md) by `loom-daemon work-docs archive`.
 
+### 2026-10-24
+
+- **PR #7**: ci: add klt signoff block manifest and verdict-record freshness check
+- **Issue #5** (closed): Commit a T1 block manifest and a klt signoff CI job (T1 item 10)
+
+### 2026-10-23
+
+- **PR #19**: fix: wire package.json check/test/lint scripts to verification/run.sh
+- **PR #16**: feat: add ASAP7 smoke flow script with step records and a dated bring-up re-run
+- **PR #15**: spec: adopt the sky130-riscv-soc CVE2 core pin
+- **Issue #18** (closed): Replace vacuous package.json check scripts (check:ci/test/lint always exit 0)
+- **Issue #14** (closed): Add an ASAP7 flow smoke on the counter DUT and re-run the bring-up under current klt (T1 items 2-4, 11 groundwork)
+- **Issue #13** (closed): Adopt sky130-riscv-soc's ratified CVE2 core pin (decision 0006 trigger met) (T1 item 1)
+
 ### 2026-10-21
 
 - **PR #10**: Bump Repo Skills 0.24.3 -> 0.24.7
