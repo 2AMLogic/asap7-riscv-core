@@ -22,15 +22,9 @@
 set -uo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-NPASS=0
-NBAD=0
 
-ok() { NPASS=$((NPASS + 1)); echo "ok   - $1"; }
-no() { NBAD=$((NBAD + 1)); echo "not ok - $1"; }
-
-eq() {  # label want got
-  if [[ "$2" == "$3" ]]; then ok "$1"; else no "$1: want '$2', got '$3'"; fi
-}
+# shellcheck source=flow/core/test_result.sh
+source "$REPO/flow/core/test_result.sh"
 
 W="$(mktemp -d "${TMPDIR:-/tmp}/asap7-ffsimpletest.XXXXXX")"
 cleanup() { rm -rf "$W"; }
@@ -124,5 +118,4 @@ scenario "rise/fall kind change reports false" false \
 scenario "extra FF table reports false" false \
   A_ASAP7_75t_R:cell_rise:10:cell_fall:10 B_ASAP7_75t_R:cell_rise:10
 
-echo "1..$((NPASS + NBAD)) pass=$NPASS fail=$NBAD"
-[[ "$NBAD" -eq 0 ]]
+test_summary flow/core/ff_simple_check_test.sh

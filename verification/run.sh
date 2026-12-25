@@ -63,23 +63,20 @@ if [ "$CORE" = 0 ]; then
     "$(verilator --version | sed -n '1s/^Verilator \([0-9][0-9.]*\).*/\1/p')"
 fi
 
-# Venv inside the checkout (gitignored); reinstall when the pin file changes.
-if [ ! -x "$VENV/bin/python" ]; then
-  python3 -m venv "$VENV"
-fi
-STAMP="$VENV/.requirements.sha"
-WANT="$(sha256sum "$HERE/requirements.txt" | cut -d' ' -f1)"
-if [ "$(cat "$STAMP" 2>/dev/null || true)" != "$WANT" ]; then
-  "$VENV/bin/python" -m pip install --quiet --disable-pip-version-check -r "$HERE/requirements.txt"
-  echo "$WANT" > "$STAMP"
-fi
+setup_venv "$VENV" "$HERE/requirements.txt"
 
 RUN_DIR="$HERE/runs/$(date -u +%Y%m%dT%H%M%SZ)-$$"
 mkdir -p "$RUN_DIR"
 echo "run dir: $RUN_DIR"
 
 if [ "$CORE" = 1 ]; then
-  "$HERE/core/setup.sh"
+  # --rtl: the RTL run reads no ASAP7 cell models, so its cold start skips
+  # that download (#200); --gate prepares every input as before.
+  if [ "$GATE" = 1 ]; then
+    "$HERE/core/setup.sh"
+  else
+    "$HERE/core/setup.sh" --rtl
+  fi
   ARGS=()
   [ "$GATE" = 1 ] && ARGS+=(--gate)
   if [ "$GATE" = 1 ]; then

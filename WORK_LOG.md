@@ -3,6 +3,215 @@
 Chronological record of merged PRs and closed issues, maintained by the Guide
 triage role. Newest first.
 
+## Archives
+
+- [2026-10](work_log/WORK_LOG_2026-10.md)
+
+## Entries
+
+### 2026-12-24
+
+- **PR #435**: Bump Repo Skills 0.29.20 -> 0.29.29
+- **PR #436**: chore(loom): resync installed Loom to v0.20.176
+
+### 2026-12-22
+
+- **PR #433**: chore(loom): resync installed Loom to v0.20.165
+- **PR #432**: chore(loom): resync installed Loom to v0.20.164
+
+### 2026-12-21
+
+- **PR #430**: feat(verification): skip the ASAP7 cell models on RTL cold starts
+- **Issue #200** (closed): Fetch ASAP7 cell models only when preparing gate-level tests
+- **Issue #122** (closed): Commit the latch-mapped core netlist and re-attest T1 item 1 for layout #28
+
+### 2026-12-19
+
+- **PR #427**: refactor: share one par.json pin reader across the core drivers
+- **PR #426**: docs(spec): record ratification of the klt 0.9.0 pin and deck follow-ups
+- **PR #424**: refactor(flow): share the physical overlay staging between drivers
+- **Issue #425** (closed): Share the committed routing pin decoder across replay and signoff
+- **Issue #174** (closed): Decisions 0012 (klt 0.9.0 pin) and 0013 still read "proposed" while spec/core.md already carries their pins
+- **Issue #301** (closed): Stage the physical ASAP7 overlay once for both routing drivers
+
+### 2026-12-17
+
+- **PR #422**: Bump Repo Skills 0.26.1 -> 0.29.20
+
+### 2026-12-16
+
+- **PR #421**: chore(loom): resync installed Loom to v0.20.144
+- **PR #419**: chore(loom): resync installed Loom to v0.20.136
+
+### 2026-12-13
+
+- **PR #418**: chore(loom): resync installed Loom to v0.20.125
+
+### 2026-12-10
+
+- **PR #405**: feat(flow): pin klt 0.10.0 and replay the counter smoke flow
+- **Issue #246** (closed): Bump the klt flow pin to 0.10.0 and re-verify the counter smoke flow
+
+### 2026-12-08
+
+- **PR #416**: chore(loom): resync installed Loom to v0.20.112
+- **PR #415**: chore(loom): resync installed Loom to v0.20.108
+
+### 2026-12-07
+
+- **PR #414**: chore(loom): resync installed Loom to v0.20.103
+- **PR #412**: refactor(flow): share the committed record lookup across core drivers
+- **Issue #411** (closed): Share committed core record selection across P&R, DRC and LVS
+- **PR #410**: refactor(flow): assemble each smoke record in one Python process
+- **PR #408**: chore(loom): resync installed Loom to v0.20.101
+- **Issue #407** (closed): Assemble smoke step metadata in one Python process
+
+### 2026-12-06
+
+- **PR #403**: feat(flow/erc): replay the counter supply ERC on released klt 0.10.0
+- **Issue #226** (closed): Write the klt erc supply spec for VDD/VSS and exercise it on the routed counter before the core
+
+### 2026-12-05
+
+- **PR #401**: chore(loom): resync installed Loom to v0.20.92
+
+### 2026-12-04
+
+- **PR #399**: chore(loom): resync installed Loom to v0.20.87
+- **PR #395**: chore(loom): resync installed Loom to v0.20.84
+
+### 2026-12-03
+
+- **PR #391**: chore(loom): resync installed Loom to v0.20.78
+
+### 2026-12-02
+
+- **PR #387**: refactor(test): share expect_run/dir_entries and bind run_par
+- **Issue #385** (closed): Share expect_run and dir_entries in core_test_lib.sh and fold par_test.sh invocation boilerplate
+- **PR #382**: test: verify the gate DUT against both archived run records
+- **Issue #298** (closed): Item 9 inventory says item 1 covers the committed netlist, but the harness DUT (2026-11-14) is not the netlist item 1 attests (2026-11-20)
+- **PR #386**: fix(flow): encode core and smoke LVS requests as JSON
+- **Issue #384** (closed): Encode quoted checkout paths in LVS request JSON
+- **PR #383**: fix(flow): pass record redaction roots as direct arguments
+- **Issue #265** (closed): Remove the scratch file that misencodes record redaction paths
+- **PR #378**: refactor(verification): share the venv setup between harness launchers
+- **Issue #376** (closed): Share the verification virtual environment setup between run.sh and lockstep.sh
+- **PR #381**: refactor: share test_summary and fold shell self-test boilerplate
+- **Issue #377** (closed): Share test_summary in test_result.sh and consolidate assertion boilerplate in flow/lib_test.sh and flow/core/fetch_test.sh
+- **PR #375**: refactor(flow): share par.sh's date gate, drop lvs.sh's JSON unpack
+- **Issue #373** (closed): Use record_date_gate in flow/core/par.sh and drop redundant Python JSON unpack calls in flow/core/lvs.sh
+- **PR #370**: refactor: extract shared core self-test helpers into core_test_lib.sh
+- **Issue #365** (closed): Share duplicated fixture setup, refusal, and JSON helpers across par_test.sh, drc_test.sh, and lvs_test.sh
+- **PR #369**: refactor(flow): share SIMPLE FF record writer between driver and test
+- **Issue #367** (closed): Exercise the production SIMPLE FF provenance writer in the offline test
+- **PR #363**: refactor: share self-test result helpers, fold lockstep replay loops
+- **Issue #362** (closed): Share Python self-test result helpers and fold replay boilerplate in test_lockstep_compare.py
+- **PR #361**: refactor(flow): share ok_if, fold refusal boilerplate in shell self-tests
+- **Issue #359** (closed): Share ok_if in test_result.sh and consolidate refusal boilerplate in drc_test.sh and lvs_test.sh
+- **PR #358**: refactor(flow): fold par_test.sh rejection blocks into three helpers
+- **Issue #357** (closed): Consolidate repeated rejection and path-check boilerplate in flow/core/par_test.sh
+- **PR #356**: refactor(flow): share GDS capture, date gate, publish across drc/lvs
+- **Issue #355** (closed): Share committed-GDS capture, date preflight, and record publication across drc.sh and lvs.sh
+
+### 2026-12-01
+
+- **Issue #352** (closed): Guide docs tick hand-rendered the WORK_PLAN plan body instead of running the renderer, so the PR carries no render-hash
+
+### 2026-11-30
+
+- **PR #348**: refactor(test): share ok/no/eq result helpers across 10 self-tests
+- **Issue #345** (closed): Share the ok/no/eq test-result helpers across 10 self-test scripts
+- **PR #347**: refactor(lvs): use record_publish_begin/record_rollback in lvs.sh
+- **Issue #342** (closed): Adopt record_publish_begin / record_rollback in flow/core/lvs.sh
+- **PR #343**: refactor(flow): share record rollback and publication fault-injection tests
+- **Issue #337** (closed): Consolidate duplicated record-publication rollback and fault-injection tests across par and drc
+- **PR #340**: refactor(test): consolidate the shell self-test runners and drop dead test helpers
+- **Issue #339** (closed): Consolidate duplicated shell self-test runners and remove dead test helpers
+- **PR #338**: refactor(verification): drop dead lockstep-lane state, unused bindings and duplicate checks
+- **Issue #336** (closed): Remove dead observation tracking, unused bindings, and duplicate checks in the lockstep lane
+- **PR #335**: test(flow): assert the asap7 pin values reach tool-versions.txt
+- **Issue #334** (closed): drc_test.sh declares fixture asap7/asap7sc7p5t_28 pins but never asserts they reach the published record
+- **PR #333**: refactor(flow): drop the unused PIN_PDK read from drc.sh and the 3-repo git fixture from drc_test.sh
+- **Issue #332** (closed): Remove unused PIN_PDK read from flow/core/drc.sh and unused ASAP7 git fixture from drc_test.sh
+- **PR #322**: feat(flow): add the core LVS step against the routed netlist, with the blockers to a match attributed
+- **Issue #321** (closed): Ruling: how T1 item 4 (LVS clean) can be met while the core places 11 ASAP7 masters that klt lvs lists as unsupported (follows #30)
+- **PR #315**: docs: point the CLAUDE.md Loom link at 2AMLogic/loom
+- **Issue #313** (closed): CLAUDE.md still points Loom at rjwalters/loom after the resync source moved to 2AMLogic/loom
+- **PR #312**: chore: resync installed Loom surfaces
+
+### 2026-11-29
+
+- **PR #331**: test: pin a compressed add row in disasm's mixed-width fixture
+- **Issue #329** (closed): Pin the compressed add row (4-hex encoding) in disasm's regression fixture
+- **PR #328**: fix: bound disasm's encoding field so the add mnemonic survives
+- **Issue #327** (closed): Preserve the add mnemonic in lockstep disassembly and mismatch messages
+- **PR #326**: refactor(verification): share the ELF toolchain helpers via spike_trace
+- **Issue #325** (closed): Consolidate duplicated ELF toolchain and paths helpers across spike_trace, lockstep, and test_spike_trace
+
+### 2026-11-28
+
+- **PR #324**: refactor(verification): lockstep-prog runs from its run directory
+- **Issue #323** (closed): Run the lockstep longer program from its run directory
+- **PR #318**: docs: point the AGENTS.md Loom link at 2AMLogic/loom
+- **Issue #314** (closed): AGENTS.md still points Loom at rjwalters/loom (same drift as CLAUDE.md, fixed in #313)
+- **Issue #319** (closed): Loom config resolver passes an oversized defaults.json to jq as one argument, aborting create-pr.sh (exit 126) on fleet workers
+- **Issue #317** (closed): WORK_PLAN snapshot omits #313 from Proposed while identically-labelled #241 is listed; Curated count reads 8 where the section rule yields 9
+
+### 2026-11-26
+
+- **PR #310**: fix(flow): read the DRC input GDS from the captured commit
+- **Issue #309** (closed): Use the captured commit for both DRC layout reads
+- **PR #308**: test: verify the klt DRC invocation in the fixture
+- **Issue #307** (closed): Check DRC arguments in the fixture and remove source greps
+- **PR #304**: fix(verification): enforce the testbench RAM limit on both hex writers
+- **Issue #300** (closed): Share the testbench hex writer and enforce the RAM limit in lockstep
+- **PR #305**: perf(verification): prepare lockstep references once per invocation
+- **Issue #302** (closed): Generate the longer program’s Spike trace once per lockstep invocation
+- **PR #299**: perf(verification): build one arch test for the negative controls
+- **Issue #297** (closed): Build only the first eligible arch test for the signature negative control
+- **PR #295**: refactor(flow): fold repeated par_test.sh assertions into one helper
+- **Issue #293** (closed): Consolidate repeated command assertions in the place-and-route self-test
+- **PR #294**: docs: replace the item 9 sweep-worktree ban with a worker check
+- **Issue #290** (closed): CLAUDE.md: the item 9 re-attest can run on a sweep worker that carries the pinned tools
+- **PR #291**: refactor(flow): write both place-and-route requests from one template
+- **Issue #289** (closed): Share the ASAP7 place-and-route request between counter and core
+- **PR #287**: fix: link dated records into place only once their copy is complete
+- **Issue #286** (closed): Share dated record publication so partial writes can be retried
+- **PR #285**: feat: export the routed DEF and netlist via par.sh --check --export
+- **Issue #283** (closed): Export the routed core DEF and matching netlist from flow/core/par.sh
+
+### 2026-11-24
+
+- **PR #278**: feat(flow/core): record the first core DRC run on the routed GDS, waive router/PDN markers and disclose the SDT shipped-cell deviation
+- **PR #275**: docs: drop the hand-typed _Generated: stamp from WORK_PLAN.md
+- **Issue #274** (closed): WORK_PLAN.md's _Generated: stamp is hand-typed, not captured: #272's value postdates its own commit by 14 minutes
+- **PR #273**: fix: refuse par.sh --check when the selected netlist differs from the par.json input pin
+- **Issue #266** (closed): par.sh --check routes the newest netlist at HEAD, not the one item 2's evidence pins
+- **PR #238**: feat(flow): add core place-and-route flow and routed cve2_top GDS
+- **Issue #28** (closed): T1 item 2 (layout): committed P&R flow and routed cve2_top GDS on ASAP7
+
+### 2026-11-23
+
+- **PR #270**: refactor: import scrub from fv in lockstep instead of duplicating it
+- **Issue #269** (closed): Consolidate duplicated scrub/sha256 helpers in verification/core
+- **PR #263**: feat(flow/erc): re-run the supply probe on the grid-fixed counter GDS
+- **PR #261**: fix: ignore .loom/account-ranking.codex in the Loom-managed block
+- **PR #255**: feat: probe the unreleased native-substrate ERC fix on the counter
+- **Issue #258** (closed): .gitignore does not cover .loom/account-ranking.codex, so every host reads as a contaminated main checkout
+- **PR #257**: docs: qualify bare klayout-tools issue refs in flow/erc/README.md
+- **Issue #253** (closed): flow/erc/README.md: bare #NNNN upstream refs render as links to nonexistent local issues
+- **PR #237**: feat: probe counter supply ERC on released klt 0.9.2
+
+- **Issue #111** (closed): Remove the vendored design-evidence-tiers.md: 1053 lines identical to the pinned klt's shipped copy, unchecked
+- **PR #251**: docs: drop the vendored design-evidence-tiers.md and its tiers-doc override
+- **Issue #250** (closed): flow/merge_lib.py keeps only the first header, so the SEQ group's delay_template_7x7 is undefined and OpenSTA discards every sequential cell's CLK-to-Q model
+- **Issue #245** (closed): Smoke-record residuals: two cited klayout-tools issues closed after PR #234 was authored; re-check the gaps and refresh the status text
+- **PR #247**: docs: recheck the closed #4508/#7001 upstream dispositions against the pinned 0.9.0 smoke results
+- **PR #234**: fix(flow): put the smoke flow's tracks, PDN straps and LVS compare on the deck's grid
+- **Issue #225** (closed): Smoke flow: apply the classified flow-setting fixes (track offsets, on-grid PDN, LVS flatten recipe) and commit a new counter record
+- **Issue #230** (closed): Run the offline lockstep comparator self-test in harness CI
+- **PR #233**: ci: run the offline lockstep comparator self-test in the harness job
+
 ### 2026-11-22
 
 - **PR #236**: feat: add klt erc VDD/VSS supply spec with counter evidence run
@@ -195,32 +404,3 @@ triage role. Newest first.
 - **Issue #26** (closed): T1 item 10 (repo hygiene): README reproduction steps, harness in CI, and a klt signoff --attest 10 envelope
 - **Issue #33** (closed): T1 item 6 (statistical rows): commit the hash-bound "not applicable" statement for the ratified spec
 
-### 2026-10-24
-
-- **PR #7**: ci: add klt signoff block manifest and verdict-record freshness check
-- **Issue #5** (closed): Commit a T1 block manifest and a klt signoff CI job (T1 item 10)
-
-### 2026-10-23
-
-- **PR #19**: fix: wire package.json check/test/lint scripts to verification/run.sh
-- **PR #16**: feat: add ASAP7 smoke flow script with step records and a dated bring-up re-run
-- **PR #15**: spec: adopt the sky130-riscv-soc CVE2 core pin
-- **Issue #18** (closed): Replace vacuous package.json check scripts (check:ci/test/lint always exit 0)
-- **Issue #14** (closed): Add an ASAP7 flow smoke on the counter DUT and re-run the bring-up under current klt (T1 items 2-4, 11 groundwork)
-- **Issue #13** (closed): Adopt sky130-riscv-soc's ratified CVE2 core pin (decision 0006 trigger met) (T1 item 1)
-
-### 2026-10-21
-
-- **PR #10**: Bump Repo Skills 0.24.3 -> 0.24.7
-
-### 2026-10-20
-
-- **PR #8**: feat: add PDK-free cocotb + Icarus verification harness skeleton
-- **Issue #4** (closed): Add a PDK-free cocotb + Icarus verification harness skeleton (T1 item 9)
-
-### 2026-10-17
-
-- **PR #9**: docs(spec): ratify target spec and record ASAP7 bring-up under klt
-- **Issue #3** (closed): Draft and ratify the target spec
-- **PR #2**: chore(loom): commit the Loom merge-driver .gitattributes
-- **PR #1**: chore(loom): Install Loom 0.19.1180

@@ -69,7 +69,14 @@ without the pinned Verilator 5.050.
 (gitignored, every download sha256- or commit-checked): riscv-arch-test, the
 Sail RISC-V golden model, the xPack RISC-V GCC, sv2v (the `spec/core.md` pin)
 and the hash-locked CVE2 closure. Nothing is installed on the host; network is
-needed on a cold start. Then `core/build_tests.py` compiles each program and runs
+needed on a cold start. The three RTL entry points (`run.sh --core` without
+`--gate`, `fv.sh`, `lockstep.sh`) invoke it as `core/setup.sh --rtl`, which
+skips the ASAP7 cell models only the gate-level run reads (#200): a cold RTL
+start neither downloads them nor can fail on that download. `paths.env` still
+carries the pin-derived cell metadata the gate run reads, in both modes and
+renamed into place as one file, so an RTL setup cannot disturb a gate run in
+the same checkout (`core/setup_test.sh`).
+Then `core/build_tests.py` compiles each program and runs
 it on Sail to get the **expected signature** (the DUT never produces its own
 reference), and `core/runner.py` (helpers shared with `core/fv.py` in `core/archtest_common.py`) converts the RTL, builds it with Icarus and runs
 one cocotb test per program (`core/test_archtest.py`): reset, run until the program
@@ -142,10 +149,17 @@ retirements) and then with one bit of that write-back flipped **in the
 observation path only** — the DUT is untouched — and requires the failure
 above, so an unrelated failure cannot satisfy it.
 
+Every simulation of a program compares against one Spike reference and one
+disassembly, prepared per program per invocation (`core/lockstep.py`, offline
+self-test `core/test_lockstep_driver.py`), so the control runs Spike once
+for its two runs and the full suite's report reuses the trace the longer
+program was compared against.
+
 This lane is deliberately a separate job, not part of `verification/run.sh`,
 its item 9 attestation, or CI (#204 allows documenting it as one): it needs
 the pinned Spike (a C++ build via `core/spike_setup.sh`, with dtc and Boost
-prerequisites) on top of the core-mode inputs. Measured on the sweep host
+prerequisites) on top of the core-mode inputs, from the same `setup.sh --rtl`
+cold start (it requests no cell model either). Measured on the sweep host
 (8 vCPU, spike prebuilt): full corpus 73 programs in ~100 s of simulation
 (plus ~30 s sv2v conversion + Icarus build), negative control ~15 s;
 `spike_setup.sh` is a one-time ~10 min build. Committed records:
@@ -162,6 +176,15 @@ is fabricated or measured.
 The negative control flips one expected word of the first program; the run
 must fail on exactly that — the same `negative_control_verdict` rule as the
 smoke control, so only a detected one-word signature mismatch exits 0.
+Because the control runs that one program only, its build stops at the first
+program in suite order (`I-add-01`): `build_tests.py --first-only` compiles
+one ELF and runs Sail once, into `<run dir>/tests/`. If that path resolves to
+the shared `verification/build/tests/` (for example, when `fv.sh` is given
+`verification/build` as its output directory), the control uses a fresh
+`control-tests-*` directory inside the run directory to preserve the full
+suite's manifest. The gate-level and `fv.sh` controls share
+this path (`core/archtest_common.py`; self-test:
+`core/build_tests_test.sh`).
 
 What it claims: RTL simulation of the converted source (not the gate-level
 netlist; see "Gate-level mode" below) matches Sail on the programs actually run, which are those listed in
@@ -209,7 +232,9 @@ Same programs, Sail signatures, `tb_core.v`, `test_archtest.py` and
 netlist `flow/core/records/2026-11-14/netlist.v` plus the ASAP7 7.5-track RVT
 functional cell Verilog (AO, OA, INVBUF, SIMPLE, SEQ groups) from
 `asap7sc7p5t_28` at the commit pinned in `spec/pdk-bringup.md`
-(`asap7_cells_*` in `tool-versions.txt`). `core/setup.sh` fetches the five files
+(`asap7_cells_*` in `tool-versions.txt`). `run.sh --core --gate` invokes
+`core/setup.sh` with no argument, the full set (where the RTL entry points pass
+`--rtl`), which fetches the five files
 into `verification/build/asap7-cells/` and aborts on a sha256 mismatch; the
 vendor files are used unmodified. The runner writes `record.json` (program
 count, failures, tool versions, netlist and model hashes) into the run dir.
@@ -261,7 +286,7 @@ verification/fv.sh --negative-control [OUT_DIR]  # flipped signature word; exit 
                                                  # report evidences that one-word mismatch
 ```
 
-Runs the same suite as core mode (same `setup.sh`, `build_tests.py`, sv2v conversion,
+Runs the same suite as core mode (same `setup.sh --rtl` cold start, `build_tests.py`, sv2v conversion,
 `tb_core.v` and `test_archtest.py`) through `klt functional-verification` from the pinned
 `klayout-tools` release (`klayout_tools` in `tool-versions.txt`, fetched by `uvx`, with the
 pinned cocotb). One klt request per program is written to `OUT_DIR/requests/`; the program

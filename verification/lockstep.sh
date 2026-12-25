@@ -46,33 +46,21 @@ check_version iverilog \
   "$(iverilog -V 2>/dev/null | sed -n '1s/.*version \([0-9][0-9.]*\).*/\1/p')"
 check_version python \
   "$(python3 -c 'import platform; print(platform.python_version())')"
-command -v iverilog >/dev/null || die "iverilog not found on PATH"
 
-"$HERE/core/setup.sh"
+# --rtl: lockstep.py builds only the converted RTL and tb_core.v, so its cold
+# start skips the ASAP7 cell models (#200).
+"$HERE/core/setup.sh" --rtl
 "$HERE/core/spike_setup.sh"
 
-# The verification venv run.sh builds (cocotb pin); same bootstrap, no install
-# on the host beyond that gitignored tree.
 VENV="$HERE/.venv"
-if [ ! -x "$VENV/bin/python" ]; then
-  python3 -m venv "$VENV"
-fi
-STAMP="$VENV/.requirements.sha"
-WANT="$(sha256sum "$HERE/requirements.txt" | cut -d ' ' -f1)"
-if [ "$(cat "$STAMP" 2>/dev/null || true)" != "$WANT" ]; then
-  "$VENV/bin/python" -m pip install --quiet --disable-pip-version-check -r "$HERE/requirements.txt"
-  echo "$WANT" > "$STAMP"
-fi
+setup_venv "$VENV" "$HERE/requirements.txt"
 
 OUT="${OUT:-$HERE/runs/lockstep-$(date -u +%Y%m%dT%H%M%SZ)-$$}"
 mkdir -p "$OUT"
 echo "run dir: $OUT"
 cd "$HERE/core"
 if [ "$NEGATIVE" = 1 ]; then
-  set +e
-  "$VENV/bin/python" -I lockstep.py "$OUT" --negative-control
-  rc=$?
-  set -e
+  rc=0; "$VENV/bin/python" -I lockstep.py "$OUT" --negative-control || rc=$?
   [ -f "$OUT/record.json" ] || die "lockstep.py wrote no record at $OUT/record.json (exit $rc); its output above is the real failure"
   leak_guard "$OUT/record.json"
   [ "$rc" = 0 ] || exit "$rc"
