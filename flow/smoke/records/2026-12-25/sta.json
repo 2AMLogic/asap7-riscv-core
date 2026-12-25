@@ -1,0 +1,409 @@
+{
+  "blackboxed_cells": [],
+  "clock_mode": "ideal",
+  "clock_targets": {
+    "clock_groups": [],
+    "clocks": [
+      {
+        "period_ns": 1.0,
+        "port": "clk"
+      }
+    ]
+  },
+  "clock_transition": {
+    "applied": false
+  },
+  "clock_uncertainty": {
+    "applied": false
+  },
+  "corners": [
+    {
+      "clock_propagation": null,
+      "clock_skew_ns": 0,
+      "constraint_completeness": {
+        "sample_limit": 20,
+        "status": "complete",
+        "unclocked_registers": {
+          "count": 0,
+          "reason": null,
+          "sample": [],
+          "status": "ok",
+          "truncated": false
+        },
+        "unconstrained_endpoints": {
+          "count": 0,
+          "reason": null,
+          "sample": [],
+          "status": "ok",
+          "truncated": false
+        }
+      },
+      "corner": "SS",
+      "deck": {
+        "content_hash": "sha256:cf540ef4cd2ac6a3e91167127f755b9bb0c32f4d2e3f3e0d736ea24512cfbb56",
+        "name": "asap7sc7p5t_28_R__SS",
+        "path": {
+          "path": null,
+          "scope": "external"
+        },
+        "released": false
+      },
+      "electrical_checks": null,
+      "engine_log": {
+        "container_id": null,
+        "directory": {
+          "path": null,
+          "scope": "external"
+        },
+        "invocation_id": "f9df5921c0fd44ffb7f80b844fccba0f",
+        "metadata_path": {
+          "path": null,
+          "scope": "external"
+        },
+        "metrics_path": {
+          "path": null,
+          "scope": "external"
+        },
+        "outcome": "exited",
+        "retention_errors": [],
+        "returncode": 0,
+        "script_name": "sta_counter_synth__SS.tcl",
+        "script_path": {
+          "path": null,
+          "scope": "external"
+        },
+        "script_sha256": "3f5f44b87e1046781553d98df94385e0575b48b5841276bb8a5f56cde09f698b",
+        "stderr_path": {
+          "path": null,
+          "scope": "external"
+        },
+        "stdout_path": {
+          "path": null,
+          "scope": "external"
+        }
+      },
+      "estimated_power_mw": 0.0218,
+      "fmax_mhz": 3053.2,
+      "hold_violation_count": 9,
+      "liberty_warnings": {
+        "by_code": {
+          "STA-1253": 0,
+          "STA-1311": 0
+        },
+        "count": 0,
+        "sample": [],
+        "sample_limit": 5,
+        "truncated": false
+      },
+      "power_basis": {
+        "activity": null,
+        "activity_source": "engine_default",
+        "duty": null,
+        "parasitics": "estimate_only"
+      },
+      "sdf": null,
+      "setup_violation_count": 0,
+      "spef_annotation": null,
+      "timing_status": "constrained",
+      "total_negative_hold_slack_ns": -0.22944,
+      "total_negative_slack_ns": 0,
+      "wire_load": {
+        "mode": null,
+        "mode_source": "none",
+        "model": null,
+        "model_source": "none"
+      },
+      "worst_hold_path": {
+        "check_type": "removal",
+        "consistent_with_aggregate": true,
+        "endpoint": "_54_/RESETN",
+        "engine_check_role": "removal",
+        "reason": null,
+        "slack_ns": -0.02825,
+        "startpoint": "rst_n",
+        "status": "ok"
+      },
+      "worst_hold_slack_ns": -0.02825,
+      "worst_paths_by_group": {
+        "hold": [
+          {
+            "check_type": "removal",
+            "endpoint": "_54_/RESETN",
+            "engine_check_role": "removal",
+            "slack_ns": -0.02825,
+            "startpoint": "rst_n"
+          },
+          {
+            "check_type": "hold",
+            "endpoint": "_54_/D",
+            "engine_check_role": "hold",
+            "slack_ns": -0.00346,
+            "startpoint": "en"
+          }
+        ],
+        "reason": null,
+        "setup": [
+          {
+            "check_type": "setup",
+            "endpoint": "_61_/D",
+            "engine_check_role": "setup",
+            "slack_ns": 0.67247,
+            "startpoint": "_55_/QN"
+          },
+          {
+            "check_type": "recovery",
+            "endpoint": "_54_/RESETN",
+            "engine_check_role": "recovery",
+            "slack_ns": 1.01583,
+            "startpoint": "rst_n"
+          }
+        ],
+        "status": "ok"
+      },
+      "worst_setup_path": {
+        "check_type": "setup",
+        "consistent_with_aggregate": true,
+        "endpoint": "_61_/D",
+        "engine_check_role": "setup",
+        "reason": null,
+        "slack_ns": 0.67247,
+        "startpoint": "_55_/QN",
+        "status": "ok"
+      },
+      "worst_slack_ns": 0.67248
+    },
+    {
+      "clock_propagation": null,
+      "clock_skew_ns": 0,
+      "constraint_completeness": {
+        "sample_limit": 20,
+        "status": "complete",
+        "unclocked_registers": {
+          "count": 0,
+          "reason": null,
+          "sample": [],
+          "status": "ok",
+          "truncated": false
+        },
+        "unconstrained_endpoints": {
+          "count": 0,
+          "reason": null,
+          "sample": [],
+          "status": "ok",
+          "truncated": false
+        }
+      },
+      "corner": "TT",
+      "deck": {
+        "content_hash": "sha256:e1dbe3c71a0399d0daa4534087f61cee0e9965341ad4a0c1e74da85030e43ecb",
+        "name": "asap7sc7p5t_28_R__TT",
+        "path": {
+          "path": null,
+          "scope": "external"
+        },
+        "released": false
+      },
+      "electrical_checks": null,
+      "engine_log": {
+        "container_id": null,
+        "directory": {
+          "path": null,
+          "scope": "external"
+        },
+        "invocation_id": "028e378c8233440bbd7167c7209eca99",
+        "metadata_path": {
+          "path": null,
+          "scope": "external"
+        },
+        "metrics_path": {
+          "path": null,
+          "scope": "external"
+        },
+        "outcome": "exited",
+        "retention_errors": [],
+        "returncode": 0,
+        "script_name": "sta_counter_synth__TT.tcl",
+        "script_path": {
+          "path": null,
+          "scope": "external"
+        },
+        "script_sha256": "19ba7e547a4bba5e9523e5fba9281306ad0943b302dde38239a6c51019a379ed",
+        "stderr_path": {
+          "path": null,
+          "scope": "external"
+        },
+        "stdout_path": {
+          "path": null,
+          "scope": "external"
+        }
+      },
+      "estimated_power_mw": 0.0278,
+      "fmax_mhz": 4579.87,
+      "hold_violation_count": 9,
+      "liberty_warnings": {
+        "by_code": {
+          "STA-1253": 0,
+          "STA-1311": 0
+        },
+        "count": 0,
+        "sample": [],
+        "sample_limit": 5,
+        "truncated": false
+      },
+      "power_basis": {
+        "activity": null,
+        "activity_source": "engine_default",
+        "duty": null,
+        "parasitics": "estimate_only"
+      },
+      "sdf": null,
+      "setup_violation_count": 0,
+      "spef_annotation": null,
+      "timing_status": "constrained",
+      "total_negative_hold_slack_ns": -0.1702,
+      "total_negative_slack_ns": 0,
+      "wire_load": {
+        "mode": null,
+        "mode_source": "none",
+        "model": null,
+        "model_source": "none"
+      },
+      "worst_hold_path": {
+        "check_type": "removal",
+        "consistent_with_aggregate": true,
+        "endpoint": "_54_/RESETN",
+        "engine_check_role": "removal",
+        "reason": null,
+        "slack_ns": -0.02116,
+        "startpoint": "rst_n",
+        "status": "ok"
+      },
+      "worst_hold_slack_ns": -0.02116,
+      "worst_paths_by_group": {
+        "hold": [
+          {
+            "check_type": "removal",
+            "endpoint": "_54_/RESETN",
+            "engine_check_role": "removal",
+            "slack_ns": -0.02116,
+            "startpoint": "rst_n"
+          },
+          {
+            "check_type": "hold",
+            "endpoint": "_54_/D",
+            "engine_check_role": "hold",
+            "slack_ns": -0.0009,
+            "startpoint": "en"
+          }
+        ],
+        "reason": null,
+        "setup": [
+          {
+            "check_type": "setup",
+            "endpoint": "_61_/D",
+            "engine_check_role": "setup",
+            "slack_ns": 0.78165,
+            "startpoint": "_55_/QN"
+          },
+          {
+            "check_type": "recovery",
+            "endpoint": "_54_/RESETN",
+            "engine_check_role": "recovery",
+            "slack_ns": 1.01145,
+            "startpoint": "rst_n"
+          }
+        ],
+        "status": "ok"
+      },
+      "worst_setup_path": {
+        "check_type": "setup",
+        "consistent_with_aggregate": true,
+        "endpoint": "_61_/D",
+        "engine_check_role": "setup",
+        "reason": null,
+        "slack_ns": 0.78165,
+        "startpoint": "_55_/QN",
+        "status": "ok"
+      },
+      "worst_slack_ns": 0.78165
+    }
+  ],
+  "def_path": null,
+  "engine": "openroad",
+  "engine_version": "26Q3-1510-g6cb3f2b704",
+  "geometry_source": "netlist_estimate",
+  "hdl_toplevel": "counter",
+  "macros": [],
+  "provenance": {
+    "deck": null,
+    "input": {
+      "content_hash": "sha256:9c43663a2062b77ba61b3ea3d9bfa48710b16a3187262b6f66d245865c2880f3",
+      "role": "netlist"
+    },
+    "klayout_version": "0.30.14",
+    "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+    "klt_reinstall_spec": "klayout-tools==0.10.0",
+    "klt_version": "0.10.0",
+    "pdk": {
+      "install": null,
+      "name": "asap7",
+      "source": "--pdk-root flag",
+      "store_layout": "flat",
+      "version": null
+    }
+  },
+  "schema_version": 2,
+  "smoke": {
+    "corners": {
+      "SS": "setup corner, 0.63 V / 100 C",
+      "TT": "reference, 0.7 V / 25 C"
+    },
+    "exit_code": 0,
+    "geometry": "netlist_estimate: the synthesized netlist with an ideal clock and no placement, routing or wire load. This is NOT a post-route figure.",
+    "input": "counter synthesized netlist, RVT, SS and TT; predicted, not a design claim",
+    "klayout_tools_issues": [],
+    "klt_build": {
+      "ref": "klayout-tools==0.10.0",
+      "role": "pinned",
+      "version": "klt 0.10.0"
+    },
+    "liberty": {
+      "SS": {
+        "merged_sha256": "sha256:cf540ef4cd2ac6a3e91167127f755b9bb0c32f4d2e3f3e0d736ea24512cfbb56",
+        "source_files": [
+          "asap7sc7p5t_AO_RVT_SS_nldm_211120.lib",
+          "asap7sc7p5t_INVBUF_RVT_SS_nldm_220122.lib",
+          "asap7sc7p5t_OA_RVT_SS_nldm_211120.lib",
+          "asap7sc7p5t_SEQ_RVT_SS_nldm_220123.lib",
+          "asap7sc7p5t_SIMPLE_RVT_SS_nldm_211120.lib"
+        ]
+      },
+      "TT": {
+        "merged_sha256": "sha256:e1dbe3c71a0399d0daa4534087f61cee0e9965341ad4a0c1e74da85030e43ecb",
+        "source_files": [
+          "asap7sc7p5t_AO_RVT_TT_nldm_211120.lib",
+          "asap7sc7p5t_INVBUF_RVT_TT_nldm_220122.lib",
+          "asap7sc7p5t_OA_RVT_TT_nldm_211120.lib",
+          "asap7sc7p5t_SEQ_RVT_TT_nldm_220123.lib",
+          "asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib"
+        ]
+      }
+    },
+    "note": "Two corners from one request; the file lists name every Liberty source.",
+    "predicted": true,
+    "run_state": "ran",
+    "step": "sta",
+    "timing_units": "Setup and hold slacks are in ns. Aggregate and path slacks use the same units with the 1 ps Liberty time unit. Decision 0002 defers the FF corner."
+  },
+  "spef_path": null,
+  "status": "ok",
+  "timing_derate": {
+    "applied": false
+  },
+  "verilog_path": {
+    "path": null,
+    "scope": "external"
+  },
+  "wire_load_mode": null,
+  "wire_load_model": null
+}
