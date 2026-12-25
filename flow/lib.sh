@@ -40,6 +40,8 @@
 #                                        write <dest>
 #   record_leak_guard <record-dir>       die if any *.json in <dir> -- plus tool-versions.txt, when
 #                                        present -- names a host path; fails closed on no *.json
+#   openroad_version                     `openroad -version` stdout; dies unless it is one
+#                                        version-shaped line
 #   sha <file>                           first hex field of the file's sha256sum
 #   synth_netlist <workdir> <toplevel>   newest <toplevel>_synth.v under <workdir>/.klt/synthesize,
 #                                        or nothing
@@ -71,6 +73,16 @@
 #                                        reference needs only the netlist and top.
 
 die() { echo "$(basename "$0"): $*" >&2; exit "${2:-2}"; }
+
+# stdout only: a containerised openroad on a cold image cache reports its pull
+# on stderr, and that noise must never reach an append-only record.
+openroad_version() {
+  local v
+  v="$(openroad -version 2>/dev/null)" || die "openroad -version failed" 1
+  v="${v%"${v##*[![:space:]]}"}"  # openroad ends the line with a blank
+  [[ "$v" =~ ^v?[0-9][0-9A-Za-z.+_-]*$ ]] || die "openroad -version did not print a version: ${v:0:200}" 1
+  printf '%s\n' "$v"
+}
 
 spec_sha() {  # first 40-hex sha on the first row of pdk-bringup.md starting with "| $1"
   local v

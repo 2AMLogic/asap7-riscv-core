@@ -217,9 +217,10 @@ PDKARGS=(--pdk asap7 --pdk-root "$ROOT")
 # Shared head rows from flow/lib.sh (one provenance vocabulary, shared with
 # flow/core/synth.sh), then this driver's own rows.
 CDL="$ASAP7/asap7sc7p5t_28/CDL/LVS/asap7sc7p5t_28_R.cdl"
+V_OPENROAD="$(openroad_version)" || exit 1
 {
   provenance_rows flow/smoke/run.sh "$V_PIN"
-  echo "openroad:     $(openroad -version 2>&1 | head -1)"
+  echo "openroad:     $V_OPENROAD"
   echo "asap7_pdk_r1p7: $PIN_PDK"
   echo "pinned_drc_deck: $PIN_DECK"
   echo "tech_lef_source:  sha256:$(sha "$TECH_SRC")"

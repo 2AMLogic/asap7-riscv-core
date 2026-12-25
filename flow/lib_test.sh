@@ -1175,5 +1175,36 @@ eq "no-template input: merges cleanly" "0" "$mrc"
 eq "no-template input: the first header's template survives" "1" \
   "$(grep -c 'lu_table_template *(delay_template_7x7_x1)' "$MRG/ad.lib")"
 
+# Unquoted values are content too: breakpoints that differ outside any string
+# literal are refused, while layout (line continuations included) and quoting of
+# the template name are not.
+mtpl() {  # <file> <cell> <template-name> <index-line>
+  printf 'library (g) {\n  lu_table_template (%s) {\n    variable_1 : input_net_transition;\n    %b\n  }\n  cell (%s) {\n    area : 1;\n  }\n}\n' \
+    "$3" "$4" "$2" >"$1"
+}
+mtpl "$MRG/u1.lib" CELL_U1 t1 'index_1 (0.1, 0.2);'
+mtpl "$MRG/u2.lib" CELL_U2 t1 'index_1 (9.9, 8.8);'
+mtpl "$MRG/u3.lib" CELL_U3 '"t1"' 'index_1 (0.1,\\\n      0.2);'
+mrc_merge "$MRG/u12.lib" merged5 "$MRG/u1.lib" "$MRG/u2.lib"
+if [[ $mrc -ne 0 && ! -e "$MRG/u12.lib" ]] && grep -qF "'t1'" <<<"$mout"; then
+  ok "conflict: differing unquoted index values are refused"
+else
+  no "conflict: unquoted values: rc=$mrc out='$mout'"
+fi
+mrc_merge "$MRG/u13.lib" merged6 "$MRG/u1.lib" "$MRG/u3.lib"
+eq "duplicate: reflowed, quoted-name template is accepted" "0" "$mrc"
+eq "duplicate: the quoted-name template is not emitted twice" "1" \
+  "$(grep -c 'lu_table_template' "$MRG/u13.lib")"
+
+# openroad_version: only a version-shaped stdout reaches a record. A cold
+# container cache reports its image pull on stderr ahead of the version.
+ver="$(openroad() { echo "Unable to find image locally" >&2; echo "26Q3-1-gabc "; }; openroad_version)"
+eq "openroad_version: pull noise on stderr is not captured" "26Q3-1-gabc" "$ver"
+if (openroad() { echo "Unable to find image locally"; }; openroad_version) >/dev/null 2>&1; then
+  no "openroad_version: a non-version line was accepted"
+else
+  ok "openroad_version: a non-version line is refused"
+fi
+
 echo
 test_summary flow/lib_test.sh

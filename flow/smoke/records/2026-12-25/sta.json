@@ -50,12 +50,12 @@
       },
       "electrical_checks": null,
       "engine_log": {
-        "container_id": "0d446060bdc515a34846e269953f3db0b87e51c573f25db795cef0ee7071a304",
+        "container_id": null,
         "directory": {
           "path": null,
           "scope": "external"
         },
-        "invocation_id": "d3f6a03fae64482791d7aad8c272b3a1",
+        "invocation_id": "f9df5921c0fd44ffb7f80b844fccba0f",
         "metadata_path": {
           "path": null,
           "scope": "external"
@@ -72,7 +72,7 @@
           "path": null,
           "scope": "external"
         },
-        "script_sha256": "c29da2d8eafde217e0567cae90875d1f7acae21a3d4ffba658a5dfada4700f3f",
+        "script_sha256": "3f5f44b87e1046781553d98df94385e0575b48b5841276bb8a5f56cde09f698b",
         "stderr_path": {
           "path": null,
           "scope": "external"
@@ -205,12 +205,12 @@
       },
       "electrical_checks": null,
       "engine_log": {
-        "container_id": "b9432c37bc51610b5b9a0d94466884da5bf83d4f5fea452116867196ccac740c",
+        "container_id": null,
         "directory": {
           "path": null,
           "scope": "external"
         },
-        "invocation_id": "b4f814017bb64db594000c41d88e2018",
+        "invocation_id": "028e378c8233440bbd7167c7209eca99",
         "metadata_path": {
           "path": null,
           "scope": "external"
@@ -227,7 +227,7 @@
           "path": null,
           "scope": "external"
         },
-        "script_sha256": "fb59860c1c37431b1f54e562ee94a060a0cd0ba79daefc588633d8d3ded91fd5",
+        "script_sha256": "19ba7e547a4bba5e9523e5fba9281306ad0943b302dde38239a6c51019a379ed",
         "stderr_path": {
           "path": null,
           "scope": "external"

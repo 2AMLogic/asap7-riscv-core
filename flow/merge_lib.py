@@ -23,7 +23,10 @@ import re
 import sys
 
 TEMPLATE_KINDS = ("lu_table_template", "power_lut_template")
-IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+# A run of anything that is not whitespace, punctuation, a quote or a comment
+# opener: identifiers and unquoted numbers alike.
+WORD = re.compile(r'(?:[^\s"{}(),:;\\/]|/(?!\*))+')
+CONTINUATION = re.compile(r"\\\r?\n")
 
 
 def die(msg):
@@ -32,13 +35,16 @@ def die(msg):
 
 
 def _tokens(text):
-    """Yield (token, start, end) for identifiers, string literals, braces and
-    parens; comments are skipped whole, every other character alone."""
+    """Yield (token, start, end) for words, string literals and punctuation.
+    Only whitespace, comments and backslash line continuations are dropped, so
+    two groups with equal token lists differ in layout alone."""
     i, n = 0, len(text)
     while i < n:
         c = text[i]
-        if c in " \t\r\n":
+        if c.isspace():
             i += 1
+        elif c == "\\" and (cont := CONTINUATION.match(text, i)):
+            i = cont.end()
         elif c == '"':
             j = i + 1
             while j < n and text[j] != '"':
@@ -53,18 +59,14 @@ def _tokens(text):
                 die("unterminated comment in a header")
             i = j + 2
         else:
-            m = IDENT.match(text, i)
-            if m:
-                yield m.group(), m.start(), m.end()
-                i = m.end()
-            else:
-                if c in "{}()":
-                    yield c, i, i + 1
-                i += 1
+            m = WORD.match(text, i)
+            end = m.end() if m else i + 1
+            yield text[i:end], i, end
+            i = end
 
 
 def _templates(header):
-    """The header's top-level template groups as [(name, group text)]."""
+    """The header's top-level template groups as [(name, normalized, group text)]."""
     toks = list(_tokens(header))
     found, k, depth = [], 0, 0
     while k < len(toks):
@@ -93,7 +95,11 @@ def _templates(header):
                 j += 1
             if j == len(toks):
                 die("unbalanced braces in a %s group" % tok)
-            found.append((toks[k + 2][0], header[pos : toks[j][2]]))
+            # `("t1")` and `(t1)` name the same template.
+            tname = toks[k + 2][0].strip('"')
+            words = [t for t, _, _ in toks[k : j + 1]]
+            words[2] = tname
+            found.append((tname, " ".join(words), header[pos : toks[j][2]]))
             k = j + 1
             continue
         k += 1
@@ -111,8 +117,7 @@ def main():
         m = re.search(r"^\s*cell\s*\(", t, re.M)
         if not m:
             die("%s defines no cell" % f)
-        for tname, raw in _templates(t[: m.start()]):
-            norm = " ".join(tok for tok, _, _ in _tokens(raw))
+        for tname, norm, raw in _templates(t[: m.start()]):
             known = seen.get(tname)
             if known is None:
                 seen[tname] = (norm, raw, f)

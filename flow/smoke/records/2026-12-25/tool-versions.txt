@@ -2,11 +2,11 @@
 klt:          klt 0.10.0  (klayout-tools==0.10.0)
 yosys:        Yosys 0.67+post (git sha1 b8e7da6f40ae8f552c116bf6c359b07c6533e159, Release, GNU /usr/bin/c++ 13.3.0)
 python:       Python 3.12.3
-uv:           uvx 0.13.5 (x86_64-unknown-linux-gnu)
+uv:           uvx 0.13.9 (x86_64-unknown-linux-gnu)
 py7zr:        1.1.5
 asap7:        d24f8b857ff74cf5b21ab18a7e1b11a3954c449b
 asap7sc7p5t_28: f970bd3c3292b79ae4d022a3ec80533534614066
-openroad:     Unable to find image 'openroad/orfs@sha256:bb7f31697fb8466ab61852fc796376cc16d9df38f762ccb733218b8a5e55824b' locally
+openroad:     26Q3-1510-g6cb3f2b704
 asap7_pdk_r1p7: 58d72c9d291e186a77468586ab0c43d8a21eda6a
 pinned_drc_deck: sha256:82a03bffe81e6335038cf687333983dde090d4c262f72bc64d4dde7345dddd9f
 tech_lef_source:  sha256:830a032810b054d0dc24601c3f57c86073469e6c9cfb0314b2c82eb335b021d2
