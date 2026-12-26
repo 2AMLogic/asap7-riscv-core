@@ -707,6 +707,37 @@ eq "the wrappers come out of the driver" "mkrecord not_run step usable" \
   "$(grep -oE '^[a-z_]+\(\) \{' "$SM/fns.sh" | sed 's/() {//' | sort | tr '\n' ' ' | sed 's/ $//')"
 ok_if "and so does the embedded assembler" grep -q '^import json, os, sys$' "$SM/mkrecord.py"
 
+# Exercise the driver between its two overlay calls. Dangling source symlinks
+# supply real basenames but make any attempt to reopen their contents fail.
+LIB_FIXTURE="$SM/liberty"
+mkdir -p "$LIB_FIXTURE/pdk/lib/7z"
+for corner in SS TT; do
+  printf 'merged %s\n' "$corner" >"$LIB_FIXTURE/pdk/lib/fixture_$corner.lib"
+  for group in SEQ OR INV BUF AND; do
+    ln -s missing "$LIB_FIXTURE/pdk/lib/7z/${group}_RVT_${corner}_nldm_1.lib"
+  done
+done
+sed -n '/^build_liberty_overlay /,/^stage_physical_overlay /p' "$SELF_REPO/flow/smoke/run.sh" | sed '1d;$d' >"$LIB_FIXTURE/summary.sh"
+ROOT="$LIB_FIXTURE/pdk" CELL_LIB=fixture SCRATCH="$LIB_FIXTURE" LIBDIR="$LIB_FIXTURE/archives" \
+  bash -eu -c 'source "$1"; printf "%s\n" "$LIB_SUMMARY"' _ "$LIB_FIXTURE/summary.sh" >"$LIB_FIXTURE/summary.json"
+ok_if "smoke Liberty summary lists sorted basenames and hashes only the two merged libraries" \
+  python3 -I - "$LIB_FIXTURE/summary.json" <<'PY'
+import hashlib
+import json
+import sys
+
+with open(sys.argv[1]) as f:
+    summary = json.load(f)
+expected = {}
+for corner in ("SS", "TT"):
+    expected[corner] = {
+        "source_files": [f"{group}_RVT_{corner}_nldm_1.lib" for group in ("AND", "BUF", "INV", "OR", "SEQ")],
+        "merged_sha256": "sha256:" + hashlib.sha256(f"merged {corner}\n".encode()).hexdigest(),
+    }
+assert summary == expected, summary
+PY
+ok_if "smoke Liberty summary leaves no intermediate liberty.json" test ! -e "$LIB_FIXTURE/liberty.json"
+
 mkdir -p "$SM/bin" "$SM/work"
 cat >"$SM/klt-stub" <<'K'
 #!/usr/bin/env bash
