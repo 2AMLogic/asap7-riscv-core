@@ -9,6 +9,18 @@ triage role. Newest first.
 
 ## Entries
 
+### 2026-12-26
+
+- **PR #413**: perf(flow): hash only merged Liberty files for smoke records
+- **PR #439**: chore(loom): resync installed Loom to v0.20.186
+- **Issue #256** (closed): Remove discarded per-file Liberty hashes from smoke record generation
+
+### 2026-12-25
+
+- **PR #243**: fix(flow): union Liberty header template groups across merged inputs
+- **PR #438**: chore(loom): resync installed Loom to v0.20.184
+- **Issue #241** (closed): flow/merge_lib.py drops appended groups' table templates: merged Liberty loses SEQ delay tables, sta reports incomplete constraints
+
 ### 2026-12-24
 
 - **PR #435**: Bump Repo Skills 0.29.20 -> 0.29.29
