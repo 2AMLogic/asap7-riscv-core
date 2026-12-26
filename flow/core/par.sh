@@ -19,10 +19,10 @@
 # The request inherits the smoke flow's verified grid settings (PR #234's
 # flow/smoke/records/2026-11-21): floorplan.tracks offsets at the deck grid
 # origin (M4/M5 0.012, M6/M7 0.016; klayout-tools #4493) and the explicit
-# on-grid PDN strap recipe instead of power.preset (the pinned klt's
-# asap7sc7p5t preset is keyed to the unflavoured asap7sc7p5t_28 library and
-# rejects this flow's RVT overlay key asap7sc7p5t_28_R, klayout-tools
-# #7001): M5 0.216 um wide so the tech LEF's wide-V4 bar
+# on-grid PDN strap recipe. At klt 0.10.0 the asap7sc7p5t preset accepts
+# the RVT key asap7sc7p5t_28_R (#7001) and builds a PDN. The counter's
+# pinned deck reported 8 markers with explicit straps and 20 with the preset
+# (decision 0022). The explicit straps use M5 0.216 um wide so the tech LEF's wide-V4 bar
 # (VIARULE M5_M4widePWR0p864) applies, pitches that are multiples of the
 # layer pitch (0.048 M5 / 0.064 M6), strap centres on the deck's edge grid
 # (12 nm mod 24 for M5, 16 nm mod 32 for M6, measured against the core
@@ -80,6 +80,8 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "$REPO/flow/lib.sh"
 # shellcheck source=flow/core/record_publish.sh
 source "$REPO/flow/core/record_publish.sh"
+# shellcheck source=flow/core/committed_gds.sh
+source "$REPO/flow/core/committed_gds.sh"
 TOP=cve2_rv32imc_wrapper
 CELL_LIB=asap7sc7p5t_28_R
 GDS_OUT="$REPO/layout/cve2_top.gds"
@@ -167,8 +169,7 @@ fi
 # tree is never consulted, so an untracked or edited netlist cannot become the
 # routed input, and the bytes hashed for the records are the bytes the router
 # receives (a pristine copy is hashed; the router gets a second copy).
-NETLIST_SRC="$(git -C "$REPO" ls-tree -r --name-only "$INPUT_REV" -- flow/core/records/ \
-  | grep -E '^flow/core/records/[^/]+/netlist\.v$' | LC_ALL=C sort | tail -n 1)" || true
+NETLIST_SRC="$(committed_record_path "$INPUT_REV" netlist.v)"
 [[ -n "$NETLIST_SRC" ]] \
   || die "no committed netlist to place: no flow/core/records/<date>/netlist.v at HEAD"
 W="$SCRATCH/work"; mkdir -p "$W"
@@ -189,25 +190,17 @@ NETLIST_SHA="$(sha "$NETLIST_IN")"
 # committed par.json at all (first run) there is no pin and behaviour is
 # unchanged. Record mode never passes this gate: it is how a moved input is
 # re-pinned, routing the newest netlist and writing the record that pins it.
+# The record is selected by the shared lookup (flow/core/committed_gds.sh),
+# the same one drc.sh and lvs.sh bind their evidence to, and its pins are
+# read by the shared reader there, the same one decodes them for both
+# checkers. Only the netlist pins are asked for: a record may pin its input
+# without a GDS digest, which is the checkers' concern. An empty pin is read
+# as empty and falls to the digest comparison below.
 if [[ $CHECK == 1 ]]; then
-  PIN_PAR="$(git -C "$REPO" ls-tree -r --name-only "$INPUT_REV" -- flow/core/records/ \
-    | grep -E '^flow/core/records/[^/]+/par\.json$' | LC_ALL=C sort | tail -n 1)" || true
+  PIN_PAR="$(committed_record_path "$INPUT_REV" par.json)"
   if [[ -n "$PIN_PAR" ]]; then
-    if ! PIN_ROW="$(python3 -I - "$REPO" "$INPUT_REV" "$PIN_PAR" <<'PY'
-import json, subprocess, sys
-repo, rev, path = sys.argv[1:4]
-blob = subprocess.run(["git", "-C", repo, "cat-file", "blob", f"{rev}:{path}"],
-                      check=True, capture_output=True).stdout
-try:
-    pin = json.loads(blob)["core_flow"]["input_netlist"]
-    print(f"{pin['path']}\t{pin['sha256']}")
-except Exception as e:
-    sys.exit(f"cannot read core_flow.input_netlist from {path}: {e}")
-PY
-)"; then
-      die "--check cannot read the input pin: $PIN_PAR at ${INPUT_REV:0:12} has no readable core_flow.input_netlist (a committed par.json without it is a broken record)" 1
-    fi
-    IFS=$'\t' read -r PIN_NL_PATH PIN_NL_SHA <<<"$PIN_ROW"
+    read_committed_pins --replay "$INPUT_REV" "$PIN_PAR" PIN_NL_PATH=input_netlist.path PIN_NL_SHA=input_netlist.sha256 \
+      || die "--check cannot read the input pin: $PIN_PAR at ${INPUT_REV:0:12} has no readable core_flow.input_netlist (a committed par.json without it is a broken record)" 1
     if [[ "$PIN_NL_SHA" != "$NETLIST_SHA" ]]; then
       die "--check input pin mismatch: HEAD selects $NETLIST_SRC (sha256:$NETLIST_SHA) but the newest committed record $PIN_PAR pins $PIN_NL_PATH (sha256:$PIN_NL_SHA); rerun without --check to write the record that re-pins the new input" 1
     fi
@@ -217,24 +210,15 @@ cp "$NETLIST_IN" "$W/${TOP}_synth.v"
 
 # ---- PDK overlay in scratch (the checkout is read only) ------------------
 # The same overlay the smoke flow builds (flow/smoke/run.sh): merged RVT SS
-# Liberty, the cell LEF/GDS and tech LEF copied unmodified (OpenROAD rejects
-# a symlinked LEF, ORD-0001), and the pinned PDK's own asap7_fromAPR.layermap
-# as the KLayout layer map for the DEF->GDS merge.
+# Liberty, then the physical half through the one staging both routing drivers
+# share (stage_physical_overlay, flow/lib.sh) -- the cell LEF/GDS and tech LEF
+# copied unmodified (OpenROAD rejects a symlinked LEF, ORD-0001) and the
+# pinned PDK's own asap7_fromAPR.layermap as the KLayout layer map for the
+# DEF->GDS merge. The stager also names the four sources that the
+# tool-versions.txt rows below hash.
 ROOT="$SCRATCH/pdk"; mkdir -p "$ROOT"
 build_liberty_overlay "$ASAP7" "$ROOT" "$CELL_LIB" SS
-mkdir -p "$ROOT/libs/$CELL_LIB/lef" "$ROOT/libs/$CELL_LIB/techlef" "$ROOT/libs/$CELL_LIB/gds"
-cp "$ASAP7/asap7sc7p5t_28/LEF/asap7sc7p5t_28_R_1x_220121a.lef" "$ROOT/libs/$CELL_LIB/lef/$CELL_LIB.lef"
-cp "$ASAP7/asap7sc7p5t_28/GDS/asap7sc7p5t_28_R_220121a.gds" "$ROOT/libs/$CELL_LIB/gds/$CELL_LIB.gds"
-TECH_SRC="$ASAP7/asap7sc7p5t_28/techlef_misc/asap7_tech_1x_201209.lef"
-cp "$TECH_SRC" "$ROOT/libs/$CELL_LIB/techlef/${CELL_LIB}__nom.tlef"
-LAYERMAP_SRC="$ASAP7/asap7_pdk_r1p7/cdslib/asap7_TechLib_10/asap7_fromAPR.layermap"
-mkdir -p "$ROOT/klayout/tech"
-cp "$LAYERMAP_SRC" "$ROOT/klayout/tech/asap7.map"
-python3 -I - "$ROOT/klt-pdk.json" <<'PY3'
-import json, sys
-d = json.load(open(sys.argv[1])); d["assets"]["klayout"] = "klayout"
-json.dump(d, open(sys.argv[1], "w"), indent=1); open(sys.argv[1], "a").write("\n")
-PY3
+stage_physical_overlay "$ASAP7" "$ROOT" "$CELL_LIB"
 PDKARGS=(--pdk asap7 --pdk-root "$ROOT")
 
 # ---- the request ----------------------------------------------------------
@@ -414,8 +398,8 @@ KLT_V="$("${KLT[@]}" version 2>&1 | head -1 || true)"
   echo "asap7_pdk_r1p7: $PIN_PDK"
   echo "tech_lef_source:  sha256:$(sha "$TECH_SRC")"
   echo "layer_map:    sha256:$(sha "$LAYERMAP_SRC")  (asap7_pdk_r1p7 cdslib/asap7_TechLib_10/asap7_fromAPR.layermap)"
-  echo "cell_lef:     sha256:$(sha "$ASAP7/asap7sc7p5t_28/LEF/asap7sc7p5t_28_R_1x_220121a.lef")"
-  echo "cell_gds:     sha256:$(sha "$ASAP7/asap7sc7p5t_28/GDS/asap7sc7p5t_28_R_220121a.gds")"
+  echo "cell_lef:     sha256:$(sha "$CELL_LEF_SRC")"
+  echo "cell_gds:     sha256:$(sha "$CELL_GDS_SRC")"
   echo "liberty_corner: RVT SS (merged)  sha256:$(sha "$ROOT/lib/${CELL_LIB}_SS.lib")"
   echo "input_netlist: $NETLIST_SRC  sha256:$NETLIST_SHA  (blob at HEAD ${INPUT_REV:0:12})"
   echo "gds:          layout/cve2_top.gds  sha256:$GDS_SHA"

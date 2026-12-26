@@ -51,7 +51,7 @@ cat >"$BIN/stub-klt" <<'STUB'
 #!/usr/bin/env bash
 set -euo pipefail
 if [[ "${1:-}" == "version" ]]; then
-  echo "klt 0.9.0"
+  echo "klt 0.10.0"
   exit 0
 fi
 if [[ "${1:-}" == "lvs" ]]; then
@@ -107,7 +107,7 @@ report = {
         "deck": {"content_hash": env.get("STUB_DECK", "sha256:" + env["STUB_DECK_SHA"]),
                  "name": "asap7", "released": True},
         "input": {"content_hash": "sha256:" + sha(req["layout"]["file"]), "role": "layout"},
-        "klt_version": "0.9.0",
+        "klt_version": "0.10.0",
         "pin_order_sources": [{"path": p, "cells": 208}
                               for p in req["reference"].get("pin_order_files", [])],
     },
@@ -157,7 +157,7 @@ EOF
 # hash alone, and the report is validated against that hash.
 DECK_SHA="$(printf 'fixture asap7 extraction deck\n' | sha256sum | cut -d' ' -f1)"
 cat >"$FX/spec/core.md" <<EOF
-- \`klt\`: release \`klayout-tools==0.9.0\` is the pinned release for DRC, LVS and the smoke flow.
+- \`klt\`: release \`klayout-tools==0.10.0\` is the pinned release for DRC, LVS and the smoke flow.
 - **"LVS clean" means:** \`klt lvs\` status \`match\`, with the layout hash,
   reference hash and deck hash recorded, the report's \`provenance.deck.content_hash\`
   equal to the pinned LVS deck hash:
@@ -271,7 +271,8 @@ FX_REV="$(git -C "$FX" rev-parse HEAD)"
 expect_refusal "$W/nopinnl.err" 1 "a par record without core_flow.input_netlist refuses (exit 1)" \
   "the broken-record refusal names both pins and the record" \
   "cannot read core_flow.gds.sha256 and core_flow.input_netlist from flow/core/records/2026-11-22/par.json at ${FX_REV:0:12} (a committed par.json without them is a broken record)" \
-  run_lvs
+  STUB_REQ_COPY="$W/nopinnl.req" run_lvs
+ok_if "the broken-record refusal comes before klt lvs runs" test ! -e "$W/nopinnl.req"
 
 cat >"$FX/flow/core/records/2026-11-22/par.json" <<EOF
 {"core_flow":{"gds":{"path":"layout/cve2_top.gds","sha256":"$GDS_SHA"},
@@ -434,5 +435,29 @@ contract_run() {  # <date> <log>: the fixture driver with a matching report, for
 # shellcheck source=flow/core/record_publish_contract.sh
 source "$REPO/flow/core/record_publish_contract.sh"
 record_publish_contract contract_run lvs.json "$FX/flow/core/records"
+
+# Compare a committed pin and a bundle that carry the same input path and
+# digest, including path characters that are also whitespace separators.
+for pin_label in tab newline; do
+  case "$pin_label" in
+    tab) netlist_label=$'2026-12-10\ttapeout' ;;
+    newline) netlist_label=$'2026-12-11\ntapeout' ;;
+  esac
+  NL_PATH="flow/core/records/$netlist_label/netlist.v"
+  par_record=flow/core/records/2026-11-22/par.json
+  python3 -I - "$GDS_SHA" "$NL_PATH" "$NL_SHA" >"$FX/$par_record" <<'PY'
+import json, sys
+
+gds_sha, nl_path, nl_sha = sys.argv[1:]
+print(json.dumps({"core_flow": {
+    "gds": {"sha256": gds_sha},
+    "input_netlist": {"path": nl_path, "sha256": nl_sha},
+}}))
+PY
+  fx_commit "commit par record pinning a path containing a $pin_label" "$par_record"
+  manifest
+  expect_run "$W/lvs-$pin_label.err" 0 "LVS accepts matching pins with a $pin_label in the input path" \
+    FXDATE="2026-12-20-$pin_label" run_lvs
+done
 
 test_summary flow/core/lvs_test.sh

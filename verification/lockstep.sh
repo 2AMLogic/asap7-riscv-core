@@ -47,7 +47,9 @@ check_version iverilog \
 check_version python \
   "$(python3 -c 'import platform; print(platform.python_version())')"
 
-"$HERE/core/setup.sh"
+# --rtl: lockstep.py builds only the converted RTL and tb_core.v, so its cold
+# start skips the ASAP7 cell models (#200).
+"$HERE/core/setup.sh" --rtl
 "$HERE/core/spike_setup.sh"
 
 VENV="$HERE/.venv"

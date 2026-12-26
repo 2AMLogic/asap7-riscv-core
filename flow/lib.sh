@@ -25,7 +25,7 @@
 #   spec_sha <row-label>                 first 40-hex sha on the pdk-bringup.md row starting "| <label>"
 #   spec_pin <label> <regex> [after]     first <regex> match on the first spec/core.md line containing
 #                                        the literal <label>, or within <after> lines below it
-#   spec_klt_pin                         the flow's klt pin from spec/core.md (e.g. klayout-tools==0.9.0)
+#   spec_klt_pin                         the flow's klt pin from spec/core.md (e.g. klayout-tools==0.10.0)
 #   klt_cmd <klt-pin>                    sets the KLT array to the pinned klt, KLT_CMD overriding it
 #   check_pin <dir> <want-sha> <label>   refuse a checkout that is not at the pin
 #   setup_scratch <name>                 sets SCRATCH (mktemp) and removes it on exit unless KEEP_SCRATCH=1
@@ -36,9 +36,12 @@
 #                                        when none does
 #   record_write <dest> --scratch <dir> [--asap7 <dir>] [--routed-export <dir>] --repo <dir> --home <dir>
 #                                        redact host paths on stdin JSON in flow/record_lib.py's
-#                                        canonical order and write <dest>
+#                                        canonical order, the tool-binary field included, and
+#                                        write <dest>
 #   record_leak_guard <record-dir>       die if any *.json in <dir> -- plus tool-versions.txt, when
 #                                        present -- names a host path; fails closed on no *.json
+#   openroad_version                     `openroad -version` stdout; dies unless it is one
+#                                        version-shaped line
 #   sha <file>                           first hex field of the file's sha256sum
 #   synth_netlist <workdir> <toplevel>   newest <toplevel>_synth.v under <workdir>/.klt/synthesize,
 #                                        or nothing
@@ -54,6 +57,12 @@
 #                                        extract_rvt_liberty into <root>/lib/7z, then merge the RVT
 #                                        Liberty for each corner under <root>/lib and write
 #                                        <root>/klt-pdk.json
+#   stage_physical_overlay <asap7> <root> <cell-lib>
+#                                        copy the cell LEF, cell GDS and tech LEF from the pinned
+#                                        checkout into <root>/libs and its DEF->GDS layer map to
+#                                        <root>/klayout/tech/asap7.map; register that map in
+#                                        <root>/klt-pdk.json (so it runs after build_liberty_overlay);
+#                                        sets CELL_LEF_SRC, CELL_GDS_SRC, TECH_SRC and LAYERMAP_SRC
 #   par_request <toplevel> <clock-port> <cell-lib>
 #                                        the klt place-and-route request both flow drivers send (the
 #                                        smoke flow's counter, the core wrapper), on stdout, with
@@ -64,6 +73,16 @@
 #                                        reference needs only the netlist and top.
 
 die() { echo "$(basename "$0"): $*" >&2; exit "${2:-2}"; }
+
+# stdout only: a containerised openroad on a cold image cache reports its pull
+# on stderr, and that noise must never reach an append-only record.
+openroad_version() {
+  local v
+  v="$(openroad -version 2>/dev/null)" || die "openroad -version failed" 1
+  v="${v%"${v##*[![:space:]]}"}"  # openroad ends the line with a blank
+  [[ "$v" =~ ^v?[0-9][0-9A-Za-z.+_-]*$ ]] || die "openroad -version did not print a version: ${v:0:200}" 1
+  printf '%s\n' "$v"
+}
 
 spec_sha() {  # first 40-hex sha on the first row of pdk-bringup.md starting with "| $1"
   local v
@@ -87,7 +106,7 @@ spec_pin() {  # label regex [lines-after]
 
 spec_klt_pin() {
   # The one klt the flow runs. spec/core.md states it as the pinned release for
-  # DRC, LVS and the smoke flow (decision 0012), and core synthesis runs that
+  # DRC, LVS and the smoke flow (decision 0022), and core synthesis runs that
   # same release. `klt signoff` is a separate pin (0.8.0, decision 0008), read
   # by .github/workflows/signoff.yml and never here -- the two sit two lines
   # apart in one spec paragraph, so this read must not depend on their order.
@@ -221,6 +240,42 @@ build_liberty_overlay() {  # asap7 root cell_lib corner...
   } >"$root/klt-pdk.json"
 }
 
+stage_physical_overlay() {  # asap7 root cell-lib -- the physical half of the scratch PDK overlay
+  # The physical half of the overlay both routing drivers build on top of
+  # build_liberty_overlay: flow/smoke/run.sh for the counter, flow/core/par.sh
+  # for the core wrapper. The cell LEF, cell GDS and tech LEF are copied
+  # unmodified from the pinned checkout -- copied, not symlinked, because
+  # OpenROAD rejects a symlinked LEF (ORD-0001); the tech LEF needs no edit,
+  # klayout-tools #4088 (negative M2 OFFSET) being fixed in the pinned
+  # release -- and the pinned PDK's own asap7_fromAPR.layermap is staged as
+  # the KLayout layer map klt reads at <assets.klayout>/tech/<variant>.map for
+  # the DEF->GDS merge. Without that map, routing shapes land on KLayout's
+  # sequential default layers and overwrite device layers. The map is then
+  # registered in <root>/klt-pdk.json, so this runs after
+  # build_liberty_overlay, which writes that manifest, and leaves the Liberty
+  # entries as it found them. One stager gives the source filenames and the
+  # destinations their single edit site (#301).
+  #
+  # Sets CELL_LEF_SRC, CELL_GDS_SRC, TECH_SRC and LAYERMAP_SRC for the calling
+  # driver: its tool-versions.txt provenance rows hash the staged sources by
+  # these names.
+  local asap7="$1" root="$2" cell_lib="$3"
+  mkdir -p "$root/libs/$cell_lib/lef" "$root/libs/$cell_lib/techlef" "$root/libs/$cell_lib/gds" "$root/klayout/tech"
+  CELL_LEF_SRC="$asap7/asap7sc7p5t_28/LEF/asap7sc7p5t_28_R_1x_220121a.lef"
+  cp "$CELL_LEF_SRC" "$root/libs/$cell_lib/lef/$cell_lib.lef"
+  CELL_GDS_SRC="$asap7/asap7sc7p5t_28/GDS/asap7sc7p5t_28_R_220121a.gds"
+  cp "$CELL_GDS_SRC" "$root/libs/$cell_lib/gds/$cell_lib.gds"
+  TECH_SRC="$asap7/asap7sc7p5t_28/techlef_misc/asap7_tech_1x_201209.lef"
+  cp "$TECH_SRC" "$root/libs/$cell_lib/techlef/${cell_lib}__nom.tlef"
+  LAYERMAP_SRC="$asap7/asap7_pdk_r1p7/cdslib/asap7_TechLib_10/asap7_fromAPR.layermap"
+  cp "$LAYERMAP_SRC" "$root/klayout/tech/asap7.map"
+  python3 -I - "$root/klt-pdk.json" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1])); d["assets"]["klayout"] = "klayout"
+json.dump(d, open(sys.argv[1], "w"), indent=1); open(sys.argv[1], "a").write("\n")
+PY
+}
+
 record_leak_guard() {  # record-dir
   # The post-write check every core record directory must pass before the
   # script that wrote it exits: grep the *.json records -- plus
@@ -269,9 +324,15 @@ par_request() {  # toplevel clock-port cell-lib -- the klt place-and-route reque
   # not ohm as the field is named. ASAP7 ships no antenna diode cell, hence
   # null. The power grid is the ORFS M1/M2 followpin scheme plus M5/M6 straps
   # rebuilt on the deck's grids (klayout-tools #4494's recipe, carried as
-  # explicit straps rather than power.preset: the pinned klt's asap7sc7p5t
-  # preset is gated to the unflavoured cell-library key asap7sc7p5t_28 and
-  # rejects the RVT overlay key asap7sc7p5t_28_R -- klayout-tools #7001). M5
+  # explicit straps rather than power.preset). At the 0.9.0 pin the choice
+  # was forced: the asap7sc7p5t preset was gated to the unflavoured
+  # cell-library key asap7sc7p5t_28 and rejected this flow's RVT overlay key
+  # asap7sc7p5t_28_R (klayout-tools #7001, fixed in 0.10.0). At 0.10.0 both
+  # recipes build a PDN, and the explicit straps are kept on measured DRC:
+  # the same released deck reports 8 markers on the explicit-strap counter
+  # and 20 on the preset counter: 8 M5.AUX.1 strap-edge markers and 4 more at
+  # via landings (decision 0022,
+  # flow/smoke/analysis/2026-12-06-klt-0-10-0-replay.md). M5
   # is 0.216 um wide so the tech LEF's wide-V4 bar (VIARULE M5_M4widePWR0p864)
   # applies and the V4 cut is exactly as wide as the strap (V4.M5.AUX.2);
   # pitches are multiples of 0.048 (M5) / 0.064 (M6) so every strap of a net

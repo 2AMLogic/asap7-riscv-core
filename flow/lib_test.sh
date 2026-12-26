@@ -2,10 +2,11 @@
 # Self-test for the shared helpers in flow/lib.sh: the label-anchored,
 # fail-closed pin reads, the synthesized-netlist locator, the shared
 # provenance-row head of the flow tool-versions.txt records, the
-# record-selection rule behind synth.sh --check, and extract_rvt_liberty's
-# counted fail-closed guard -- plus the record redaction plumbing: the
-# leak guard, the substitution order behind flow/*/records/, and the smoke
-# driver's record assembler, built by one Python process per record.
+# record-selection rule behind synth.sh --check, extract_rvt_liberty's
+# counted fail-closed guard, and the physical-overlay staging both routing
+# drivers share -- plus the record redaction plumbing: the
+# leak guard, path substitution and tool-binary scrub behind flow/*/records/,
+# and the smoke driver's record assembler, built by one Python process per record.
 #
 # Needs no PDK checkout, no klt and no network: every case is either a read of
 # this repo's own spec/ or flow/ scripts, a read of a crafted spec/ or
@@ -67,9 +68,9 @@ fake_repo() {  # core-md-body
 }
 
 echo "# 1. the real spec reads the pins of record"
-eq "spec_klt_pin is the flow pin"      "klayout-tools==0.9.0" "$(read_pin "$SELF_REPO" 'spec_klt_pin')"
+eq "spec_klt_pin is the flow pin"      "klayout-tools==0.10.0" "$(read_pin "$SELF_REPO" 'spec_klt_pin')"
 eq "PIN_DECK is the pinned DRC deck" \
-  "sha256:14f146f02cd731de3e0b59452eadfdab9c2c947724a219a1002a31b5e0f12d13" \
+  "sha256:82a03bffe81e6335038cf687333983dde090d4c262f72bc64d4dde7345dddd9f" \
   "$(read_pin "$SELF_REPO" "spec_pin 'equal to the pinned hash' 'sha256:[0-9a-f]\{64\}' 1")"
 eq "PIN_LVS_DECK is the pinned LVS deck" \
   "sha256:5c58a50e5f6a9099810b3fde37eaa8d93b0897653cb6597a831baac1f5ebee76" \
@@ -105,34 +106,37 @@ expect_refusal "an unmatched row label dies with the spec_sha refusal" \
 
 echo
 echo "# 3. the pin survives a reorder of the spec paragraph (the point of the change)"
-# The hazard: spec/core.md states the flow pin (0.9.0) and the signoff pin
+# The hazard: spec/core.md states the flow pin (0.10.0) and the signoff pin
 # (0.8.0) two lines apart in one paragraph. `head -1` picks whichever is written
 # first, so swapping two prose sentences silently repins DRC, LVS and the smoke
 # flow. The label is attached to the flow pin, so the anchored read does not care.
 SWAPPED="$(fake_repo '## PDK and tools (pinned)
 
 - `klt signoff` stays at `klayout-tools==0.8.0` (decision 0008).
-- `klt`: release `klayout-tools==0.9.0` is the pinned release for DRC, LVS and the smoke flow
-  (decision 0012).')"
-eq "reordered pins: anchored read still gets 0.9.0" \
-  "klayout-tools==0.9.0" "$(read_pin "$SWAPPED" 'spec_klt_pin')"
+- `klt`: release `klayout-tools==0.10.0` is the pinned release for DRC, LVS and the smoke flow
+  (decision 0022).')"
+eq "reordered pins: anchored read still gets 0.10.0" \
+  "klayout-tools==0.10.0" "$(read_pin "$SWAPPED" 'spec_klt_pin')"
 eq "reordered pins: the old head -1 read would have got 0.8.0 (contrast only)" \
   "klayout-tools==0.8.0" \
   "$(grep -o 'klayout-tools==[0-9][0-9.]*' "$SWAPPED/spec/core.md" | head -1)"
 
 # Same hazard for PIN_DECK: a superseded deck hash written out in full above the
-# pinned one. Today spec/core.md is safe only because the superseded 0005 hash is
-# written truncated.
+# pinned one. Today spec/core.md is safe only because the superseded 0005 and
+# 0012 hashes are written truncated.
 SUPERSEDED="$(fake_repo '## DRC / LVS acceptance
 
 - Decision 0005 pinned
   `sha256:08dba3ee00000000000000000000000000000000000000000000000000000000`
   (263 categories), superseded.
-- The report`s `provenance.deck.content_hash` equal to the pinned hash:
+- Decision 0012 pinned
   `sha256:14f146f02cd731de3e0b59452eadfdab9c2c947724a219a1002a31b5e0f12d13`
-  (267 categories; decision 0012).')"
+  (267 categories), superseded.
+- The report`s `provenance.deck.content_hash` equal to the pinned hash:
+  `sha256:82a03bffe81e6335038cf687333983dde090d4c262f72bc64d4dde7345dddd9f`
+  (272 categories; decision 0022).')"
 eq "superseded hash above the pin: anchored read still gets the pin" \
-  "sha256:14f146f02cd731de3e0b59452eadfdab9c2c947724a219a1002a31b5e0f12d13" \
+  "sha256:82a03bffe81e6335038cf687333983dde090d4c262f72bc64d4dde7345dddd9f" \
   "$(read_pin "$SUPERSEDED" "spec_pin 'equal to the pinned hash' 'sha256:[0-9a-f]\{64\}' 1")"
 eq "superseded hash above the pin: the old head -1 read would have gated on it (contrast only)" \
   "sha256:08dba3ee00000000000000000000000000000000000000000000000000000000" \
@@ -141,14 +145,14 @@ eq "superseded hash above the pin: the old head -1 read would have gated on it (
 echo
 echo "# 4. klt_cmd builds one KLT array, KLT_CMD overrides it"
 eq "default is the pinned release through uvx --quiet" \
-  "uvx|--quiet|--from|klayout-tools==0.9.0|klt" \
+  "uvx|--quiet|--from|klayout-tools==0.10.0|klt" \
   "$(env -u KLT_CMD bash -c 'set -euo pipefail; source "$REPO_LIB"
-                             klt_cmd klayout-tools==0.9.0
+                             klt_cmd klayout-tools==0.10.0
                              IFS="|"; printf "%s\n" "${KLT[*]}"')"
 eq "KLT_CMD overrides the whole command" \
   "my-klt|--flag" \
   "$(KLT_CMD='my-klt --flag' bash -c 'set -euo pipefail; source "$REPO_LIB"
-                                      klt_cmd klayout-tools==0.9.0
+                                      klt_cmd klayout-tools==0.10.0
                                       IFS="|"; printf "%s\n" "${KLT[*]}"')"
 
 echo
@@ -206,7 +210,7 @@ for root in /home/ /tmp/ /Users/ /root/; do
 done
 
 guard_case "clean *.json + clean tool-versions.txt: passes" \
-  0 "$(recdir "synth.json=$CLEAN" "tool-versions.txt=klt: klayout-tools==0.9.0")"
+  0 "$(recdir "synth.json=$CLEAN" "tool-versions.txt=klt: klayout-tools==0.10.0")"
 
 guard_case "leaking tool-versions.txt beside a clean record dies, naming it" \
   1 "$(recdir "synth.json=$CLEAN" "tool-versions.txt=iverilog: /home/ubuntu/bin/iverilog")" \
@@ -218,7 +222,7 @@ guard_case "host path only inside a nested array dies" \
 
 # Fails closed: no *.json at all -- including when a tool-versions.txt exists.
 guard_case "a record dir holding only tool-versions.txt dies with its own reason" \
-  1 "$(recdir "tool-versions.txt=klt: klayout-tools==0.9.0")" \
+  1 "$(recdir "tool-versions.txt=klt: klayout-tools==0.10.0")" \
   'no *.json record' --not 'leaks an absolute host path'
 
 guard_case "an empty record dir dies too" 1 "$(recdir)"
@@ -328,6 +332,50 @@ if write_fixture "$FOUT/drc-empty-opt.json" "$DRC_IN" --scratch "$FS" --asap7 ""
     cmp -s "$FOUT/drc.json" "$FOUT/drc-empty-opt.json"
 else
   no "record_write with empty optional roots failed"
+fi
+
+# The tool-binary field. Every `--engine klayout` report records
+# environment.klayout_binary as an absolute host path at the pinned klt
+# (klayout-tools #5844: 0.9.2 recorded it only for an explicit override, 0.10.0
+# records the PATH-resolved path on every run), and `klt env-provenance
+# lint-envelope` exits 3 on the bare path and flow/smoke/run.sh exits 1. klt drc has
+# no portable_paths at that pin, and its documentation names scrubbing the
+# field as the remedy: the directory is the host-specific part and becomes the
+# tag; the basename and the digest beside it carry through unchanged.
+toolbin_record() {  # klayout_binary-value -> a record carrying it, as JSON
+  python3 -I -c 'import json,sys; print(json.dumps({"environment": {"klayout_binary": sys.argv[1], "klayout_binary_sha256": "0" * 64}, "deck": sys.argv[1], "listing": [{"klayout_binary": sys.argv[1]}]}))' "$1"
+}
+toolbin_field() {  # py-expr-over-d file -> its value, or the read error
+  python3 -I -c 'import json,sys; d=json.load(open(sys.argv[2])); print(eval(sys.argv[1]))' "$1" "$2" 2>&1
+}
+if write_fixture "$FOUT/toolbin.json" "$(toolbin_record /usr/bin/klayout)" \
+     --scratch "$FS" --repo "$FR" --home "$FH"; then
+  eq "a PATH-resolved tool binary has its directory replaced by the tag" \
+    "<klayout-bin-dir>/klayout" "$(toolbin_field 'd["environment"]["klayout_binary"]' "$FOUT/toolbin.json")"
+  eq "the digest beside the tool binary carries through unchanged" \
+    "0000000000000000000000000000000000000000000000000000000000000000" \
+    "$(toolbin_field 'd["environment"]["klayout_binary_sha256"]' "$FOUT/toolbin.json")"
+  eq "the rule follows the field name into nested lists" \
+    "<klayout-bin-dir>/klayout" "$(toolbin_field 'd["listing"][0]["klayout_binary"]' "$FOUT/toolbin.json")"
+  eq "the same path under another field is not rewritten (no global /usr/bin allowance)" \
+    "/usr/bin/klayout" "$(toolbin_field 'd["deck"]' "$FOUT/toolbin.json")"
+else
+  no "record_write of a report carrying environment.klayout_binary failed"
+fi
+if write_fixture "$FOUT/toolbin-home.json" "$(toolbin_record "$FH/.local/bin/klayout")" \
+     --scratch "$FS" --repo "$FR" --home "$FH"; then
+  eq "a tool binary under a tagged root takes the tool tag, not <home>" \
+    "<klayout-bin-dir>/klayout" \
+    "$(toolbin_field 'd["environment"]["klayout_binary"]' "$FOUT/toolbin-home.json")"
+else
+  no "record_write of a report carrying a tool binary under <home> failed"
+fi
+if write_fixture "$FOUT/toolbin-bare.json" "$(toolbin_record klayout)" \
+     --scratch "$FS" --repo "$FR" --home "$FH"; then
+  eq "a bare tool name (nothing on PATH resolved) is left alone" \
+    "klayout" "$(toolbin_field 'd["environment"]["klayout_binary"]' "$FOUT/toolbin-bare.json")"
+else
+  no "record_write of a report carrying a bare tool name failed"
 fi
 
 # Five-root fixture (LVS: scratch, asap7, routed-export nested under repo, repo, home):
@@ -443,15 +491,15 @@ rows() {
   PATH="$STUBS:$PATH" bash -c '
     set -euo pipefail
     source "$REPO_LIB"
-    PIN_KLT=klayout-tools==0.9.0 PIN_UPSTREAM=upstream-sha PIN_CELLS=cells-sha
-    provenance_rows flow/x.sh "klt 0.9.0"
+    PIN_KLT=klayout-tools==0.10.0 PIN_UPSTREAM=upstream-sha PIN_CELLS=cells-sha
+    provenance_rows flow/x.sh "klt 0.10.0"
   '
 }
 eq "header names the writing script" \
   "# Tool and input versions for flow/x.sh (predictive PDK; nothing here is fabricated)" \
   "$(rows | head -1)"
 eq "the one klt row is keyed klt: with the klt version ask" \
-  "klt:          klt 0.9.0  (klayout-tools==0.9.0)" \
+  "klt:          klt 0.10.0  (klayout-tools==0.10.0)" \
   "$(rows | grep '^klt:')"
 eq "shared rows carry exactly the shared vocabulary" \
   "asap7 asap7sc7p5t_28 klt py7zr python uv yosys" \
@@ -830,6 +878,333 @@ record_eq "a skipped step: an empty failed_attempts array and no klt build" par 
     "input":"counter synthesized netlist","note":"no synthesized netlist: the synth step did not produce one",
     "klayout_tools_issues":[],"failed_attempts":[]}}'
 eq "a skipped step: two interpreter launches (assembler, writer)" "2" "$(launches)"
+
+echo
+echo "# 16. stage_physical_overlay: one physical staging serves both drivers"
+# flow/smoke/run.sh (the counter) and flow/core/par.sh (the core wrapper) route
+# on the same physical overlay: the cell LEF, cell GDS and tech LEF copied
+# unmodified into the scratch PDK root, with the pinned PDK's DEF->GDS layer
+# map registered there as the KLayout asset. Each driver staged it with its own
+# copy of the same commands, so a source filename or a destination had two edit
+# sites (#301); one stager gives them one. The Liberty half stays each driver's
+# own build_liberty_overlay call -- SS for the core, SS and TT for the smoke
+# flow -- and the stager runs after it, adding to the manifest it wrote, which
+# must leave the Liberty entries exactly as they were.
+PA="$(mktemp -d "$SCRATCH/asap7.XXXXXX")"
+mkdir -p "$PA/asap7sc7p5t_28/LEF" "$PA/asap7sc7p5t_28/GDS" "$PA/asap7sc7p5t_28/techlef_misc" \
+         "$PA/asap7_pdk_r1p7/cdslib/asap7_TechLib_10"
+printf 'fixture cell LEF\n' >"$PA/asap7sc7p5t_28/LEF/asap7sc7p5t_28_R_1x_220121a.lef"
+printf 'fixture cell GDS\377\001' >"$PA/asap7sc7p5t_28/GDS/asap7sc7p5t_28_R_220121a.gds"
+printf 'fixture tech LEF\n' >"$PA/asap7sc7p5t_28/techlef_misc/asap7_tech_1x_201209.lef"
+printf 'fixture layer map\n' >"$PA/asap7_pdk_r1p7/cdslib/asap7_TechLib_10/asap7_fromAPR.layermap"
+# The agreed mapping: <source under the checkout>=<destination under the overlay root>.
+PHYSICAL_INPUTS=(
+  "asap7sc7p5t_28/LEF/asap7sc7p5t_28_R_1x_220121a.lef=libs/asap7sc7p5t_28_R/lef/asap7sc7p5t_28_R.lef"
+  "asap7sc7p5t_28/GDS/asap7sc7p5t_28_R_220121a.gds=libs/asap7sc7p5t_28_R/gds/asap7sc7p5t_28_R.gds"
+  "asap7sc7p5t_28/techlef_misc/asap7_tech_1x_201209.lef=libs/asap7sc7p5t_28_R/techlef/asap7sc7p5t_28_R__nom.tlef"
+  "asap7_pdk_r1p7/cdslib/asap7_TechLib_10/asap7_fromAPR.layermap=klayout/tech/asap7.map"
+)
+# build_liberty_overlay's manifest before the stager adds to it: the smoke
+# flow's two corners, then the core's one. The overlay manifests are the same
+# text with the layer map registered as the KLayout asset.
+LIBERTY_SSTT='{"schema_version":1,"variant":"asap7","assets":{"libs_ref":"libs"},
+ "liberty":{"asap7sc7p5t_28_R":{"SS":"lib/asap7sc7p5t_28_R_SS.lib","TT":"lib/asap7sc7p5t_28_R_TT.lib"}}}
+'
+LIBERTY_SS='{"schema_version":1,"variant":"asap7","assets":{"libs_ref":"libs"},
+ "liberty":{"asap7sc7p5t_28_R":{"SS":"lib/asap7sc7p5t_28_R_SS.lib"}}}
+'
+OVERLAY_SSTT='{
+ "schema_version": 1,
+ "variant": "asap7",
+ "assets": {
+  "libs_ref": "libs",
+  "klayout": "klayout"
+ },
+ "liberty": {
+  "asap7sc7p5t_28_R": {
+   "SS": "lib/asap7sc7p5t_28_R_SS.lib",
+   "TT": "lib/asap7sc7p5t_28_R_TT.lib"
+  }
+ }
+}
+'
+OVERLAY_SS='{
+ "schema_version": 1,
+ "variant": "asap7",
+ "assets": {
+  "libs_ref": "libs",
+  "klayout": "klayout"
+ },
+ "liberty": {
+  "asap7sc7p5t_28_R": {
+   "SS": "lib/asap7sc7p5t_28_R_SS.lib"
+  }
+ }
+}
+'
+
+# stage_overlay <checkout> <root> <starting-manifest>: the shared stager over
+# a root holding the manifest build_liberty_overlay wrote, called the way both
+# flow drivers call it -- a plain command in a set -euo pipefail shell, which
+# is what stops it when a copy fails. The status is the stager's.
+stage_overlay() {  # checkout root manifest
+  mkdir -p "$2"
+  printf '%s' "$3" >"$2/klt-pdk.json"
+  bash -c 'set -euo pipefail; REPO="$1"; source "$REPO_LIB"; stage_physical_overlay "$2" "$3" asap7sc7p5t_28_R' \
+    _ "$SELF_REPO" "$1" "$2" >/dev/null
+}
+
+# check_overlay <label> <root> <overlay-manifest>: every staged input is a
+# regular file holding its source's bytes, the root holds the five files both
+# drivers always staged and not one symlink, and the manifest is the starting
+# one plus the KLayout asset, byte for byte.
+check_overlay() {  # label root want-manifest
+  local label="$1" root="$2" pair dst
+  for pair in "${PHYSICAL_INPUTS[@]}"; do
+    dst="${pair#*=}"
+    if [[ -f "$root/$dst" && ! -L "$root/$dst" ]] && cmp -s "$PA/${pair%%=*}" "$root/$dst"; then
+      ok "$label: $dst is a regular file with the source bytes"
+    else
+      no "$label: $dst is a regular file with the source bytes"
+    fi
+  done
+  eq "$label: the root holds exactly the five files both drivers always staged" \
+    "$(printf '%s\n' klt-pdk.json "${PHYSICAL_INPUTS[@]#*=}" | LC_ALL=C sort | tr '\n' ' ' | sed 's/ $//')" \
+    "$(cd "$root" && find . -type f | sed 's|^\./||' | LC_ALL=C sort | tr '\n' ' ' | sed 's/ $//')"
+  if [[ -z "$(find "$root" -type l | head -1)" ]]; then
+    ok "$label: the overlay holds no symlink (OpenROAD rejects a symlinked LEF, ORD-0001)"
+  else
+    no "$label: the overlay holds no symlink (OpenROAD rejects a symlinked LEF, ORD-0001)"
+  fi
+  printf '%s' "$3" >"$root.want"
+  if cmp -s "$root/klt-pdk.json" "$root.want"; then
+    ok "$label: the manifest gains the KLayout asset and keeps its Liberty entries, byte for byte"
+  else
+    no "$label: the manifest gains the KLayout asset and keeps its Liberty entries, byte for byte"
+  fi
+}
+
+OSTT="$(mktemp -d "$SCRATCH/overlay.XXXXXX")"
+stage_overlay "$PA" "$OSTT" "$LIBERTY_SSTT"
+eq "the smoke flow's overlay (SS and TT Liberty) stages cleanly" 0 "$?"
+check_overlay "SS and TT" "$OSTT" "$OVERLAY_SSTT"
+OSS="$(mktemp -d "$SCRATCH/overlay.XXXXXX")"
+stage_overlay "$PA" "$OSS" "$LIBERTY_SS"
+eq "the core's overlay (SS Liberty) stages cleanly" 0 "$?"
+check_overlay "SS" "$OSS" "$OVERLAY_SS"
+
+# Both drivers' tool-versions.txt hash the tech LEF and the layer map through
+# TECH_SRC and LAYERMAP_SRC, the names their staging blocks set inline.
+eq "the stager names the four sources for the calling driver's provenance rows" \
+  "$(printf '%s\n' "${PHYSICAL_INPUTS[@]%%=*}" | sed "s|^|$PA/|")" \
+  "$(bash -c 'set -euo pipefail; REPO="$1"; source "$REPO_LIB"
+      stage_physical_overlay "$2" "$3" asap7sc7p5t_28_R
+      printf "%s\n" "$CELL_LEF_SRC" "$CELL_GDS_SRC" "$TECH_SRC" "$LAYERMAP_SRC"' _ "$SELF_REPO" "$PA" "$OSS")"
+
+# Fails closed: a source the checkout does not have stops the driver before
+# the stager touches the manifest, so a half-staged overlay is never
+# registered as a PDK.
+PM="$(mktemp -d "$SCRATCH/asap7.XXXXXX")"
+mkdir -p "$PM/asap7sc7p5t_28/LEF" "$PM/asap7sc7p5t_28/techlef_misc" "$PM/asap7_pdk_r1p7/cdslib/asap7_TechLib_10"
+cp "$PA/asap7sc7p5t_28/LEF/asap7sc7p5t_28_R_1x_220121a.lef" "$PM/asap7sc7p5t_28/LEF/"
+cp "$PA/asap7sc7p5t_28/techlef_misc/asap7_tech_1x_201209.lef" "$PM/asap7sc7p5t_28/techlef_misc/"
+cp "$PA/asap7_pdk_r1p7/cdslib/asap7_TechLib_10/asap7_fromAPR.layermap" "$PM/asap7_pdk_r1p7/cdslib/asap7_TechLib_10/"
+OM="$(mktemp -d "$SCRATCH/overlay.XXXXXX")"
+printf '%s' "$LIBERTY_SS" >"$OM.want"
+rc=0
+stage_overlay "$PM" "$OM" "$LIBERTY_SS" 2>"$SCRATCH/missing.err" || rc=$?
+if [[ $rc -ne 0 ]] && grep -q 'asap7sc7p5t_28_R_220121a.gds' "$SCRATCH/missing.err"; then
+  ok "a checkout without the cell GDS refuses to stage, naming the missing source"
+else
+  no "a checkout without the cell GDS refuses to stage, naming the missing source: rc=$rc"
+fi
+if cmp -s "$OM/klt-pdk.json" "$OM.want"; then
+  ok "a refused staging leaves the manifest as build_liberty_overlay wrote it"
+else
+  no "a refused staging leaves the manifest as build_liberty_overlay wrote it"
+fi
+
+# One edit site: the destination layout and the manifest registration are
+# spelled in flow/lib.sh alone, and each driver keeps its own Liberty corners
+# and stages the physical half through the shared stager, after the Liberty
+# builder whose manifest the stager adds to.
+eq "the physical staging is spelled in flow/lib.sh alone" "flow/lib.sh" \
+  "$(grep -l --exclude='*_test.sh' -e '__nom\.tlef' -e 'klayout/tech' -e 'assets.\["klayout"\]' \
+      "$SELF_REPO"/flow/*.sh "$SELF_REPO"/flow/*/*.sh | sed "s|^$SELF_REPO/||" | sort | tr '\n' ' ' | sed 's/ $//')"
+for driver in "flow/core/par.sh|SS" "flow/smoke/run.sh|SS TT"; do
+  drv="${driver%%|*}"; corners="${driver#*|}"
+  eq "$drv still builds its Liberty overlay for $corners" \
+    "build_liberty_overlay \"\$ASAP7\" \"\$ROOT\" \"\$CELL_LIB\" $corners" \
+    "$(grep -F "build_liberty_overlay \"\$ASAP7\" \"\$ROOT\" \"\$CELL_LIB\" $corners" "$SELF_REPO/$drv" | sed 's/^ *//')"
+  eq "$drv stages the physical overlay through the shared stager" \
+    'stage_physical_overlay "$ASAP7" "$ROOT" "$CELL_LIB"' \
+    "$(grep -F 'stage_physical_overlay "$ASAP7" "$ROOT" "$CELL_LIB"' "$SELF_REPO/$drv" | sed 's/^ *//')"
+  first="$(grep -n -e 'build_liberty_overlay "\$ASAP7"' -e 'stage_physical_overlay "\$ASAP7"' "$SELF_REPO/$drv" | head -1)"
+  if [[ "$first" == *'build_liberty_overlay '* ]]; then
+    ok "$drv builds the Liberty overlay before staging the physical half"
+  else
+    no "$drv builds the Liberty overlay before staging the physical half"
+  fi
+done
+echo
+echo "# 17. merge_lib.py unions header template groups across inputs"
+# Liberty table groups reference their template by name, and each group file
+# defines its templates in its own header -- first-header-wins dropped every
+# later input's templates together with the tables referencing them (OpenSTA
+# logs STA-1253 and leaves the arc with no delay model; the ASAP7 SEQ 220123
+# group names its delay template delay_template_7x7 while the 211120/220122
+# groups name theirs delay_template_7x7_x1). The union-by-name rule and the
+# same-name/different-content refusal are klt merge_liberty's, ported here
+# (klayout-tools#4242).
+MRG="$(mktemp -d "$SCRATCH/mrg.XXXXXX")"
+mrc_merge() {  # rc-capturing run of the merger; rc in mrc, combined out in mout
+  mrc=0
+  mout="$(python3 -I "$SELF_REPO/flow/merge_lib.py" "$@" 2>&1)" || mrc=$?
+}
+mheader() {  # merged.lib -> its header: everything before the first cell (
+  sed -n '1,/^[[:space:]]*cell[[:space:]]*(/p' "$1" | sed '$d'
+}
+cat >"$MRG/a.lib" <<'LIB'
+library (group_a) {
+  time_unit : "1ps";
+  lu_table_template (delay_template_7x7_x1) {
+    variable_1 : input_net_transition;
+    index_1 ("0.1, 0.2");
+  }
+  cell (CELL_A) {
+    area : 1;
+    pin (Z) {
+      direction : output;
+      timing () {
+        related_pin : "A";
+        cell_rise (delay_template_7x7_x1) { values ("1"); }
+      }
+    }
+  }
+}
+LIB
+cat >"$MRG/b.lib" <<'LIB'
+library (group_b) {
+  time_unit : "1ps";
+  lu_table_template (delay_template_7x7) {
+    variable_1 : input_net_transition;
+    index_1 ("0.1, 0.2");
+  }
+  cell (CELL_B) {
+    area : 1;
+    pin (Z) {
+      direction : output;
+      timing () {
+        related_pin : "A";
+        cell_rise (delay_template_7x7) { values ("2"); }
+      }
+    }
+  }
+}
+LIB
+cat >"$MRG/b2.lib" <<'LIB'
+library (group_b2) {
+  time_unit : "1ps";
+    lu_table_template(delay_template_7x7_x1) {
+variable_1 : input_net_transition;
+      index_1 ("0.1, 0.2");
+    }
+  cell (CELL_B2) {
+    area : 1;
+    pin (Z) { direction : output; }
+  }
+}
+LIB
+cat >"$MRG/c.lib" <<'LIB'
+library (group_c) {
+  time_unit : "1ps";
+  lu_table_template (delay_template_7x7_x1) {
+    variable_1 : input_net_transition;
+    index_1 ("0.3, 0.4");
+  }
+  cell (CELL_C) {
+    area : 1;
+    pin (Z) { direction : output; }
+  }
+}
+LIB
+cat >"$MRG/d.lib" <<'LIB'
+library (group_d) {
+  time_unit : "1ps";
+  cell (CELL_D) {
+    area : 1;
+    pin (Z) { direction : output; }
+  }
+}
+LIB
+
+# Differing template names: both definitions end up in the merged header.
+mrc_merge "$MRG/ab.lib" merged "$MRG/a.lib" "$MRG/b.lib"
+eq "union: differing template names merge cleanly" "0" "$mrc"
+eq "union: the first input's template stays in the header" "1" \
+  "$(mheader "$MRG/ab.lib" | grep -c 'lu_table_template (delay_template_7x7_x1)')"
+eq "union: the later input's template is added to the header" "1" \
+  "$(mheader "$MRG/ab.lib" | grep -c 'lu_table_template (delay_template_7x7)')"
+eq "union: every input's cells follow" "2" "$(grep -c '^  cell (CELL_' "$MRG/ab.lib")"
+eq "union: the library is renamed" "1" "$(grep -c '^library (merged) {' "$MRG/ab.lib")"
+
+# Identical duplicate: same name, same content modulo whitespace -- accepted,
+# and defined once, not twice.
+mrc_merge "$MRG/ab2.lib" merged2 "$MRG/a.lib" "$MRG/b2.lib"
+eq "duplicate: an identical whitespace-differing template is accepted" "0" "$mrc"
+eq "duplicate: the template is defined exactly once" "1" \
+  "$(grep -c 'lu_table_template *(delay_template_7x7_x1)' "$MRG/ab2.lib")"
+
+# Same name, different content: refused, naming the template and both files.
+mrc_merge "$MRG/ac.lib" merged3 "$MRG/a.lib" "$MRG/c.lib"
+if [[ $mrc -ne 0 ]] && grep -qF 'delay_template_7x7_x1' <<<"$mout" \
+   && grep -qF "$MRG/a.lib" <<<"$mout" && grep -qF "$MRG/c.lib" <<<"$mout"; then
+  ok "conflict: same name with different content dies naming the template and both files"
+else
+  no "conflict: rc=$mrc out='$mout'"
+fi
+if [[ -e "$MRG/ac.lib" ]]; then
+  no "conflict: a refused merge still wrote its output file"
+else
+  ok "conflict: no output file is written"
+fi
+
+# An input whose header defines no templates at all merges as before.
+mrc_merge "$MRG/ad.lib" merged4 "$MRG/a.lib" "$MRG/d.lib"
+eq "no-template input: merges cleanly" "0" "$mrc"
+eq "no-template input: the first header's template survives" "1" \
+  "$(grep -c 'lu_table_template *(delay_template_7x7_x1)' "$MRG/ad.lib")"
+
+# Unquoted values are content too: breakpoints that differ outside any string
+# literal are refused, while layout (line continuations included) and quoting of
+# the template name are not.
+mtpl() {  # <file> <cell> <template-name> <index-line>
+  printf 'library (g) {\n  lu_table_template (%s) {\n    variable_1 : input_net_transition;\n    %b\n  }\n  cell (%s) {\n    area : 1;\n  }\n}\n' \
+    "$3" "$4" "$2" >"$1"
+}
+mtpl "$MRG/u1.lib" CELL_U1 t1 'index_1 (0.1, 0.2);'
+mtpl "$MRG/u2.lib" CELL_U2 t1 'index_1 (9.9, 8.8);'
+mtpl "$MRG/u3.lib" CELL_U3 '"t1"' 'index_1 (0.1,\\\n      0.2);'
+mrc_merge "$MRG/u12.lib" merged5 "$MRG/u1.lib" "$MRG/u2.lib"
+if [[ $mrc -ne 0 && ! -e "$MRG/u12.lib" ]] && grep -qF "'t1'" <<<"$mout"; then
+  ok "conflict: differing unquoted index values are refused"
+else
+  no "conflict: unquoted values: rc=$mrc out='$mout'"
+fi
+mrc_merge "$MRG/u13.lib" merged6 "$MRG/u1.lib" "$MRG/u3.lib"
+eq "duplicate: reflowed, quoted-name template is accepted" "0" "$mrc"
+eq "duplicate: the quoted-name template is not emitted twice" "1" \
+  "$(grep -c 'lu_table_template' "$MRG/u13.lib")"
+
+# openroad_version: only a version-shaped stdout reaches a record. A cold
+# container cache reports its image pull on stderr ahead of the version.
+ver="$(openroad() { echo "Unable to find image locally" >&2; echo "26Q3-1-gabc "; }; openroad_version)"
+eq "openroad_version: pull noise on stderr is not captured" "26Q3-1-gabc" "$ver"
+if (openroad() { echo "Unable to find image locally"; }; openroad_version) >/dev/null 2>&1; then
+  no "openroad_version: a non-version line was accepted"
+else
+  ok "openroad_version: a non-version line is refused"
+fi
 
 echo
 test_summary flow/lib_test.sh

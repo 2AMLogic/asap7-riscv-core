@@ -28,8 +28,8 @@ number and the colliding files.
 **Cite a record by linking its path**, as `README.md` and [`core.md`](core.md)
 do — `[decision 0007](decisions/0007-adopt-core-pin.md)` — not by bare number.
 A bare number does not survive a collision, and it does not carry the record's
-status: a record may be `proposed` (awaiting operator ratification) or
-`adopted`, and citing a proposed record as settled authority misreads it.
+status. A record can be proposed, adopted or accepted. When a later record
+ratifies a proposal, cite the ratifying record for its status.
 
 ### Recorded collision: two records share `0012`
 
@@ -41,7 +41,7 @@ known fact rather than as an error:
 
 | Record | Subject | Status |
 |---|---|---|
-| [`0012-pin-klt-0-9-0-and-ratify-asap7-drc-deck.md`](decisions/0012-pin-klt-0-9-0-and-ratify-asap7-drc-deck.md) | pin `klayout-tools==0.9.0` for DRC, LVS and the smoke flow; ratify the new ASAP7 DRC deck hash | proposed 2026-11-05 |
+| [`0012-pin-klt-0-9-0-and-ratify-asap7-drc-deck.md`](decisions/0012-pin-klt-0-9-0-and-ratify-asap7-drc-deck.md) | pin `klayout-tools==0.9.0` for DRC, LVS and the smoke flow; ratify the new ASAP7 DRC deck hash | ratified 2026-11-06, confirmed with the 0013 follow-ups in [decision 0023](decisions/0023-ratify-klt-0-9-0-and-asap7-deck-follow-ups.md) |
 | [`0012-shared-archtest-module-and-item9-reattestation.md`](decisions/0012-shared-archtest-module-and-item9-reattestation.md) | one shared module for the two arch-test drivers; T1 item 9 re-attested | adopted 2026-11-06 |
 
 **Every bare "decision 0012" citation in this repository resolves to the

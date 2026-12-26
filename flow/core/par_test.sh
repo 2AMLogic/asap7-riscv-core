@@ -10,9 +10,10 @@
 # template with its own netlist and clock port), and the driver's verification
 # and publication invariants in a
 # scratch fixture repository with stubbed router/provenance tools (--check
-# against HEAD:layout/cve2_top.gds even on a dirty working tree, response
-# validation in both modes, the shared record-date gate (an occupied date
-# refuses record mode and is never consulted by --check), staging +
+# against HEAD:layout/cve2_top.gds even on a dirty working tree, the PDK
+# overlay the router receives, response validation in both modes, the shared
+# record-date gate (an occupied date refuses record mode and is never
+# consulted by --check), staging +
 # leak-guarding records before publishing
 # outputs, record publication that leaves nothing of the run behind when a
 # copy fails partway or another writer holds a record pathname, and the
@@ -91,7 +92,7 @@ eq "M5 strap width is 0.216 (wide-V4 bar applies)" "0.216" "$(j 'd["power"]["str
 eq "M5 strap pitch is a multiple of 0.048" "1.152" "$(j 'd["power"]["straps"][2]["pitch_um"]')"
 eq "M6 strap pitch is a multiple of 0.064" "1.152" "$(j 'd["power"]["straps"][3]["pitch_um"]')"
 eq "connects[0] snaps the M3/M4 via stubs on-grid" "['M3', 'M4']" "$(j 'd["power"]["connects"][0]["ongrid"]')"
-eq "no power.preset (rejected with the RVT overlay key)" "None" "$(j 'd["power"].get("preset")')"
+eq "no power.preset (explicit straps kept on measured DRC, decision 0022)" "None" "$(j 'd["power"].get("preset")')"
 eq "clock port is the wrapper's clk_i" "clk_i" "$(j 'd["constraints"]["clock_port"]')"
 eq "hdl toplevel is the wrapper" "cve2_rv32imc_wrapper" "$(j 'd["hdl_toplevel"]')"
 eq "netlist is derived from the top cell" "cve2_rv32imc_wrapper_synth.v" "$(j 'd["netlist"]')"
@@ -125,7 +126,7 @@ cat >"$BIN/stub-klt" <<'STUB'
 #!/usr/bin/env bash
 set -euo pipefail
 if [[ "${1:-}" == "version" ]]; then
-  echo "klt 0.9.0"
+  echo "klt 0.10.0"
   exit 0
 fi
 if [[ "${1:-}" == "place-and-route" ]]; then
@@ -163,7 +164,7 @@ for g in AO INVBUF OA SEQ SIMPLE; do
 done
 printf 'VERSION 5.8 ;\n' >"$FA/asap7sc7p5t_28/LEF/asap7sc7p5t_28_R_1x_220121a.lef"
 printf 'stubcellgds' >"$FA/asap7sc7p5t_28/GDS/asap7sc7p5t_28_R_220121a.gds"
-printf 'VERSION 5.8 ;\n' >"$FA/asap7sc7p5t_28/techlef_misc/asap7_tech_1x_201209.lef"
+printf 'tech LEF fixture\n' >"$FA/asap7sc7p5t_28/techlef_misc/asap7_tech_1x_201209.lef"
 printf '# layermap\n' >"$FA/asap7_pdk_r1p7/cdslib/asap7_TechLib_10/asap7_fromAPR.layermap"
 
 init_asap7_fixture
@@ -171,7 +172,7 @@ init_asap7_fixture
 FX="$W/repo"
 mkdir -p "$FX/flow/core/records/2026-11-20" "$FX/spec" "$FX/layout"
 cp "$REPO/flow/lib.sh" "$REPO/flow/record_lib.py" "$REPO/flow/merge_lib.py" "$FX/flow/"
-cp "$PAR" "$REPO/flow/core/record_publish.sh" "$FX/flow/core/"
+cp "$PAR" "$REPO/flow/core/record_publish.sh" "$REPO/flow/core/committed_gds.sh" "$FX/flow/core/"
 chmod +x "$FX/flow/core/par.sh"
 cat >"$FX/spec/pdk-bringup.md" <<EOF
 | Upstream repo | $SHA_UP |
@@ -179,7 +180,7 @@ cat >"$FX/spec/pdk-bringup.md" <<EOF
 | PDK (DRM | $SHA_PDK |
 EOF
 cat >"$FX/spec/core.md" <<'EOF'
-- `klt`: release `klayout-tools==0.9.0` is the pinned release for DRC, LVS and the smoke flow.
+- `klt`: release `klayout-tools==0.10.0` is the pinned release for DRC, LVS and the smoke flow.
 EOF
 printf 'module cve2_rv32imc_wrapper(input clk_i);\nendmodule\n' \
   >"$FX/flow/core/records/2026-11-20/netlist.v"
@@ -219,14 +220,73 @@ ok_if "the driver hands the router the request the shared writer renders, byte f
 expect_run "$W/diff1.err" 1 "--check on clean tree exits 1 when router emits different GDS" \
   STUB_GDS_CONTENT="router-gds-v2" STUB_RESPONSE_JSON="$VALID_RESP" run_par --check
 
+# The run keeps its scratch directory, under a TMPDIR of its own, so 3a can
+# read the PDK overlay as the router received it.
+STAGE_TMP="$W/stage-tmp"; mkdir -p "$STAGE_TMP"
 expect_run "$W/recok.err" 0 "valid record run exits 0" \
-  RECORD_DATE=2026-11-22 STUB_GDS_CONTENT="router-gds-v2" STUB_RESPONSE_JSON="$VALID_RESP" run_par
+  RECORD_DATE=2026-11-22 KEEP_SCRATCH=1 TMPDIR="$STAGE_TMP" \
+  STUB_GDS_CONTENT="router-gds-v2" STUB_RESPONSE_JSON="$VALID_RESP" run_par
 eq "valid record run updates working-tree layout/cve2_top.gds" "router-gds-v2" "$(cat "$FX/layout/cve2_top.gds")"
 if [[ -f "$FX/flow/core/records/2026-11-22/par.json" && -f "$FX/flow/core/records/2026-11-22/tool-versions.txt" ]]; then
   ok "valid record run writes par.json and tool-versions.txt"
 else
   no "valid record run writes par.json and tool-versions.txt"
 fi
+
+# 3a. The PDK overlay the driver routes on (issue #301) is the one physical
+# staging both flow drivers share (stage_physical_overlay, flow/lib.sh): the
+# four physical inputs are regular files holding the checkout's bytes --
+# copied, not linked, because OpenROAD rejects a symlinked LEF (ORD-0001) --
+# and the manifest build_liberty_overlay wrote for SS carries that Liberty
+# entry beside the KLayout asset the layer map is registered under. The
+# tool-versions.txt provenance rows still identify and hash the staged
+# sources, through the names the stager sets.
+overlay_manifest_ok() {  # <overlay-root>/klt-pdk.json: the SS Liberty entry beside the KLayout asset
+  python3 -I - "$1" <<'PY'
+import json, os, sys
+d = json.load(open(sys.argv[1]))
+assert d["liberty"] == {"asap7sc7p5t_28_R": {"SS": "lib/asap7sc7p5t_28_R_SS.lib"}}, d["liberty"]
+assert d["assets"] == {"libs_ref": "libs", "klayout": "klayout"}, d["assets"]
+lib = os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), d["liberty"]["asap7sc7p5t_28_R"]["SS"])
+assert os.path.isfile(lib) and os.path.getsize(lib) > 0, lib
+PY
+}
+overlays=("$STAGE_TMP"/asap7-corepar.*/pdk)
+OV="${overlays[0]-}"
+[[ -d "$OV" ]] || OV=""
+ok_if "the kept scratch directory holds the PDK overlay root" test -n "$OV"
+for pair in \
+    "asap7sc7p5t_28/LEF/asap7sc7p5t_28_R_1x_220121a.lef=libs/asap7sc7p5t_28_R/lef/asap7sc7p5t_28_R.lef" \
+    "asap7sc7p5t_28/GDS/asap7sc7p5t_28_R_220121a.gds=libs/asap7sc7p5t_28_R/gds/asap7sc7p5t_28_R.gds" \
+    "asap7sc7p5t_28/techlef_misc/asap7_tech_1x_201209.lef=libs/asap7sc7p5t_28_R/techlef/asap7sc7p5t_28_R__nom.tlef" \
+    "asap7_pdk_r1p7/cdslib/asap7_TechLib_10/asap7_fromAPR.layermap=klayout/tech/asap7.map"; do
+  dst="${pair#*=}"
+  if [[ -n "$OV" && -f "$OV/$dst" && ! -L "$OV/$dst" ]] && cmp -s "$FA/${pair%%=*}" "$OV/$dst"; then
+    ok "the overlay's $dst is a regular file with the checkout's bytes"
+  else
+    no "the overlay's $dst is a regular file with the checkout's bytes"
+  fi
+done
+if [[ -n "$OV" && -z "$(find "$OV" -type l | head -1)" ]]; then
+  ok "the overlay holds no symlink (OpenROAD rejects a symlinked LEF, ORD-0001)"
+else
+  no "the overlay holds no symlink (OpenROAD rejects a symlinked LEF, ORD-0001)"
+fi
+ok_if "the overlay's manifest carries the SS Liberty entry beside the KLayout asset" \
+  overlay_manifest_ok "$OV/klt-pdk.json"
+TV="$FX/flow/core/records/2026-11-22/tool-versions.txt"
+eq "tool-versions.txt hashes the staged tech LEF's source" \
+  "tech_lef_source:  sha256:$(sha256sum "$FA/asap7sc7p5t_28/techlef_misc/asap7_tech_1x_201209.lef" | cut -d' ' -f1)" \
+  "$(grep '^tech_lef_source:' "$TV")"
+eq "tool-versions.txt identifies and hashes the staged layer map's source" \
+  "layer_map:    sha256:$(sha256sum "$FA/asap7_pdk_r1p7/cdslib/asap7_TechLib_10/asap7_fromAPR.layermap" | cut -d' ' -f1)  (asap7_pdk_r1p7 cdslib/asap7_TechLib_10/asap7_fromAPR.layermap)" \
+  "$(grep '^layer_map:' "$TV")"
+eq "tool-versions.txt hashes the staged cell LEF's source" \
+  "cell_lef:     sha256:$(sha256sum "$FA/asap7sc7p5t_28/LEF/asap7sc7p5t_28_R_1x_220121a.lef" | cut -d' ' -f1)" \
+  "$(grep '^cell_lef:' "$TV")"
+eq "tool-versions.txt hashes the staged cell GDS's source" \
+  "cell_gds:     sha256:$(sha256sum "$FA/asap7sc7p5t_28/GDS/asap7sc7p5t_28_R_220121a.gds" | cut -d' ' -f1)" \
+  "$(grep '^cell_gds:' "$TV")"
 
 expect_run "$W/dirtycheck.err" 1 "--check after record overwrite still exits 1 against HEAD:layout/cve2_top.gds" \
   STUB_GDS_CONTENT="router-gds-v2" STUB_RESPONSE_JSON="$VALID_RESP" run_par --check
@@ -448,16 +508,36 @@ fx_commit "commit refreshed record and layout" flow/core/records/2026-12-01 layo
 expect_run "$W/pin_rematch.err" 0 "--check exits 0 again once the newest par.json re-pins the input" \
   STUB_GDS_CONTENT="router-gds-v4" STUB_RESPONSE_JSON="$VALID_RESP" run_par --check
 
+# Replay decodes the Git blob as JSON bytes. With the same matching digest,
+# a UTF-8 BOM is valid and a raw 0xff in the quoted path is a decode error.
+PIN_RECORD=flow/core/records/2026-12-02/par.json
+mkdir -p "$FX/${PIN_RECORD%/*}"
+{ printf '\xef\xbb\xbf'; cat "$FX/flow/core/records/2026-12-01/par.json"; } >"$FX/$PIN_RECORD"
+fx_commit "commit routing record with UTF-8 BOM" "$PIN_RECORD"
+expect_run "$W/pin_bom.err" 0 "--check accepts a UTF-8 BOM on the routing record" \
+  STUB_GDS_CONTENT="router-gds-v4" STUB_RESPONSE_JSON="$VALID_RESP" \
+  STUB_NETLIST_SEEN="$W/seen-bom.sha" run_par --check
+eq "BOM-prefixed record routes the selected netlist" "$NEW_NL_SHA" "$(cat "$W/seen-bom.sha" 2>/dev/null)"
+
+printf '{"core_flow":{"input_netlist":{"path":"bad\xff/netlist.v","sha256":"%s"}}}\n' "$NEW_NL_SHA" >"$FX/$PIN_RECORD"
+fx_commit "commit routing record with an invalid UTF-8 byte" "$PIN_RECORD"
+expect_refusal -F "$W/pin_encoding.err" 1 "--check rejects invalid UTF-8 in the netlist path" \
+  "the decoder reports the invalid byte" "cannot read core_flow.input_netlist from $PIN_RECORD: 'utf-8' codec can't decode byte 0xff" \
+  STUB_GDS_CONTENT="router-gds-v4" STUB_RESPONSE_JSON="$VALID_RESP" \
+  STUB_NETLIST_SEEN="$W/seen-invalid.sha" run_par --check
+ok_if "invalid UTF-8 refuses before routing" test ! -e "$W/seen-invalid.sha"
+
 # A committed par.json without core_flow.input_netlist is a broken record:
 # --check fails closed instead of silently skipping the pin comparison.
-mkdir -p "$FX/flow/core/records/2026-12-02"
-printf '{"note":"not a par record"}\n' >"$FX/flow/core/records/2026-12-02/par.json"
-fx_commit "commit broken par record" flow/core/records/2026-12-02/par.json
+printf '{"core_flow":{}}\n' >"$FX/$PIN_RECORD"
+fx_commit "commit broken par record" "$PIN_RECORD"
 expect_refusal "$W/pin_broken.err" 1 \
   "--check fails closed on a par.json without core_flow.input_netlist" \
-  "broken-record refusal names the par.json" "2026-12-02/par.json" \
+  "the driver summarizes the broken record" "--check cannot read the input pin: $PIN_RECORD" \
   STUB_GDS_CONTENT="router-gds-v4" STUB_RESPONSE_JSON="$VALID_RESP" \
-  run_par --check
+  STUB_NETLIST_SEEN="$W/seen10e.sha" run_par --check
+ok_if "the decoder reports the missing key" grep -Fxq "cannot read core_flow.input_netlist from $PIN_RECORD: 'input_netlist'" "$W/pin_broken.err"
+ok_if "the broken-record refusal comes before any routing" test ! -e "$W/seen10e.sha"
 
 # 11. --export (issue #283): --check --export <dir> publishes the routed DEF,
 # the matching routed Verilog and a provenance manifest as one directory, only
@@ -742,6 +822,35 @@ eq "export records the commit that supplied the reference GDS" "$FX_HEAD" "$mani
 eq "export GDS digest matches the blob at the manifest's input_rev" \
   "$(git -C "$FX" show "$manifest_rev:layout/cve2_top.gds" | sha256sum | cut -d' ' -f1)" \
   "$(j 'd["gds"]["sha256"]' "$EXP_MOVED/manifest.json")"
+rm "$BIN/git"
+
+# A record written from a Git path containing a tab or newline must replay
+# the same input and preserve its path and digest in the export manifest.
+for pin_label in tab newline; do
+  case "$pin_label" in
+    tab) netlist_label=$'2027-01-08\ttapeout'; record_date=2027-01-10 ;;
+    newline) netlist_label=$'2027-01-09\ntapeout'; record_date=2027-01-11 ;;
+  esac
+  netlist_path="flow/core/records/$netlist_label/netlist.v"
+  mkdir -p "$FX/${netlist_path%/*}"
+  printf 'module whitespace_case; /* %s */ endmodule\n' "$pin_label" >"$FX/$netlist_path"
+  fx_commit "commit netlist under a $pin_label label" "$netlist_path"
+  netlist_sha="$(sha256sum <"$FX/$netlist_path" | cut -d' ' -f1)"
+  expect_run "$W/record-$pin_label.err" 0 "P&R records an input path containing a $pin_label" \
+    RECORD_DATE="$record_date" STUB_GDS_CONTENT="router-gds-v5" STUB_RESPONSE_JSON="$VALID_RESP" run_par
+  fx_commit "commit P&R output for the $pin_label input" "flow/core/records/$record_date" layout/cve2_top.gds
+  pin_export="$W/exp-$pin_label"
+  expect_run "$W/replay-$pin_label.err" 0 "P&R replays an input path containing a $pin_label" \
+    STUB_GDS_CONTENT="router-gds-v5" STUB_RESPONSE_JSON="$VALID_RESP" run_par --check --export "$pin_export"
+  if [[ -f "$pin_export/manifest.json" ]]; then
+    eq "the export preserves the $pin_label input path" \
+      "$netlist_path" "$(j 'd["input_netlist"]["path"]' "$pin_export/manifest.json")"
+    eq "the export pins the $pin_label input digest" \
+      "$netlist_sha" "$(j 'd["input_netlist"]["sha256"]' "$pin_export/manifest.json")"
+  else
+    no "the $pin_label replay publishes an export manifest"
+  fi
+done
 
 # No staging directory survives any export path in this section.
 if compgen -G "$W/exp*.export.*" >/dev/null; then

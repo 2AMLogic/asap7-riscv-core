@@ -11,6 +11,7 @@
 # <asap7-checkout> is The-OpenROAD-Project/asap7 at the pins in
 # spec/pdk-bringup.md section 1, with the asap7_pdk_r1p7 and asap7sc7p5t_28
 # submodules initialised. The script refuses any other checkout.
+# The Liberty summary requires Python 3.10 or newer (glob root_dir).
 #
 # Environment:
 #   RECORD_DATE      record directory name (default: today, UTC). The script
@@ -187,7 +188,6 @@ not_run() {
 }
 
 # ---- PDK overlay in scratch (the checkout is read only) ------------------
-mkdir -p "$ROOT/libs/$CELL_LIB/lef" "$ROOT/libs/$CELL_LIB/techlef" "$ROOT/libs/$CELL_LIB/gds"
 build_liberty_overlay "$ASAP7" "$ROOT" "$CELL_LIB" SS TT
 LIB_SUMMARY="$(python3 -I - "$ROOT/lib" "$CELL_LIB" <<'PY2'
 import glob, hashlib, json, sys
@@ -205,38 +205,29 @@ for corner in ("SS", "TT"):
 print(json.dumps(summary))
 PY2
 )"
-# Copied, not symlinked: OpenROAD rejects a symlinked LEF (ORD-0001). The tech LEF is
-# used unmodified; klayout-tools #4088 (negative M2 OFFSET) is fixed in the pinned release.
-cp "$ASAP7/asap7sc7p5t_28/LEF/asap7sc7p5t_28_R_1x_220121a.lef" "$ROOT/libs/$CELL_LIB/lef/$CELL_LIB.lef"
-cp "$ASAP7/asap7sc7p5t_28/GDS/asap7sc7p5t_28_R_220121a.gds" "$ROOT/libs/$CELL_LIB/gds/$CELL_LIB.gds"
-TECH_SRC="$ASAP7/asap7sc7p5t_28/techlef_misc/asap7_tech_1x_201209.lef"
-cp "$TECH_SRC" "$ROOT/libs/$CELL_LIB/techlef/${CELL_LIB}__nom.tlef"
-# KLayout LEF/DEF layer map for the DEF->GDS merge (klt looks for <assets.klayout>/tech/<variant>.map). Without
-# one, routing shapes land on KLayout's sequential default layers and overwrite device layers. The map is the
-# pinned PDK's own asap7_fromAPR.layermap, copied unmodified.
-LAYERMAP_SRC="$ASAP7/asap7_pdk_r1p7/cdslib/asap7_TechLib_10/asap7_fromAPR.layermap"
-mkdir -p "$ROOT/klayout/tech"
-cp "$LAYERMAP_SRC" "$ROOT/klayout/tech/asap7.map"
-python3 -I - "$ROOT/klt-pdk.json" <<'PY3'
-import json, sys
-d = json.load(open(sys.argv[1])); d["assets"]["klayout"] = "klayout"
-json.dump(d, open(sys.argv[1], "w"), indent=1); open(sys.argv[1], "a").write("\n")
-PY3
+# The physical half -- the cell LEF/GDS and tech LEF copied unmodified and
+# the pinned PDK's own asap7_fromAPR.layermap registered as the KLayout layer
+# map for the DEF->GDS merge -- is the one staging both routing drivers share
+# (stage_physical_overlay, flow/lib.sh). It runs after build_liberty_overlay
+# because it adds to the manifest that function wrote, and it names the four
+# sources the tool-versions.txt rows below hash.
+stage_physical_overlay "$ASAP7" "$ROOT" "$CELL_LIB"
 PDKARGS=(--pdk asap7 --pdk-root "$ROOT")
 
 # ---- tool-versions.txt ----------------------------------------------------
 # Shared head rows from flow/lib.sh (one provenance vocabulary, shared with
 # flow/core/synth.sh), then this driver's own rows.
 CDL="$ASAP7/asap7sc7p5t_28/CDL/LVS/asap7sc7p5t_28_R.cdl"
+V_OPENROAD="$(openroad_version)" || exit 1
 {
   provenance_rows flow/smoke/run.sh "$V_PIN"
-  echo "openroad:     $(openroad -version 2>&1 | head -1)"
+  echo "openroad:     $V_OPENROAD"
   echo "asap7_pdk_r1p7: $PIN_PDK"
   echo "pinned_drc_deck: $PIN_DECK"
   echo "tech_lef_source:  sha256:$(sha "$TECH_SRC")"
   echo "layer_map:    sha256:$(sha "$LAYERMAP_SRC")  (asap7_pdk_r1p7 cdslib/asap7_TechLib_10/asap7_fromAPR.layermap)"
-  echo "cell_lef:     sha256:$(sha "$ASAP7/asap7sc7p5t_28/LEF/asap7sc7p5t_28_R_1x_220121a.lef")"
-  echo "cell_gds:     sha256:$(sha "$ASAP7/asap7sc7p5t_28/GDS/asap7sc7p5t_28_R_220121a.gds")"
+  echo "cell_lef:     sha256:$(sha "$CELL_LEF_SRC")"
+  echo "cell_gds:     sha256:$(sha "$CELL_GDS_SRC")"
   echo "cell_cdl:     sha256:$(sha "$CDL")"
   echo "counter.sv:   sha256:$(sha "$DUT_SRC")"
 } >"$OUT/tool-versions.txt"
@@ -316,8 +307,8 @@ mkdir -p "$SCRATCH/deck"; cp "$DECK_FILE" "$SCRATCH/deck/asap7.drc"
 if [[ $LAYOUT_OK == 1 ]]; then
   STEP_EXTRA='{"unchecked":"Rules needing track/net/corner/grid predicates, FEOL/MOL increments and PAD are not checked (spec/pdk-bringup.md section 3; spec/core.md DRC acceptance)."}' \
   step drc "$LAYOUT_LABEL" \
-    "Pinned klt, --engine klayout with the packaged ASAP7 deck, --expect-rule-categories 267." "" \
-    drc --engine klayout --deck-file "$SCRATCH/deck/asap7.drc" --expect-rule-categories 267 --format json "$LAYOUT"
+    "Pinned klt, --engine klayout with the packaged ASAP7 deck, --expect-rule-categories 272." "" \
+    drc --engine klayout --deck-file "$SCRATCH/deck/asap7.drc" --expect-rule-categories 272 --format json "$LAYOUT"
 else standin_missing drc; fi
 
 # ---- 4. lvs ------------------------------------------------------------------
@@ -359,9 +350,9 @@ if [[ -n "$SYNTH_NETLIST" ]]; then
  "pdk":{"cell_library":"$CELL_LIB","corners":["SS","TT"]},
  "constraints":{"clock_port":"clk","clock_period_ns":1.0,"input_delay_ns":0,"output_delay_ns":0}}
 EOF
-  RAN_ISSUES=4089 STEP_EXTRA="{\"predicted\":true,\"corners\":{\"SS\":\"setup corner, 0.63 V / 100 C\",\"TT\":\"reference, 0.7 V / 25 C\"},\"liberty\":$LIB_SUMMARY,\"geometry\":\"netlist_estimate: the synthesized netlist with an ideal clock and no placement, routing or wire load. This is NOT a post-route figure.\",\"unit_caveat\":\"Liberty time_unit is 1ps: the aggregate worst_slack_ns, worst_hold_slack_ns and fmax_mhz fields are 1000x off from worst_setup_path.slack_ns (klayout-tools #4089). Read the worst-path slack. FF is not run (decision 0002).\"}" \
+  STEP_EXTRA="{\"predicted\":true,\"corners\":{\"SS\":\"setup corner, 0.63 V / 100 C\",\"TT\":\"reference, 0.7 V / 25 C\"},\"liberty\":$LIB_SUMMARY,\"geometry\":\"netlist_estimate: the synthesized netlist with an ideal clock and no placement, routing or wire load. This is NOT a post-route figure.\",\"timing_units\":\"Setup and hold slacks are in ns. Aggregate and path slacks use the same units with the 1 ps Liberty time unit. Decision 0002 defers the FF corner.\"}" \
   step sta "$DUT synthesized netlist, RVT, SS and TT; predicted, not a design claim" \
-    "Two corners from one request; the file lists name every Liberty source." "4089" \
+    "Two corners from one request; the file lists name every Liberty source." "" \
     sta "$W/sta.req.json" "${PDKARGS[@]}" --format json
 else
   STEP_EXTRA="{}" not_run sta "$DUT synthesized netlist" "" "no synthesized netlist: the synth step did not produce one"

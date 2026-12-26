@@ -3,7 +3,68 @@
 Chronological record of merged PRs and closed issues, maintained by the Guide
 triage role. Newest first.
 
+## Archives
+
+- [2026-10](work_log/WORK_LOG_2026-10.md)
+
 ## Entries
+
+### 2026-12-24
+
+- **PR #435**: Bump Repo Skills 0.29.20 -> 0.29.29
+- **PR #436**: chore(loom): resync installed Loom to v0.20.176
+
+### 2026-12-22
+
+- **PR #433**: chore(loom): resync installed Loom to v0.20.165
+- **PR #432**: chore(loom): resync installed Loom to v0.20.164
+
+### 2026-12-21
+
+- **PR #430**: feat(verification): skip the ASAP7 cell models on RTL cold starts
+- **Issue #200** (closed): Fetch ASAP7 cell models only when preparing gate-level tests
+- **Issue #122** (closed): Commit the latch-mapped core netlist and re-attest T1 item 1 for layout #28
+
+### 2026-12-19
+
+- **PR #427**: refactor: share one par.json pin reader across the core drivers
+- **PR #426**: docs(spec): record ratification of the klt 0.9.0 pin and deck follow-ups
+- **PR #424**: refactor(flow): share the physical overlay staging between drivers
+- **Issue #425** (closed): Share the committed routing pin decoder across replay and signoff
+- **Issue #174** (closed): Decisions 0012 (klt 0.9.0 pin) and 0013 still read "proposed" while spec/core.md already carries their pins
+- **Issue #301** (closed): Stage the physical ASAP7 overlay once for both routing drivers
+
+### 2026-12-17
+
+- **PR #422**: Bump Repo Skills 0.26.1 -> 0.29.20
+
+### 2026-12-16
+
+- **PR #421**: chore(loom): resync installed Loom to v0.20.144
+- **PR #419**: chore(loom): resync installed Loom to v0.20.136
+
+### 2026-12-13
+
+- **PR #418**: chore(loom): resync installed Loom to v0.20.125
+
+### 2026-12-10
+
+- **PR #405**: feat(flow): pin klt 0.10.0 and replay the counter smoke flow
+- **Issue #246** (closed): Bump the klt flow pin to 0.10.0 and re-verify the counter smoke flow
+
+### 2026-12-08
+
+- **PR #416**: chore(loom): resync installed Loom to v0.20.112
+- **PR #415**: chore(loom): resync installed Loom to v0.20.108
+
+### 2026-12-07
+
+- **PR #414**: chore(loom): resync installed Loom to v0.20.103
+- **PR #412**: refactor(flow): share the committed record lookup across core drivers
+- **Issue #411** (closed): Share committed core record selection across P&R, DRC and LVS
+- **PR #410**: refactor(flow): assemble each smoke record in one Python process
+- **PR #408**: chore(loom): resync installed Loom to v0.20.101
+- **Issue #407** (closed): Assemble smoke step metadata in one Python process
 
 ### 2026-12-06
 
@@ -343,32 +404,3 @@ triage role. Newest first.
 - **Issue #26** (closed): T1 item 10 (repo hygiene): README reproduction steps, harness in CI, and a klt signoff --attest 10 envelope
 - **Issue #33** (closed): T1 item 6 (statistical rows): commit the hash-bound "not applicable" statement for the ratified spec
 
-### 2026-10-24
-
-- **PR #7**: ci: add klt signoff block manifest and verdict-record freshness check
-- **Issue #5** (closed): Commit a T1 block manifest and a klt signoff CI job (T1 item 10)
-
-### 2026-10-23
-
-- **PR #19**: fix: wire package.json check/test/lint scripts to verification/run.sh
-- **PR #16**: feat: add ASAP7 smoke flow script with step records and a dated bring-up re-run
-- **PR #15**: spec: adopt the sky130-riscv-soc CVE2 core pin
-- **Issue #18** (closed): Replace vacuous package.json check scripts (check:ci/test/lint always exit 0)
-- **Issue #14** (closed): Add an ASAP7 flow smoke on the counter DUT and re-run the bring-up under current klt (T1 items 2-4, 11 groundwork)
-- **Issue #13** (closed): Adopt sky130-riscv-soc's ratified CVE2 core pin (decision 0006 trigger met) (T1 item 1)
-
-### 2026-10-21
-
-- **PR #10**: Bump Repo Skills 0.24.3 -> 0.24.7
-
-### 2026-10-20
-
-- **PR #8**: feat: add PDK-free cocotb + Icarus verification harness skeleton
-- **Issue #4** (closed): Add a PDK-free cocotb + Icarus verification harness skeleton (T1 item 9)
-
-### 2026-10-17
-
-- **PR #9**: docs(spec): ratify target spec and record ASAP7 bring-up under klt
-- **Issue #3** (closed): Draft and ratify the target spec
-- **PR #2**: chore(loom): commit the Loom merge-driver .gitattributes
-- **PR #1**: chore(loom): Install Loom 0.19.1180
