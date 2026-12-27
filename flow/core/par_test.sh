@@ -15,7 +15,9 @@
 # record-date gate (an occupied date refuses record mode and is never
 # consulted by --check), staging +
 # leak-guarding records before publishing
-# outputs, record publication that leaves nothing of the run behind when a
+# outputs, their openroad row read through the shared version reader (a pull
+# notice on stderr is never recorded; a failed or non-version ask publishes
+# nothing), record publication that leaves nothing of the run behind when a
 # copy fails partway or another writer holds a record pathname, and the
 # --check --export bundle: routed DEF and routed Verilog published with a
 # provenance manifest only on the byte-identical path, with every failure
@@ -118,15 +120,21 @@ eq "counter cell library is the same RVT overlay key" "asap7sc7p5t_28_R" "$(j 'd
 # ---- verification & publication invariants (PDK-free fixture repo) ----------
 BIN="$W/bin"
 write_tool_stubs --extract-ss
+# As a containerised openroad on a cold image cache does, the stub reports
+# its image pull on stderr ahead of the version on stdout, and ends the
+# version line with a blank. The version, and the exit status, are a test's
+# to set.
 cat >"$BIN/openroad" <<'STUB'
 #!/usr/bin/env bash
-echo "${STUB_OPENROAD_VERSION:-26Q3-1510-g6cb3f2b704}"
+echo "Unable to find image locally" >&2
+echo "${STUB_OPENROAD_VERSION:-26Q3-1510-g6cb3f2b704 }"
+exit "${STUB_OPENROAD_RC:-0}"
 STUB
 cat >"$BIN/stub-klt" <<'STUB'
 #!/usr/bin/env bash
 set -euo pipefail
 if [[ "${1:-}" == "version" ]]; then
-  echo "klt 0.10.0"
+  echo "${STUB_KLT_VERSION:-klt 0.10.0}"
   exit 0
 fi
 if [[ "${1:-}" == "place-and-route" ]]; then
@@ -232,6 +240,12 @@ if [[ -f "$FX/flow/core/records/2026-11-22/par.json" && -f "$FX/flow/core/record
 else
   no "valid record run writes par.json and tool-versions.txt"
 fi
+# The openroad row is the shared reader's (openroad_version, flow/lib.sh), the
+# way the smoke driver records it: the stdout version alone, with neither the
+# image-pull notice the stub puts on stderr nor the version line's blank.
+eq "the openroad row is the stdout version alone: no pull notice, no trailing blank" \
+  "openroad:     26Q3-1510-g6cb3f2b704" \
+  "$(grep '^openroad:' "$FX/flow/core/records/2026-11-22/tool-versions.txt")"
 
 # 3a. The PDK overlay the driver routes on (issue #301) is the one physical
 # staging both flow drivers share (stage_physical_overlay, flow/lib.sh): the
@@ -367,16 +381,39 @@ expect_rejected_check "$W/badstage_chk.err" "--check mode exits 1 when stage_rea
 
 # 6. Rejected runs: a host-path leak in the staged record/tool-versions fails
 # before layout/cve2_top.gds is replaced or flow/core/records/<date> is created.
+# The leak rides the klt row: the openroad row is the shared reader's (6a),
+# which refuses a host path as not a version before a staged record exists.
 expect_rejected_record 2026-11-25 "$W/leak_tv.err" "leaked tool-versions.txt" \
   "record mode exits 1 when staged tool-versions.txt leaks a host path" \
   "leaked tool-versions.txt dies in record_leak_guard" "leaks an absolute host path" \
   STUB_GDS_CONTENT=leaked-run-gds "STUB_RESPONSE_JSON=$VALID_RESP" \
-  "STUB_OPENROAD_VERSION=/Users/ops/bin/openroad 26Q3"
+  "STUB_KLT_VERSION=/Users/ops/bin/klt 0.10.0"
 
 LEAK_RESP='{"status":"ok","stage_reached":"route","leaked":"/Users/ops/secret","power":{"pdn":true,"tapcell_master":"TAPCELL_ASAP7_75t_R"}}'
 expect_rejected_record 2026-11-26 "$W/leak_json.err" "leaked par.json" \
   "record mode exits 1 when staged par.json leaks a host path" \
   STUB_GDS_CONTENT=leaked-json-gds "STUB_RESPONSE_JSON=$LEAK_RESP"
+
+# 6a. The openroad row comes through the shared reader (openroad_version,
+# flow/lib.sh), as the smoke driver's does. Only a version-shaped stdout
+# reaches a record (case 3): the pull notice on stdout, a host path beside a
+# version, and a failed `openroad -version` each stop record mode with the
+# reader's diagnostic before anything is published.
+expect_rejected_record 2026-12-04 "$W/openroad_noise.err" "pull notice on openroad's stdout" \
+  "record mode exits 1 when openroad -version prints its pull notice instead of a version" \
+  "a non-version stdout is refused by the shared reader" "openroad -version did not print a version" \
+  STUB_GDS_CONTENT=openroad-noise-gds "STUB_RESPONSE_JSON=$VALID_RESP" \
+  "STUB_OPENROAD_VERSION=Unable to find image locally"
+expect_rejected_record 2026-12-05 "$W/openroad_leak.err" "host path on openroad's stdout" \
+  "record mode exits 1 when openroad -version prints a host path beside the version" \
+  "a host path instead of a version is refused by the shared reader" "openroad -version did not print a version" \
+  STUB_GDS_CONTENT=openroad-leak-gds "STUB_RESPONSE_JSON=$VALID_RESP" \
+  "STUB_OPENROAD_VERSION=/Users/ops/bin/openroad 26Q3"
+expect_rejected_record 2026-12-06 "$W/openroad_rc.err" "failed openroad -version" \
+  "record mode exits 1 when openroad -version fails" \
+  "a failed version ask is refused by the shared reader" "openroad -version failed" \
+  STUB_GDS_CONTENT=openroad-rc-gds "STUB_RESPONSE_JSON=$VALID_RESP" \
+  STUB_OPENROAD_RC=1
 
 # 7. Response must confirm success: each omitted key fails in BOTH modes.
 for omit in status stage_reached; do

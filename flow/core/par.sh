@@ -51,7 +51,9 @@
 # Prerequisites on $PATH: `openroad` (required by `klt place-and-route`; build
 # `26Q3-1510-g6cb3f2b704` produced the committed layout, recorded in
 # flow/core/records/2026-11-22/tool-versions.txt), `uvx` and `python3`;
-# writing a new record also queries `yosys -V` for tool-versions.txt.
+# writing a new record also queries `yosys -V` and `openroad -version` for
+# tool-versions.txt, the latter through the shared reader (openroad_version,
+# flow/lib.sh): a failed ask or a non-version stdout stops the run.
 # --export uses Linux renameat2(RENAME_NOREPLACE) on the destination
 # filesystem; record publication uses GNU `ln -T` to link each record file
 # into place without replacement (flow/core/record_publish.sh).
@@ -65,7 +67,8 @@
 #
 # Exit status: 0 ok (and, with --check, byte-identical to
 # HEAD:layout/cve2_top.gds, with any --export bundle published); 1 a step
-# failed, the response failed validation, a staged record leaked a host path,
+# failed, the response failed validation, the OpenROAD version ask failed or
+# printed no version, a staged record leaked a host path,
 # an export could not be published, or --check found a difference -- a GDS
 # byte difference, or the selected netlist not being the one the newest
 # committed par.json pins, or that record having no readable input pin; 2
@@ -390,11 +393,17 @@ PY
 # One `klt version` ask, the spelling the shared provenance rows record; klt
 # has already run successfully by this point, so this only echoes a version.
 KLT_V="$("${KLT[@]}" version 2>&1 | head -1 || true)"
+# The OpenROAD build through the shared reader (openroad_version,
+# flow/lib.sh), the way the smoke driver records it: stdout only, so a
+# containerised openroad's image-pull notice on stderr never reaches the
+# record, and a failed ask or a line that is not version-shaped stops the run
+# here -- before a record or the layout is published.
+V_OPENROAD="$(openroad_version)" || exit 1
 # Shared head rows from flow/lib.sh (one provenance vocabulary, shared with
 # flow/core/synth.sh), then this driver's own rows.
 {
   provenance_rows flow/core/par.sh "$KLT_V"
-  echo "openroad:     $(openroad -version 2>&1 | head -1)"
+  echo "openroad:     $V_OPENROAD"
   echo "asap7_pdk_r1p7: $PIN_PDK"
   echo "tech_lef_source:  sha256:$(sha "$TECH_SRC")"
   echo "layer_map:    sha256:$(sha "$LAYERMAP_SRC")  (asap7_pdk_r1p7 cdslib/asap7_TechLib_10/asap7_fromAPR.layermap)"
