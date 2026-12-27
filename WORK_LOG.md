@@ -11,6 +11,7 @@ triage role. Newest first.
 
 ### 2026-12-26
 
+- **PR #441**: chore(loom): resync installed Loom to v0.20.187
 - **PR #413**: perf(flow): hash only merged Liberty files for smoke records
 - **PR #439**: chore(loom): resync installed Loom to v0.20.186
 - **Issue #256** (closed): Remove discarded per-file Liberty hashes from smoke record generation
