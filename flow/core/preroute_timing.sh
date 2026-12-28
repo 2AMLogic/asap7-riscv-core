@@ -24,7 +24,7 @@ source "$REPO/flow/core/committed_gds.sh"
 TOP=cve2_rv32imc_wrapper
 CELL_LIB=asap7sc7p5t_28_R
 # Parent of 52ce9cb, the commit that added the Liberty template union.
-OLD_MERGE_REV=10453cd93c99fb27e1ce8c4a3ea5b7a1c0b0c4d8
+OLD_MERGE_REV=10453cd9376ca9c1206f7dcd02b1c58e8b135a54
 
 [[ $# -eq 1 && -d $1 ]] || die "usage: flow/core/preroute_timing.sh <asap7-checkout>"
 ASAP7="$(cd "$1" && pwd)"
