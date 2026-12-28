@@ -9,6 +9,16 @@ triage role. Newest first.
 
 ## Entries
 
+### 2026-12-28
+
+- **PR #448**: chore(loom): resync installed Loom to v0.20.196
+
+### 2026-12-27
+
+- **PR #445**: chore(loom): resync installed Loom to v0.20.192
+- **Issue #443** (closed): Reuse the validated OpenROAD version reader in the core P&R record writer
+- **PR #444**: fix(flow): read the core P&R record's OpenROAD version through the shared reader
+
 ### 2026-12-26
 
 - **PR #441**: chore(loom): resync installed Loom to v0.20.187
@@ -407,13 +417,4 @@ triage role. Newest first.
 ### 2026-11-01
 
 - **PR #43**: Bump Repo Skills 0.24.7 -> 0.25.1
-
-### 2026-10-27
-
-- **PR #41**: build: pin smoke comparison build to klayout-tools 0.8.0
-- **Issue #40** (closed): Bump klayout-tools pin 6bb7cf233677 → 0.8.0
-- **PR #37**: feat: attest repo hygiene, add harness CI, bump klt pin to 0.8.0
-- **PR #38**: docs(spec): record T1 item 6 as not applicable and bump signoff grader to 0.8.0
-- **Issue #26** (closed): T1 item 10 (repo hygiene): README reproduction steps, harness in CI, and a klt signoff --attest 10 envelope
-- **Issue #33** (closed): T1 item 6 (statistical rows): commit the hash-bound "not applicable" statement for the ratified spec
 

@@ -2,6 +2,14 @@
 
 Sections moved byte-for-byte from [WORK_LOG.md](../WORK_LOG.md) by `loom-daemon work-docs archive`.
 
+### 2026-10-27
+
+- **PR #41**: build: pin smoke comparison build to klayout-tools 0.8.0
+- **Issue #40** (closed): Bump klayout-tools pin 6bb7cf233677 → 0.8.0
+- **PR #37**: feat: attest repo hygiene, add harness CI, bump klt pin to 0.8.0
+- **PR #38**: docs(spec): record T1 item 6 as not applicable and bump signoff grader to 0.8.0
+- **Issue #26** (closed): T1 item 10 (repo hygiene): README reproduction steps, harness in CI, and a klt signoff --attest 10 envelope
+- **Issue #33** (closed): T1 item 6 (statistical rows): commit the hash-bound "not applicable" statement for the ratified spec
 ### 2026-10-24
 
 - **PR #7**: ci: add klt signoff block manifest and verdict-record freshness check
