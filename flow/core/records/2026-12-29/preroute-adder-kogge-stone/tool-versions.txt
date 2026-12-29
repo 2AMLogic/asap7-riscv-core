@@ -1,0 +1,18 @@
+# Tool and input versions for flow/core/preroute_timing.sh (predictive PDK; nothing here is fabricated)
+klt:          klt 0.10.0  (klayout-tools==0.10.0)
+yosys:        Yosys 0.67+post (git sha1 b8e7da6f40ae8f552c116bf6c359b07c6533e159, Release, GNU /usr/bin/c++ 13.3.0)
+python:       Python 3.12.3
+uv:           uvx 0.13.5 (x86_64-unknown-linux-gnu)
+py7zr:        1.1.5
+asap7:        d24f8b857ff74cf5b21ab18a7e1b11a3954c449b
+asap7sc7p5t_28: f970bd3c3292b79ae4d022a3ec80533534614066
+openroad:     26Q3-1510-g6cb3f2b704
+asap7_pdk_r1p7: 58d72c9d291e186a77468586ab0c43d8a21eda6a
+command:      flow/core/preroute_timing.sh <asap7-checkout> --netlist flow/core/records/2026-12-29/adder-kogge-stone/netlist.v --label adder-kogge-stone
+input_rev:    35c1615f8a4ee5aca0e6114bf568df81c9ac18f4
+tech_lef_source:  sha256:830a032810b054d0dc24601c3f57c86073469e6c9cfb0314b2c82eb335b021d2
+cell_lef:     sha256:43b68456f51949b5aeb7295b7ab8444e8c36d25c600e9bc6c3ee9d9aeb13ca0b
+liberty_new_SS: sha256:cf540ef4cd2ac6a3e91167127f755b9bb0c32f4d2e3f3e0d736ea24512cfbb56
+liberty_new_TT: sha256:e1dbe3c71a0399d0daa4534087f61cee0e9965341ad4a0c1e74da85030e43ecb
+input_netlist: flow/core/records/2026-12-29/adder-kogge-stone/netlist.v  sha256:976dc00330b6d4ea0754fb01f121915119f278e41d229b3c2d6d9c2fca9c8dd2
+sta_script:   sha256:09799798b149a7bbde5554f4e67e20818c56821b78b6dcf3eb7fef773fd46400

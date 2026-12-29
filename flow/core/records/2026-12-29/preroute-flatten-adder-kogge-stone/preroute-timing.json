@@ -1,0 +1,3126 @@
+{
+  "constraints": {
+    "pinned": "create_clock clk_i at the STA period; no I/O delays",
+    "supplementary": "pinned plus 0 ns input and output delay; not part of the pinned flow"
+  },
+  "input_netlist": {
+    "path": "flow/core/records/2026-12-29/flatten-adder-kogge-stone/netlist.v",
+    "sha256": "f75ab3c8cf24221d18335328436185bd169afb77e99c82d08eee47e926cc1900"
+  },
+  "input_rev": "35c1615f8a4ee5aca0e6114bf568df81c9ac18f4",
+  "klt_in_flow": {
+    "clock_roots": [
+      {
+        "clocked_registers": 2385,
+        "period_ns": 1,
+        "port": "clk_i"
+      }
+    ],
+    "clock_skew_ns": 0.03506,
+    "die_area_um2": 4744.04,
+    "environment": {
+      "threads": 1
+    },
+    "nominal_hold_slack_ns": 0.0599,
+    "seed": 1,
+    "stage_reached": "cts",
+    "status": "ok",
+    "timing_status": "constrained",
+    "total_negative_slack_ns": -2396.96,
+    "utilization_pct": 70.6283,
+    "warnings": [],
+    "wirelength_um": 82352.2,
+    "worst_slack_ns": -1.3761
+  },
+  "missing_results": [],
+  "note": "Pre-route predicted timing on the ASAP7 predictive PDK. Stage reached: clock-tree synthesis; no global or detailed route. Wire delays are placement-based estimates, not extracted. No T1 item is claimed. Placement and clock tree were built for the request's 1.0 ns clock; other STA periods re-time that same checkpoint.",
+  "predicted": true,
+  "request": {
+    "constraints": {
+      "clock_period_ns": 1.0,
+      "clock_port": "clk_i"
+    },
+    "engine": "openroad",
+    "floorplan": {
+      "aspect_ratio": 1.0,
+      "core_margin_um": 1.0,
+      "method": "utilization",
+      "site": "asap7sc7p5t",
+      "tracks": [
+        {
+          "layer": "M1",
+          "x_offset_um": 0.0,
+          "x_pitch_um": 0.036,
+          "y_offset_um": 0.0,
+          "y_pitch_um": 0.036
+        },
+        {
+          "layer": "M2",
+          "x_offset_um": 0.0,
+          "x_pitch_um": 0.045,
+          "y_offset_um": 0.018,
+          "y_pitch_um": 0.036
+        },
+        {
+          "layer": "M3",
+          "x_offset_um": 0.0,
+          "x_pitch_um": 0.036,
+          "y_offset_um": 0.0,
+          "y_pitch_um": 0.036
+        },
+        {
+          "layer": "M4",
+          "x_offset_um": 0.012,
+          "x_pitch_um": 0.048,
+          "y_offset_um": 0.012,
+          "y_pitch_um": 0.048
+        },
+        {
+          "layer": "M5",
+          "x_offset_um": 0.012,
+          "x_pitch_um": 0.048,
+          "y_offset_um": 0.012,
+          "y_pitch_um": 0.048
+        },
+        {
+          "layer": "M6",
+          "x_offset_um": 0.016,
+          "x_pitch_um": 0.064,
+          "y_offset_um": 0.016,
+          "y_pitch_um": 0.064
+        },
+        {
+          "layer": "M7",
+          "x_offset_um": 0.016,
+          "x_pitch_um": 0.064,
+          "y_offset_um": 0.016,
+          "y_pitch_um": 0.064
+        }
+      ],
+      "utilization_pct": 60
+    },
+    "hdl_toplevel": "cve2_rv32imc_wrapper",
+    "io": {
+      "layer_h": "M4",
+      "layer_v": "M5"
+    },
+    "library": {
+      "antenna_diode": null,
+      "cts_buffer": "BUFx4_ASAP7_75t_R",
+      "filler": [
+        "FILLERxp5_ASAP7_75t_R",
+        "FILLER_ASAP7_75t_R"
+      ],
+      "power_pins": [
+        {
+          "net_role": "power",
+          "pattern": "VDD",
+          "primary": true
+        },
+        {
+          "net_role": "ground",
+          "pattern": "VSS",
+          "primary": true
+        }
+      ],
+      "route_layers": {
+        "high": "M7",
+        "low": "M2"
+      },
+      "tapcell": {
+        "distance_um": 25,
+        "endcap": "TAPCELL_ASAP7_75t_R",
+        "master": "TAPCELL_ASAP7_75t_R"
+      },
+      "wire_rc": {
+        "capacitance_pf_per_um": 0.00016579,
+        "resistance_ohm_per_um": 0.0265684
+      }
+    },
+    "netlist": "cve2_rv32imc_wrapper_synth.v",
+    "output_dbu_um": 0.00025,
+    "pdk": {
+      "cell_library": "asap7sc7p5t_28_R",
+      "corner": "SS"
+    },
+    "power": {
+      "connects": [
+        {
+          "layers": [
+            "M2",
+            "M5"
+          ],
+          "max_columns": 1,
+          "ongrid": [
+            "M3",
+            "M4"
+          ]
+        },
+        {
+          "layers": [
+            "M5",
+            "M6"
+          ],
+          "max_columns": 1
+        }
+      ],
+      "ground_net": "VSS",
+      "power_net": "VDD",
+      "straps": [
+        {
+          "followpins": true,
+          "layer": "M1",
+          "pitch_um": 0.54,
+          "width_um": 0.018
+        },
+        {
+          "followpins": true,
+          "layer": "M2",
+          "pitch_um": 0.54,
+          "width_um": 0.018
+        },
+        {
+          "layer": "M5",
+          "offset_um": 0.474,
+          "pitch_um": 1.152,
+          "width_um": 0.216
+        },
+        {
+          "layer": "M6",
+          "offset_um": 0.152,
+          "pitch_um": 1.152,
+          "width_um": 0.288
+        }
+      ]
+    },
+    "schema": "klt.place_and_route.request/1",
+    "seed": 1,
+    "target_stage": "cts"
+  },
+  "sta_by_period_ns": {
+    "1.0": {
+      "SS": {
+        "objects": {
+          "input_ports": 157,
+          "output_ports": 104,
+          "register_async_pins": 4768,
+          "register_data_pins": 7153,
+          "registers": 2385
+        },
+        "pinned_constraints": {
+          "hold": {
+            "constrained_endpoints": 2386,
+            "constrained_endpoints_by_pin": {
+              "B": 1,
+              "D": 2385
+            },
+            "negative_slack_endpoints": 0,
+            "total_negative_slack_ns": 0.0,
+            "worst_paths": [
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_48196_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 1,
+                "slack_ns": 0.06627,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_48190_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_48024_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 2,
+                "slack_ns": 0.08064,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_48024_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47992_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 3,
+                "slack_ns": 0.08108,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47992_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47972_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 4,
+                "slack_ns": 0.08111,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47972_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47338_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 5,
+                "slack_ns": 0.08117,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47338_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_48007_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 6,
+                "slack_ns": 0.08121,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_48007_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_48015_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 7,
+                "slack_ns": 0.08123,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_48015_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_48010_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 8,
+                "slack_ns": 0.08129,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_48010_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_48023_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 9,
+                "slack_ns": 0.08138,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_48023_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_48000_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 10,
+                "slack_ns": 0.08139,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_48000_/QN"
+              }
+            ],
+            "worst_slack_ns": 0.06627
+          },
+          "setup": {
+            "constrained_endpoints": 2386,
+            "constrained_endpoints_by_pin": {
+              "B": 1,
+              "D": 2385
+            },
+            "negative_slack_endpoints": 2276,
+            "total_negative_slack_ns": -2400.049072,
+            "worst_paths": [
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_46802_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 1,
+                "slack_ns": -1.375,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47026_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 2,
+                "slack_ns": -1.375,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_46866_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 3,
+                "slack_ns": -1.375,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_46578_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 4,
+                "slack_ns": -1.373,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_46930_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 5,
+                "slack_ns": -1.373,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_46514_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 6,
+                "slack_ns": -1.372,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_46770_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 7,
+                "slack_ns": -1.372,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_46832_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 8,
+                "slack_ns": -1.371,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47154_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 9,
+                "slack_ns": -1.371,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47056_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 10,
+                "slack_ns": -1.371,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              }
+            ],
+            "worst_slack_ns": -1.37505
+          },
+          "unconstrained_endpoints": [
+            "core_sleep_o",
+            "data_addr_o[10]",
+            "data_addr_o[11]",
+            "data_addr_o[12]",
+            "data_addr_o[13]",
+            "data_addr_o[14]",
+            "data_addr_o[15]",
+            "data_addr_o[16]",
+            "data_addr_o[17]",
+            "data_addr_o[18]",
+            "data_addr_o[19]",
+            "data_addr_o[20]",
+            "data_addr_o[21]",
+            "data_addr_o[22]",
+            "data_addr_o[23]",
+            "data_addr_o[24]",
+            "data_addr_o[25]",
+            "data_addr_o[26]",
+            "data_addr_o[27]",
+            "data_addr_o[28]",
+            "data_addr_o[29]",
+            "data_addr_o[2]",
+            "data_addr_o[30]",
+            "data_addr_o[31]",
+            "data_addr_o[3]",
+            "data_addr_o[4]",
+            "data_addr_o[5]",
+            "data_addr_o[6]",
+            "data_addr_o[7]",
+            "data_addr_o[8]",
+            "data_addr_o[9]",
+            "data_be_o[0]",
+            "data_be_o[1]",
+            "data_be_o[2]",
+            "data_be_o[3]",
+            "data_req_o",
+            "data_wdata_o[0]",
+            "data_wdata_o[10]",
+            "data_wdata_o[11]",
+            "data_wdata_o[12]",
+            "data_wdata_o[13]",
+            "data_wdata_o[14]",
+            "data_wdata_o[15]",
+            "data_wdata_o[16]",
+            "data_wdata_o[17]",
+            "data_wdata_o[18]",
+            "data_wdata_o[19]",
+            "data_wdata_o[1]",
+            "data_wdata_o[20]",
+            "data_wdata_o[21]",
+            "data_wdata_o[22]",
+            "data_wdata_o[23]",
+            "data_wdata_o[24]",
+            "data_wdata_o[25]",
+            "data_wdata_o[26]",
+            "data_wdata_o[27]",
+            "data_wdata_o[28]",
+            "data_wdata_o[29]",
+            "data_wdata_o[2]",
+            "data_wdata_o[30]",
+            "data_wdata_o[31]",
+            "data_wdata_o[3]",
+            "data_wdata_o[4]",
+            "data_wdata_o[5]",
+            "data_wdata_o[6]",
+            "data_wdata_o[7]",
+            "data_wdata_o[8]",
+            "data_wdata_o[9]",
+            "data_we_o",
+            "instr_addr_o[10]",
+            "instr_addr_o[11]",
+            "instr_addr_o[12]",
+            "instr_addr_o[13]",
+            "instr_addr_o[14]",
+            "instr_addr_o[15]",
+            "instr_addr_o[16]",
+            "instr_addr_o[17]",
+            "instr_addr_o[18]",
+            "instr_addr_o[19]",
+            "instr_addr_o[20]",
+            "instr_addr_o[21]",
+            "instr_addr_o[22]",
+            "instr_addr_o[23]",
+            "instr_addr_o[24]",
+            "instr_addr_o[25]",
+            "instr_addr_o[26]",
+            "instr_addr_o[27]",
+            "instr_addr_o[28]",
+            "instr_addr_o[29]",
+            "instr_addr_o[2]",
+            "instr_addr_o[30]",
+            "instr_addr_o[31]",
+            "instr_addr_o[3]",
+            "instr_addr_o[4]",
+            "instr_addr_o[5]",
+            "instr_addr_o[6]",
+            "instr_addr_o[7]",
+            "instr_addr_o[8]",
+            "instr_addr_o[9]",
+            "instr_req_o"
+          ]
+        },
+        "supplementary_zero_io_delay": {
+          "hold": {
+            "constrained_endpoints": 4870,
+            "constrained_endpoints_by_pin": {
+              "B": 1,
+              "D": 2385,
+              "RESETN": 2372,
+              "SETN": 12,
+              "output port": 100
+            },
+            "negative_slack_endpoints": 3165,
+            "total_negative_slack_ns": -519.730957,
+            "worst_paths": [
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47911_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "asynchronous",
+                "rank": 1,
+                "slack_ns": -0.4105,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47922_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "asynchronous",
+                "rank": 2,
+                "slack_ns": -0.4105,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47988_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "asynchronous",
+                "rank": 3,
+                "slack_ns": -0.4105,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_48020_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "asynchronous",
+                "rank": 4,
+                "slack_ns": -0.4102,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47915_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "asynchronous",
+                "rank": 5,
+                "slack_ns": -0.4101,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_48013_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "asynchronous",
+                "rank": 6,
+                "slack_ns": -0.4101,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47902_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "asynchronous",
+                "rank": 7,
+                "slack_ns": -0.4101,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47991_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "asynchronous",
+                "rank": 8,
+                "slack_ns": -0.41,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_48023_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "asynchronous",
+                "rank": 9,
+                "slack_ns": -0.4099,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47925_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "asynchronous",
+                "rank": 10,
+                "slack_ns": -0.4098,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              }
+            ],
+            "worst_slack_ns": -0.410497
+          },
+          "setup": {
+            "constrained_endpoints": 4870,
+            "constrained_endpoints_by_pin": {
+              "B": 1,
+              "D": 2385,
+              "RESETN": 2372,
+              "SETN": 12,
+              "output port": 100
+            },
+            "negative_slack_endpoints": 2375,
+            "total_negative_slack_ns": -2466.427734,
+            "worst_paths": [
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_46802_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 1,
+                "slack_ns": -1.375,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47026_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 2,
+                "slack_ns": -1.375,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_46866_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 3,
+                "slack_ns": -1.375,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_46578_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 4,
+                "slack_ns": -1.373,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_46930_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 5,
+                "slack_ns": -1.373,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_46514_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 6,
+                "slack_ns": -1.372,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_46770_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 7,
+                "slack_ns": -1.372,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_46832_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 8,
+                "slack_ns": -1.371,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47154_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 9,
+                "slack_ns": -1.371,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47056_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 10,
+                "slack_ns": -1.371,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              }
+            ],
+            "worst_slack_ns": -1.37505
+          },
+          "unconstrained_endpoints": []
+        }
+      },
+      "TT": {
+        "objects": {
+          "input_ports": 157,
+          "output_ports": 104,
+          "register_async_pins": 4768,
+          "register_data_pins": 7153,
+          "registers": 2385
+        },
+        "pinned_constraints": {
+          "hold": {
+            "constrained_endpoints": 2386,
+            "constrained_endpoints_by_pin": {
+              "B": 1,
+              "D": 2385
+            },
+            "negative_slack_endpoints": 0,
+            "total_negative_slack_ns": 0.0,
+            "worst_paths": [
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_48196_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 1,
+                "slack_ns": 0.05158,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_48190_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47338_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 2,
+                "slack_ns": 0.05532,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47338_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_48024_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 3,
+                "slack_ns": 0.05539,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_48024_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47992_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 4,
+                "slack_ns": 0.05557,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47992_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47972_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 5,
+                "slack_ns": 0.05559,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47972_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_48030_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 6,
+                "slack_ns": 0.05566,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_48030_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_48025_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 7,
+                "slack_ns": 0.05577,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_48025_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_48015_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 8,
+                "slack_ns": 0.05578,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_48015_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47335_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 9,
+                "slack_ns": 0.05578,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47335_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_48004_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 10,
+                "slack_ns": 0.05581,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_48004_/QN"
+              }
+            ],
+            "worst_slack_ns": 0.051584
+          },
+          "setup": {
+            "constrained_endpoints": 2386,
+            "constrained_endpoints_by_pin": {
+              "B": 1,
+              "D": 2385
+            },
+            "negative_slack_endpoints": 2132,
+            "total_negative_slack_ns": -845.976318,
+            "worst_paths": [
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_46802_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 1,
+                "slack_ns": -0.572,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47026_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 2,
+                "slack_ns": -0.5712,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_46866_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 3,
+                "slack_ns": -0.5712,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_46514_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 4,
+                "slack_ns": -0.5703,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_46578_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 5,
+                "slack_ns": -0.5702,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_46930_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 6,
+                "slack_ns": -0.5701,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_46770_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 7,
+                "slack_ns": -0.5699,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47154_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 8,
+                "slack_ns": -0.5695,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47024_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 9,
+                "slack_ns": -0.5689,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_46994_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 10,
+                "slack_ns": -0.5688,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              }
+            ],
+            "worst_slack_ns": -0.571972
+          },
+          "unconstrained_endpoints": [
+            "core_sleep_o",
+            "data_addr_o[10]",
+            "data_addr_o[11]",
+            "data_addr_o[12]",
+            "data_addr_o[13]",
+            "data_addr_o[14]",
+            "data_addr_o[15]",
+            "data_addr_o[16]",
+            "data_addr_o[17]",
+            "data_addr_o[18]",
+            "data_addr_o[19]",
+            "data_addr_o[20]",
+            "data_addr_o[21]",
+            "data_addr_o[22]",
+            "data_addr_o[23]",
+            "data_addr_o[24]",
+            "data_addr_o[25]",
+            "data_addr_o[26]",
+            "data_addr_o[27]",
+            "data_addr_o[28]",
+            "data_addr_o[29]",
+            "data_addr_o[2]",
+            "data_addr_o[30]",
+            "data_addr_o[31]",
+            "data_addr_o[3]",
+            "data_addr_o[4]",
+            "data_addr_o[5]",
+            "data_addr_o[6]",
+            "data_addr_o[7]",
+            "data_addr_o[8]",
+            "data_addr_o[9]",
+            "data_be_o[0]",
+            "data_be_o[1]",
+            "data_be_o[2]",
+            "data_be_o[3]",
+            "data_req_o",
+            "data_wdata_o[0]",
+            "data_wdata_o[10]",
+            "data_wdata_o[11]",
+            "data_wdata_o[12]",
+            "data_wdata_o[13]",
+            "data_wdata_o[14]",
+            "data_wdata_o[15]",
+            "data_wdata_o[16]",
+            "data_wdata_o[17]",
+            "data_wdata_o[18]",
+            "data_wdata_o[19]",
+            "data_wdata_o[1]",
+            "data_wdata_o[20]",
+            "data_wdata_o[21]",
+            "data_wdata_o[22]",
+            "data_wdata_o[23]",
+            "data_wdata_o[24]",
+            "data_wdata_o[25]",
+            "data_wdata_o[26]",
+            "data_wdata_o[27]",
+            "data_wdata_o[28]",
+            "data_wdata_o[29]",
+            "data_wdata_o[2]",
+            "data_wdata_o[30]",
+            "data_wdata_o[31]",
+            "data_wdata_o[3]",
+            "data_wdata_o[4]",
+            "data_wdata_o[5]",
+            "data_wdata_o[6]",
+            "data_wdata_o[7]",
+            "data_wdata_o[8]",
+            "data_wdata_o[9]",
+            "data_we_o",
+            "instr_addr_o[10]",
+            "instr_addr_o[11]",
+            "instr_addr_o[12]",
+            "instr_addr_o[13]",
+            "instr_addr_o[14]",
+            "instr_addr_o[15]",
+            "instr_addr_o[16]",
+            "instr_addr_o[17]",
+            "instr_addr_o[18]",
+            "instr_addr_o[19]",
+            "instr_addr_o[20]",
+            "instr_addr_o[21]",
+            "instr_addr_o[22]",
+            "instr_addr_o[23]",
+            "instr_addr_o[24]",
+            "instr_addr_o[25]",
+            "instr_addr_o[26]",
+            "instr_addr_o[27]",
+            "instr_addr_o[28]",
+            "instr_addr_o[29]",
+            "instr_addr_o[2]",
+            "instr_addr_o[30]",
+            "instr_addr_o[31]",
+            "instr_addr_o[3]",
+            "instr_addr_o[4]",
+            "instr_addr_o[5]",
+            "instr_addr_o[6]",
+            "instr_addr_o[7]",
+            "instr_addr_o[8]",
+            "instr_addr_o[9]",
+            "instr_req_o"
+          ]
+        },
+        "supplementary_zero_io_delay": {
+          "hold": {
+            "constrained_endpoints": 4870,
+            "constrained_endpoints_by_pin": {
+              "B": 1,
+              "D": 2385,
+              "RESETN": 2372,
+              "SETN": 12,
+              "output port": 100
+            },
+            "negative_slack_endpoints": 3184,
+            "total_negative_slack_ns": -346.185394,
+            "worst_paths": [
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47911_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "asynchronous",
+                "rank": 1,
+                "slack_ns": -0.2786,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47922_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "asynchronous",
+                "rank": 2,
+                "slack_ns": -0.2786,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47988_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "asynchronous",
+                "rank": 3,
+                "slack_ns": -0.2786,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47915_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "asynchronous",
+                "rank": 4,
+                "slack_ns": -0.2785,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_48020_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "asynchronous",
+                "rank": 5,
+                "slack_ns": -0.2784,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_48013_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "asynchronous",
+                "rank": 6,
+                "slack_ns": -0.2784,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47902_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "asynchronous",
+                "rank": 7,
+                "slack_ns": -0.2784,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47991_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "asynchronous",
+                "rank": 8,
+                "slack_ns": -0.2783,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_48023_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "asynchronous",
+                "rank": 9,
+                "slack_ns": -0.2782,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47925_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "asynchronous",
+                "rank": 10,
+                "slack_ns": -0.2782,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              }
+            ],
+            "worst_slack_ns": -0.278609
+          },
+          "setup": {
+            "constrained_endpoints": 4870,
+            "constrained_endpoints_by_pin": {
+              "B": 1,
+              "D": 2385,
+              "RESETN": 2372,
+              "SETN": 12,
+              "output port": 100
+            },
+            "negative_slack_endpoints": 2214,
+            "total_negative_slack_ns": -858.091248,
+            "worst_paths": [
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_46802_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 1,
+                "slack_ns": -0.572,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47026_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 2,
+                "slack_ns": -0.5712,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_46866_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 3,
+                "slack_ns": -0.5712,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_46514_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 4,
+                "slack_ns": -0.5703,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_46578_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 5,
+                "slack_ns": -0.5702,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_46930_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 6,
+                "slack_ns": -0.5701,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_46770_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 7,
+                "slack_ns": -0.5699,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47154_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 8,
+                "slack_ns": -0.5695,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47024_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 9,
+                "slack_ns": -0.5689,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_46994_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 10,
+                "slack_ns": -0.5688,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              }
+            ],
+            "worst_slack_ns": -0.571972
+          },
+          "unconstrained_endpoints": []
+        }
+      }
+    },
+    "2.0": {
+      "SS": {
+        "objects": {
+          "input_ports": 157,
+          "output_ports": 104,
+          "register_async_pins": 4768,
+          "register_data_pins": 7153,
+          "registers": 2385
+        },
+        "pinned_constraints": {
+          "hold": {
+            "constrained_endpoints": 2386,
+            "constrained_endpoints_by_pin": {
+              "B": 1,
+              "D": 2385
+            },
+            "negative_slack_endpoints": 0,
+            "total_negative_slack_ns": 0.0,
+            "worst_paths": [
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_48196_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 1,
+                "slack_ns": 0.06627,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_48190_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_48024_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 2,
+                "slack_ns": 0.08064,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_48024_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47992_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 3,
+                "slack_ns": 0.08108,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47992_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47972_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 4,
+                "slack_ns": 0.08111,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47972_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47338_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 5,
+                "slack_ns": 0.08117,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47338_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_48007_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 6,
+                "slack_ns": 0.08121,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_48007_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_48015_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 7,
+                "slack_ns": 0.08123,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_48015_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_48010_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 8,
+                "slack_ns": 0.08129,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_48010_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_48023_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 9,
+                "slack_ns": 0.08138,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_48023_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_48000_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 10,
+                "slack_ns": 0.08139,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_48000_/QN"
+              }
+            ],
+            "worst_slack_ns": 0.06627
+          },
+          "setup": {
+            "constrained_endpoints": 2386,
+            "constrained_endpoints_by_pin": {
+              "B": 1,
+              "D": 2385
+            },
+            "negative_slack_endpoints": 1430,
+            "total_negative_slack_ns": -343.531097,
+            "worst_paths": [
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_46802_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 1,
+                "slack_ns": -0.375,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47026_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 2,
+                "slack_ns": -0.3748,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_46866_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 3,
+                "slack_ns": -0.3746,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_46578_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 4,
+                "slack_ns": -0.3732,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_46930_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 5,
+                "slack_ns": -0.3731,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_46514_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 6,
+                "slack_ns": -0.3724,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_46770_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 7,
+                "slack_ns": -0.3716,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_46832_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 8,
+                "slack_ns": -0.3715,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47154_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 9,
+                "slack_ns": -0.3714,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47056_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 10,
+                "slack_ns": -0.371,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              }
+            ],
+            "worst_slack_ns": -0.37505
+          },
+          "unconstrained_endpoints": [
+            "core_sleep_o",
+            "data_addr_o[10]",
+            "data_addr_o[11]",
+            "data_addr_o[12]",
+            "data_addr_o[13]",
+            "data_addr_o[14]",
+            "data_addr_o[15]",
+            "data_addr_o[16]",
+            "data_addr_o[17]",
+            "data_addr_o[18]",
+            "data_addr_o[19]",
+            "data_addr_o[20]",
+            "data_addr_o[21]",
+            "data_addr_o[22]",
+            "data_addr_o[23]",
+            "data_addr_o[24]",
+            "data_addr_o[25]",
+            "data_addr_o[26]",
+            "data_addr_o[27]",
+            "data_addr_o[28]",
+            "data_addr_o[29]",
+            "data_addr_o[2]",
+            "data_addr_o[30]",
+            "data_addr_o[31]",
+            "data_addr_o[3]",
+            "data_addr_o[4]",
+            "data_addr_o[5]",
+            "data_addr_o[6]",
+            "data_addr_o[7]",
+            "data_addr_o[8]",
+            "data_addr_o[9]",
+            "data_be_o[0]",
+            "data_be_o[1]",
+            "data_be_o[2]",
+            "data_be_o[3]",
+            "data_req_o",
+            "data_wdata_o[0]",
+            "data_wdata_o[10]",
+            "data_wdata_o[11]",
+            "data_wdata_o[12]",
+            "data_wdata_o[13]",
+            "data_wdata_o[14]",
+            "data_wdata_o[15]",
+            "data_wdata_o[16]",
+            "data_wdata_o[17]",
+            "data_wdata_o[18]",
+            "data_wdata_o[19]",
+            "data_wdata_o[1]",
+            "data_wdata_o[20]",
+            "data_wdata_o[21]",
+            "data_wdata_o[22]",
+            "data_wdata_o[23]",
+            "data_wdata_o[24]",
+            "data_wdata_o[25]",
+            "data_wdata_o[26]",
+            "data_wdata_o[27]",
+            "data_wdata_o[28]",
+            "data_wdata_o[29]",
+            "data_wdata_o[2]",
+            "data_wdata_o[30]",
+            "data_wdata_o[31]",
+            "data_wdata_o[3]",
+            "data_wdata_o[4]",
+            "data_wdata_o[5]",
+            "data_wdata_o[6]",
+            "data_wdata_o[7]",
+            "data_wdata_o[8]",
+            "data_wdata_o[9]",
+            "data_we_o",
+            "instr_addr_o[10]",
+            "instr_addr_o[11]",
+            "instr_addr_o[12]",
+            "instr_addr_o[13]",
+            "instr_addr_o[14]",
+            "instr_addr_o[15]",
+            "instr_addr_o[16]",
+            "instr_addr_o[17]",
+            "instr_addr_o[18]",
+            "instr_addr_o[19]",
+            "instr_addr_o[20]",
+            "instr_addr_o[21]",
+            "instr_addr_o[22]",
+            "instr_addr_o[23]",
+            "instr_addr_o[24]",
+            "instr_addr_o[25]",
+            "instr_addr_o[26]",
+            "instr_addr_o[27]",
+            "instr_addr_o[28]",
+            "instr_addr_o[29]",
+            "instr_addr_o[2]",
+            "instr_addr_o[30]",
+            "instr_addr_o[31]",
+            "instr_addr_o[3]",
+            "instr_addr_o[4]",
+            "instr_addr_o[5]",
+            "instr_addr_o[6]",
+            "instr_addr_o[7]",
+            "instr_addr_o[8]",
+            "instr_addr_o[9]",
+            "instr_req_o"
+          ]
+        },
+        "supplementary_zero_io_delay": {
+          "hold": {
+            "constrained_endpoints": 4870,
+            "constrained_endpoints_by_pin": {
+              "B": 1,
+              "D": 2385,
+              "RESETN": 2372,
+              "SETN": 12,
+              "output port": 100
+            },
+            "negative_slack_endpoints": 3165,
+            "total_negative_slack_ns": -519.730957,
+            "worst_paths": [
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47911_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "asynchronous",
+                "rank": 1,
+                "slack_ns": -0.4105,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47922_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "asynchronous",
+                "rank": 2,
+                "slack_ns": -0.4105,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47988_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "asynchronous",
+                "rank": 3,
+                "slack_ns": -0.4105,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_48020_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "asynchronous",
+                "rank": 4,
+                "slack_ns": -0.4102,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47915_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "asynchronous",
+                "rank": 5,
+                "slack_ns": -0.4101,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_48013_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "asynchronous",
+                "rank": 6,
+                "slack_ns": -0.4101,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47902_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "asynchronous",
+                "rank": 7,
+                "slack_ns": -0.4101,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47991_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "asynchronous",
+                "rank": 8,
+                "slack_ns": -0.41,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_48023_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "asynchronous",
+                "rank": 9,
+                "slack_ns": -0.4099,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47925_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "asynchronous",
+                "rank": 10,
+                "slack_ns": -0.4098,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              }
+            ],
+            "worst_slack_ns": -0.410497
+          },
+          "setup": {
+            "constrained_endpoints": 4870,
+            "constrained_endpoints_by_pin": {
+              "B": 1,
+              "D": 2385,
+              "RESETN": 2372,
+              "SETN": 12,
+              "output port": 100
+            },
+            "negative_slack_endpoints": 1440,
+            "total_negative_slack_ns": -344.788269,
+            "worst_paths": [
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_46802_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 1,
+                "slack_ns": -0.375,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47026_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 2,
+                "slack_ns": -0.3748,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_46866_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 3,
+                "slack_ns": -0.3746,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_46578_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 4,
+                "slack_ns": -0.3732,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_46930_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 5,
+                "slack_ns": -0.3731,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_46514_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 6,
+                "slack_ns": -0.3724,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_46770_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 7,
+                "slack_ns": -0.3716,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_46832_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 8,
+                "slack_ns": -0.3715,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47154_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 9,
+                "slack_ns": -0.3714,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47056_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 10,
+                "slack_ns": -0.371,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              }
+            ],
+            "worst_slack_ns": -0.37505
+          },
+          "unconstrained_endpoints": []
+        }
+      },
+      "TT": {
+        "objects": {
+          "input_ports": 157,
+          "output_ports": 104,
+          "register_async_pins": 4768,
+          "register_data_pins": 7153,
+          "registers": 2385
+        },
+        "pinned_constraints": {
+          "hold": {
+            "constrained_endpoints": 2386,
+            "constrained_endpoints_by_pin": {
+              "B": 1,
+              "D": 2385
+            },
+            "negative_slack_endpoints": 0,
+            "total_negative_slack_ns": 0.0,
+            "worst_paths": [
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_48196_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 1,
+                "slack_ns": 0.05158,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_48190_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47338_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 2,
+                "slack_ns": 0.05532,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47338_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_48024_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 3,
+                "slack_ns": 0.05539,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_48024_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47992_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 4,
+                "slack_ns": 0.05557,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47992_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47972_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 5,
+                "slack_ns": 0.05559,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47972_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_48030_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 6,
+                "slack_ns": 0.05566,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_48030_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_48025_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 7,
+                "slack_ns": 0.05577,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_48025_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_48015_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 8,
+                "slack_ns": 0.05578,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_48015_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47335_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 9,
+                "slack_ns": 0.05578,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47335_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_48004_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 10,
+                "slack_ns": 0.05581,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_48004_/QN"
+              }
+            ],
+            "worst_slack_ns": 0.051584
+          },
+          "setup": {
+            "constrained_endpoints": 2386,
+            "constrained_endpoints_by_pin": {
+              "B": 1,
+              "D": 2385
+            },
+            "negative_slack_endpoints": 0,
+            "total_negative_slack_ns": 0.0,
+            "worst_paths": [
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_46802_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 1,
+                "slack_ns": 0.428,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47026_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 2,
+                "slack_ns": 0.4288,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_46866_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 3,
+                "slack_ns": 0.4288,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_46514_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 4,
+                "slack_ns": 0.4297,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_46578_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 5,
+                "slack_ns": 0.4298,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_46930_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 6,
+                "slack_ns": 0.4299,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_46770_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 7,
+                "slack_ns": 0.4301,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47154_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 8,
+                "slack_ns": 0.4305,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47024_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 9,
+                "slack_ns": 0.4311,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_46994_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 10,
+                "slack_ns": 0.4312,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              }
+            ],
+            "worst_slack_ns": 0.428027
+          },
+          "unconstrained_endpoints": [
+            "core_sleep_o",
+            "data_addr_o[10]",
+            "data_addr_o[11]",
+            "data_addr_o[12]",
+            "data_addr_o[13]",
+            "data_addr_o[14]",
+            "data_addr_o[15]",
+            "data_addr_o[16]",
+            "data_addr_o[17]",
+            "data_addr_o[18]",
+            "data_addr_o[19]",
+            "data_addr_o[20]",
+            "data_addr_o[21]",
+            "data_addr_o[22]",
+            "data_addr_o[23]",
+            "data_addr_o[24]",
+            "data_addr_o[25]",
+            "data_addr_o[26]",
+            "data_addr_o[27]",
+            "data_addr_o[28]",
+            "data_addr_o[29]",
+            "data_addr_o[2]",
+            "data_addr_o[30]",
+            "data_addr_o[31]",
+            "data_addr_o[3]",
+            "data_addr_o[4]",
+            "data_addr_o[5]",
+            "data_addr_o[6]",
+            "data_addr_o[7]",
+            "data_addr_o[8]",
+            "data_addr_o[9]",
+            "data_be_o[0]",
+            "data_be_o[1]",
+            "data_be_o[2]",
+            "data_be_o[3]",
+            "data_req_o",
+            "data_wdata_o[0]",
+            "data_wdata_o[10]",
+            "data_wdata_o[11]",
+            "data_wdata_o[12]",
+            "data_wdata_o[13]",
+            "data_wdata_o[14]",
+            "data_wdata_o[15]",
+            "data_wdata_o[16]",
+            "data_wdata_o[17]",
+            "data_wdata_o[18]",
+            "data_wdata_o[19]",
+            "data_wdata_o[1]",
+            "data_wdata_o[20]",
+            "data_wdata_o[21]",
+            "data_wdata_o[22]",
+            "data_wdata_o[23]",
+            "data_wdata_o[24]",
+            "data_wdata_o[25]",
+            "data_wdata_o[26]",
+            "data_wdata_o[27]",
+            "data_wdata_o[28]",
+            "data_wdata_o[29]",
+            "data_wdata_o[2]",
+            "data_wdata_o[30]",
+            "data_wdata_o[31]",
+            "data_wdata_o[3]",
+            "data_wdata_o[4]",
+            "data_wdata_o[5]",
+            "data_wdata_o[6]",
+            "data_wdata_o[7]",
+            "data_wdata_o[8]",
+            "data_wdata_o[9]",
+            "data_we_o",
+            "instr_addr_o[10]",
+            "instr_addr_o[11]",
+            "instr_addr_o[12]",
+            "instr_addr_o[13]",
+            "instr_addr_o[14]",
+            "instr_addr_o[15]",
+            "instr_addr_o[16]",
+            "instr_addr_o[17]",
+            "instr_addr_o[18]",
+            "instr_addr_o[19]",
+            "instr_addr_o[20]",
+            "instr_addr_o[21]",
+            "instr_addr_o[22]",
+            "instr_addr_o[23]",
+            "instr_addr_o[24]",
+            "instr_addr_o[25]",
+            "instr_addr_o[26]",
+            "instr_addr_o[27]",
+            "instr_addr_o[28]",
+            "instr_addr_o[29]",
+            "instr_addr_o[2]",
+            "instr_addr_o[30]",
+            "instr_addr_o[31]",
+            "instr_addr_o[3]",
+            "instr_addr_o[4]",
+            "instr_addr_o[5]",
+            "instr_addr_o[6]",
+            "instr_addr_o[7]",
+            "instr_addr_o[8]",
+            "instr_addr_o[9]",
+            "instr_req_o"
+          ]
+        },
+        "supplementary_zero_io_delay": {
+          "hold": {
+            "constrained_endpoints": 4870,
+            "constrained_endpoints_by_pin": {
+              "B": 1,
+              "D": 2385,
+              "RESETN": 2372,
+              "SETN": 12,
+              "output port": 100
+            },
+            "negative_slack_endpoints": 3184,
+            "total_negative_slack_ns": -346.185394,
+            "worst_paths": [
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47911_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "asynchronous",
+                "rank": 1,
+                "slack_ns": -0.2786,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47922_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "asynchronous",
+                "rank": 2,
+                "slack_ns": -0.2786,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47988_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "asynchronous",
+                "rank": 3,
+                "slack_ns": -0.2786,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47915_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "asynchronous",
+                "rank": 4,
+                "slack_ns": -0.2785,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_48020_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "asynchronous",
+                "rank": 5,
+                "slack_ns": -0.2784,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_48013_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "asynchronous",
+                "rank": 6,
+                "slack_ns": -0.2784,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47902_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "asynchronous",
+                "rank": 7,
+                "slack_ns": -0.2784,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47991_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "asynchronous",
+                "rank": 8,
+                "slack_ns": -0.2783,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_48023_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "asynchronous",
+                "rank": 9,
+                "slack_ns": -0.2782,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47925_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "asynchronous",
+                "rank": 10,
+                "slack_ns": -0.2782,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              }
+            ],
+            "worst_slack_ns": -0.278609
+          },
+          "setup": {
+            "constrained_endpoints": 4870,
+            "constrained_endpoints_by_pin": {
+              "B": 1,
+              "D": 2385,
+              "RESETN": 2372,
+              "SETN": 12,
+              "output port": 100
+            },
+            "negative_slack_endpoints": 0,
+            "total_negative_slack_ns": 0.0,
+            "worst_paths": [
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_46802_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 1,
+                "slack_ns": 0.428,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47026_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 2,
+                "slack_ns": 0.4288,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_46866_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 3,
+                "slack_ns": 0.4288,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_46514_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 4,
+                "slack_ns": 0.4297,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_46578_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 5,
+                "slack_ns": 0.4298,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_46930_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 6,
+                "slack_ns": 0.4299,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_46770_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 7,
+                "slack_ns": 0.4301,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47154_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 8,
+                "slack_ns": 0.4305,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_47024_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 9,
+                "slack_ns": 0.4311,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              },
+              {
+                "end_instance": "",
+                "end_module": "cve2_rv32imc_wrapper",
+                "endpoint": "_46994_/D",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper"
+                ],
+                "path_group": "clk_i",
+                "rank": 10,
+                "slack_ns": 0.4312,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "_47842_/QN"
+              }
+            ],
+            "worst_slack_ns": 0.428027
+          },
+          "unconstrained_endpoints": []
+        }
+      }
+    }
+  }
+}

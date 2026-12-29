@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "kind": "generic",
+  "status": "pass",
+  "t1_item": 1,
+  "summary": "T1 item 1 (Design sources): 6/6 attestation checks passed (klt signoff --attest)",
+  "source": "rtl/inventory.json",
+  "attestation": {
+    "producer": "klt signoff --attest",
+    "inventory_schema_version": 1,
+    "hash_algorithm": "sha256-raw-bytes",
+    "check_count": 6,
+    "passed_count": 6,
+    "checks": [
+      {
+        "check": "present",
+        "role": "source",
+        "path": "flow/core/fetch.sh",
+        "passed": true,
+        "content_hash": "sha256:1647d263eba72a6dbf4441df7cbaabf89b61d6d9c9fa74a5cdfc7975708db68d"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "flow/core/synth.sh",
+        "passed": true,
+        "content_hash": "sha256:d342776d5bbe27b83557f677783ea2a42b458c5dde2601db580a2b64f43a9308"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "reuse.lock.json",
+        "passed": true,
+        "content_hash": "sha256:1b3d9128005cacd7d9fbb1034a2ebf2b20bf7d91ca32d14c47335376a615d99e"
+      },
+      {
+        "check": "present",
+        "role": "source",
+        "path": "rtl/cve2_rv32imc_wrapper.sv",
+        "passed": true,
+        "content_hash": "sha256:c18a094c2bdb647e153996d3937c19004bef5767f5256eca83a99a610bafcd65"
+      },
+      {
+        "check": "present",
+        "role": "derived",
+        "path": "flow/core/records/2026-11-20/netlist.v",
+        "passed": true,
+        "content_hash": "sha256:126ea30db50456f07f7c138490167bcc3334c760dd15b4a6f53ae56233822793"
+      },
+      {
+        "check": "command",
+        "role": "freshness",
+        "target": "flow/core/records/2026-11-20/netlist.v",
+        "generator": "flow/core/synth.sh (klt synthesize)",
+        "argv": [
+          "flow/core/synth.sh",
+          "--check"
+        ],
+        "cwd": ".",
+        "exit_status": 0,
+        "passed": true,
+        "local_only": true
+      }
+    ]
+  },
+  "provenance": {
+    "klt_version": "0.8.0",
+    "klayout_version": null,
+    "pdk": null,
+    "deck": null,
+    "input": {
+      "path": {
+        "path": "rtl/inventory.json",
+        "scope": "repo"
+      },
+      "content_hash": "sha256:2c1b4cacc00c561393764d63bbb4a2e604e73d656b0b126f6757906339b0e7cb"
+    }
+  }
+}
