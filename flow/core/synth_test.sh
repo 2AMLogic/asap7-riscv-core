@@ -11,6 +11,8 @@ sed -n "/<<'ADDER_PROOF'/,/^ADDER_PROOF$/p" "$HERE/synth.sh" | sed '1d;$d' >"$SC
 sed -n "/<<'SYNTH_RECORD'/,/^SYNTH_RECORD$/p" "$HERE/synth.sh" | sed '1d;$d' >"$SCRATCH/record.py"
 test -s "$SCRATCH/proof.py"
 test -s "$SCRATCH/record.py"
+sed -n "/<<'REPLAY'/,/^REPLAY$/p" "$HERE/synth.sh" | sed '1d;$d' >"$SCRATCH/replay.py"
+test -s "$SCRATCH/replay.py"
 
 python3 -I - "$HERE" "$SCRATCH" <<'PY'
 import json
@@ -76,5 +78,41 @@ default = build_record("", "")
 assert default["netlist_sha256"] == archived_sha
 assert default["netlist_sha256_as_emitted_by_klt"] == hierarchical["netlist_sha256"]
 assert default["instance_count"] == hierarchical["instance_count"]
-print("synth proof and record tests passed")
+# The replay must go through klt's launcher (child environment, time bound,
+# process group). Stub klt and check what the driver asks of it.
+stub = scratch / "stub/klayout_tools"
+stub.mkdir(parents=True)
+(stub / "__init__.py").write_text("")
+(stub / "synthesize_timeout.py").write_text(
+    "def bind_yosys_timeout(request, error_cls): pass\n")
+(stub / "synthesize_netlist_normalize.py").write_text(
+    "def normalize_source_paths(text, sources): return text\n")
+(stub / "synthesize.py").write_text("""\
+import os
+class SynthesizeError(Exception): pass
+def _strip_signed_qualifiers(text): return text
+def _run_yosys(script, *, cwd):
+    if os.path.basename(script) == "hang.ys":
+        raise SynthesizeError("yosys did not complete")
+    with open(script + ".ran", "w") as f:
+        f.write(cwd)
+""")
+netlist = scratch / "replay.v"
+netlist.write_text("module m; endmodule\n")
+
+def replay(script):
+    boot = f"import sys; sys.path.insert(0, {str(stub.parent)!r}); exec(open(sys.argv.pop(1)).read())"
+    return subprocess.run(
+        [sys.executable, "-I", "-c", boot, scratch / "replay.py",
+         scratch / script, netlist, scratch, "source.v"],
+        check=False, capture_output=True, text=True,
+    )
+
+assert replay("replay.ys").returncode == 0
+assert (scratch / "replay.ys.ran").read_text() == str(scratch)
+failed = replay("hang.ys")
+assert failed.returncode == 1 and "did not complete" in failed.stderr
+assert not any(line.strip().startswith(("yosys -q -s", '( cd "$W" && yosys'))
+               for line in (here / "synth.sh").read_text().splitlines()), "bare yosys replay"
+print("synth proof, replay and record tests passed")
 PY

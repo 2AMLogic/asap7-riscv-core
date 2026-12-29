@@ -187,17 +187,25 @@ if [[ $FLATTEN == 1 ]]; then
         -e "s#^write_verilog -noattr .*#write_verilog -noattr $d/netlist.v#" \
         -e "s#^tee -q -o [^ ]*_stats.json #tee -q -o $d/stats.json #" \
         "$RUN_YS" >"$d/replay.ys"
-    ( cd "$W" && yosys -q -s "$d/replay.ys" ) >"$d/yosys.log" 2>&1 \
-      || { tail -20 "$d/yosys.log" >&2; die "yosys replay ($1) failed" 1; }
-    # klt's own post-processing of the netlist yosys writes.
-    uvx --quiet --from "$PIN_KLT" python -I - "$d/netlist.v" "$W/$TOP.v" <<'PY'
+    # yosys runs through the pinned klt's own launcher, not directly: it pins
+    # COLUMNS=4096 (a narrow terminal and a long TMPDIR otherwise wedge the
+    # yosys/abc handshake), bounds the run ($KLT_YOSYS_TIMEOUT_S overrides) and
+    # kills the whole process group. klt's netlist post-processing follows.
+    uvx --quiet --from "$PIN_KLT" python -I - "$d/replay.ys" "$d/netlist.v" "$W" "$W/$TOP.v" <<'REPLAY' || die "yosys replay ($1) failed" 1
 import sys
-from klayout_tools.synthesize import _strip_signed_qualifiers
+from klayout_tools import synthesize_timeout
+from klayout_tools.synthesize import SynthesizeError, _run_yosys, _strip_signed_qualifiers
 from klayout_tools.synthesize_netlist_normalize import normalize_source_paths
-path, source = sys.argv[1:]
+
+script, path, work, source = sys.argv[1:]
+try:
+    synthesize_timeout.bind_yosys_timeout({}, SynthesizeError)
+    _run_yosys(script, cwd=work)
+except SynthesizeError as exc:
+    sys.exit(f"synth.sh: {exc}")
 text = open(path).read()
 open(path, "w").write(normalize_source_paths(_strip_signed_qualifiers(text), [source]))
-PY
+REPLAY
   }
   # The yosys banner is the only line allowed to differ in the control.
   replay control ""
