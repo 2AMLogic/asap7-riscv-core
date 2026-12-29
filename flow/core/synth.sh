@@ -23,6 +23,16 @@
 # request; abc-load adds constraints.abc_constr, so the two differ in nothing
 # else.
 #
+# Structure experiment (issue #458), same --variant mechanics:
+#   adder-<arch>           adds request.arithmetic.adders = <arch> (kogge-stone,
+#                          sklansky or han-carlson). Requires klt to select
+#                          <arch> and prove equivalence at each reported width.
+#   flatten                `klt synthesize` has no request field for flattening
+#   flatten-adder-<arch>   (klayout-tools), so after it has run, the run script
+#                          it wrote is replayed by yosys twice: unmodified, which
+#                          must reproduce klt's netlist, and with -flatten added
+#                          to its `synth` command, which is the recorded netlist.
+#
 # <asap7-checkout> is The-OpenROAD-Project/asap7 at the pin in
 # spec/pdk-bringup.md section 1; only the asap7sc7p5t_28 submodule is read, at
 # its pinned commit. The script refuses any other checkout.
@@ -62,8 +72,8 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --check) CHECK=1 ;;
     --variant)
-      [[ "${2:-}" == abc-control || "${2:-}" == abc-load ]] \
-        || die "--variant takes abc-control or abc-load"
+      [[ "${2:-}" =~ ^(abc-control|abc-load|flatten|(flatten-)?adder-(kogge-stone|sklansky|han-carlson))$ ]] \
+        || die "--variant takes abc-control, abc-load, flatten or [flatten-]adder-<kogge-stone|sklansky|han-carlson>"
       VARIANT="$2"; shift ;;
     -*) die "unknown option: $1" ;;
     *) ARGS+=("$1") ;;
@@ -128,9 +138,15 @@ build_liberty_overlay "$ASAP7" "$PDK" "$CELL_LIB" "$CORNER"
 ABC_CONSTR=""
 [[ "$VARIANT" != abc-load ]] \
   || ABC_CONSTR=",\"abc_constr\":{\"driving_cell\":\"$ABC_DRIVING_CELL\",\"load_ff\":$ABC_LOAD_FF}"
+FLATTEN=0
+[[ "$VARIANT" != flatten* ]] || FLATTEN=1
+ADDER=""
+[[ "$VARIANT" != *adder-* ]] || ADDER="${VARIANT#*adder-}"
+ARITHMETIC=""
+[[ -z "$ADDER" ]] || ARITHMETIC=",\"arithmetic\":{\"adders\":\"$ADDER\"}"
 cat >"$W/synth.req.json" <<JSON
 {"schema":"klt.synthesize.request/1","engine":"yosys","sources":["$TOP.v"],"hdl_toplevel":"$TOP",
- "pdk":{"cell_library":"$CELL_LIB","corner":"$CORNER"},"constraints":{"clock_period_ns":1.0$ABC_CONSTR},
+ "pdk":{"cell_library":"$CELL_LIB","corner":"$CORNER"},"constraints":{"clock_period_ns":1.0$ABC_CONSTR}$ARITHMETIC,
  "latch_map":{"negative":{"cell":"DLLx1_ASAP7_75t_R","enable":"CLK","data":"D","q":"Q"}}}
 JSON
 rc=0
@@ -139,6 +155,68 @@ python3 -I "$REPO/flow/record_lib.py" usable "$SCRATCH/synth.out" \
   || { echo "synth.sh: klt synthesize failed (exit $rc)" >&2; head -c 2000 "$SCRATCH/synth.out" "$SCRATCH/synth.err" >&2; exit 1; }
 NETLIST="$(synth_netlist "$W" "$TOP")"
 [[ -n "$NETLIST" ]] || die "klt synthesize produced no ${TOP}_synth.v" 1
+if [[ -n "$ADDER" ]]; then
+  python3 -I - "$SCRATCH/synth.out" "$ADDER" <<'ADDER_PROOF' || die "response.arithmetic lacks complete equivalence proofs for $ADDER" 1
+import json, sys
+
+response, architecture = sys.argv[1:]
+arithmetic = json.load(open(response)).get("arithmetic") or {}
+widths = set(arithmetic.get("adder_widths") or [])
+selected = [c for c in arithmetic.get("candidates") or []
+            if c.get("architecture") == architecture]
+if (arithmetic.get("status") != "ok"
+        or arithmetic.get("selected_architecture") != architecture
+        or not widths or len(selected) != 1 or selected[0].get("disqualified_reason")):
+    sys.exit(1)
+
+proofs = selected[0].get("adder_equivalence") or []
+equivalent = {p["width"] for p in proofs if p.get("status") == "equivalent"}
+sys.exit(0 if equivalent == widths and len(proofs) == len(equivalent) else 1)
+ADDER_PROOF
+fi
+
+# ---- 5b. flattened replay (see the header) ------------------------------------
+if [[ $FLATTEN == 1 ]]; then
+  RUN_YS="$(ls "${NETLIST%/*}"/synth_"$TOP".run.ys)" || die "klt wrote no run script" 1
+  SYNTH_LINE="synth -top $TOP"
+  [[ "$(grep -cx "$SYNTH_LINE" "$RUN_YS")" == 1 ]] \
+    || die "expected exactly one '$SYNTH_LINE' line in klt's run script" 1
+  replay() {  # name sed-expression -- outputs go to $SCRATCH/replay_<name>/
+    local d="$SCRATCH/replay_$1"; mkdir -p "$d"
+    sed -e "$2" \
+        -e "s#^write_verilog -noattr .*#write_verilog -noattr $d/netlist.v#" \
+        -e "s#^tee -q -o [^ ]*_stats.json #tee -q -o $d/stats.json #" \
+        "$RUN_YS" >"$d/replay.ys"
+    # yosys runs through the pinned klt's own launcher, not directly: it pins
+    # COLUMNS=4096 (a narrow terminal and a long TMPDIR otherwise wedge the
+    # yosys/abc handshake), bounds the run ($KLT_YOSYS_TIMEOUT_S overrides) and
+    # kills the whole process group. klt's netlist post-processing follows.
+    uvx --quiet --from "$PIN_KLT" python -I - "$d/replay.ys" "$d/netlist.v" "$W" "$W/$TOP.v" <<'REPLAY' || die "yosys replay ($1) failed" 1
+import sys
+from klayout_tools import synthesize_timeout
+from klayout_tools.synthesize import SynthesizeError, _run_yosys, _strip_signed_qualifiers
+from klayout_tools.synthesize_netlist_normalize import normalize_source_paths
+
+script, path, work, source = sys.argv[1:]
+try:
+    synthesize_timeout.bind_yosys_timeout({}, SynthesizeError)
+    _run_yosys(script, cwd=work)
+except SynthesizeError as exc:
+    sys.exit(f"synth.sh: {exc}")
+text = open(path).read()
+open(path, "w").write(normalize_source_paths(_strip_signed_qualifiers(text), [source]))
+REPLAY
+  }
+  # The yosys banner is the only line allowed to differ in the control.
+  replay control ""
+  cmp -s <(grep -v '^/\* Generated by Yosys' "$NETLIST") <(grep -v '^/\* Generated by Yosys' "$SCRATCH/replay_control/netlist.v") \
+    || die "unmodified replay of klt's run script does not reproduce its netlist" 1
+  FLATTEN_SED="s#^$SYNTH_LINE\$#$SYNTH_LINE -flatten#"
+  replay flatten "$FLATTEN_SED"
+  NETLIST="$SCRATCH/replay_flatten/netlist.v"
+  [[ "$(grep -c '^module ' "$NETLIST")" == 1 ]] || die "flattened netlist still has a hierarchy" 1
+fi
+
 # Yosys embeds the absolute path of the converted Verilog in some internal net
 # names (sv2v function casts). Strip the scratch work dir so the committed
 # netlist is independent of where the script ran; the name otherwise stays.
@@ -159,23 +237,51 @@ if [[ $CHECK == 1 ]]; then
   exit 1
 fi
 
+FLAT_STATS=""
+if [[ $FLATTEN == 1 ]]; then
+  # Measure the Verilog that will be archived. The in-memory replay includes
+  # Yosys $scopeinfo cells that write_verilog omits.
+  FLAT_STATS="$SCRATCH/netlist-stats.json"
+  yosys -Q -T -q -p "read_verilog \"$NETLIST\"; tee -o \"$FLAT_STATS\" stat -json -top $TOP -liberty \"$PDK/lib/${CELL_LIB}_$CORNER.lib\""
+fi
+
 cp "$NETLIST" "$OUT/netlist.v"
 
 # The record is assembled here and redacted and written by record_write
 # (flow/lib.sh -> flow/record_lib.py), the one path to flow/*/records/.
-python3 -I - "$SCRATCH/synth.out" "$(sha "$NETLIST")" "$W/synth.req.json" "$VARIANT" <<'PY' | record_write "$OUT/synth.json" --scratch "$SCRATCH" --asap7 "$ASAP7" --repo "$REPO" --home "$HOME"
+python3 -I - "$SCRATCH/synth.out" "$(sha "$NETLIST")" "$W/synth.req.json" "$VARIANT" "$FLAT_STATS" <<'SYNTH_RECORD' | record_write "$OUT/synth.json" --scratch "$SCRATCH" --asap7 "$ASAP7" --repo "$REPO" --home "$HOME"
 import json, sys
-src, netlist_sha, request, variant = sys.argv[1:5]
-d = json.load(open(src))
-d["netlist_sha256_as_emitted_by_klt"] = d.get("netlist_sha256")
-d["netlist_sha256"] = netlist_sha
-d["core_flow"] = {"note": "Synthesis of the RV32IMC wrapper around unmodified CVE2; predicted PDK, no timing claimed.", "predicted": True}
+
+src, netlist_sha, request, variant, flat_stats = sys.argv[1:]
+response = json.load(open(src))
+core_flow = {"note": "Synthesis of the RV32IMC wrapper around unmodified CVE2; predicted PDK, no timing claimed.", "predicted": True}
 if variant:
-    d["core_flow"] = {
-        "note": "ABC constraint comparison (issue #454); predicted PDK. Any timing field is ABC's pre-layout, wire-less estimate, not STA.",
+    issue = "ABC constraint comparison (issue #454)" if variant.startswith("abc-") else "Synthesis structure comparison (issue #458)"
+    core_flow = {
+        "note": issue + "; predicted PDK. Any timing field is ABC's pre-layout, wire-less estimate, not STA.",
         "predicted": True, "variant": variant, "request": json.load(open(request))}
-print(json.dumps(d))
-PY
+if flat_stats:
+    # Keep the hierarchical response, including its original netlist hash.
+    stats = json.load(open(flat_stats))["design"]
+    record = {
+        "core_flow": core_flow, "predicted": True,
+        "netlist_sha256": netlist_sha,
+        "area_um2": stats["area"], "instance_count": stats["num_cells"],
+        "instance_counts_by_type": stats["num_cells_by_type"],
+        "flatten": {
+            "outside_klt_synthesize": "yosys -s <klt run script>, `synth -top <top>` replaced by `synth -top <top> -flatten`",
+            "command": "flow/core/synth.sh <asap7-checkout> --variant " + variant,
+            "unmodified_replay_reproduces_klt_netlist": True,
+            "modules_in_netlist": 1},
+        "klt_hierarchical_response": response,
+    }
+else:
+    response["netlist_sha256_as_emitted_by_klt"] = response.get("netlist_sha256")
+    response["netlist_sha256"] = netlist_sha
+    response["core_flow"] = core_flow
+    record = response
+print(json.dumps(record))
+SYNTH_RECORD
 
 # One `klt version` ask, the spelling the shared provenance rows record (see
 # flow/lib.sh); klt has already run successfully by this point, so this only
