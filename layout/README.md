@@ -52,6 +52,24 @@ this file's generator: `flow/core/records/2026-11-22/par.json` (`status: ok`,
 `flow/core/records/2026-11-22/tool-versions.txt`. Predicted areas from that
 response: die 4763.62 µm², core 4465.56 µm², utilisation 63.49 %.
 
+## Fetch the published November export
+
+One export of the November layout is stored as a
+[release asset](https://github.com/2AMLogic/asap7-riscv-core/releases/tag/route-export-b11e56a)
+(Spot job `rs-20261229T045941Z-b11e56ad-s00`, revision `b11e56a`; no ODB was
+produced). Its URL, digests, tool versions and PDK pins are in
+[`route-export.json`](../flow/core/records/2026-12-29/route-export.json).
+From the repository root:
+
+```sh
+url=https://github.com/2AMLogic/asap7-riscv-core/releases/download/route-export-b11e56a
+dir="$(mktemp -d)"
+curl -fsSL -o "$dir/bundle.tar.gz" "$url/cve2-routed-export-b11e56a.tar.gz"
+echo "614ecd67d6b84643429de9e36ba5037c00efa7226485429e3399f973596b8c3f  $dir/bundle.tar.gz" | sha256sum -c &&
+  tar -xzf "$dir/bundle.tar.gz" -C "$dir" &&
+  (cd "$dir/cve2-routed-export-b11e56a" && sha256sum -c SHA256SUMS)
+```
+
 ## Reproduce the November DRC report
 
 The November 24 run checked the committed GDS with the klt 0.9.0 deck from
