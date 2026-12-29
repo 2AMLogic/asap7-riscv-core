@@ -4,13 +4,16 @@
 #
 # env (the OPENROAD_ prefix is what the containerised openroad forwards):
 # OPENROAD_STA_ODB, OPENROAD_STA_LIB, OPENROAD_STA_OUT (report path prefix).
+# Optional OPENROAD_STA_PERIOD is the clock period in ns (default 1.0).
 # The wire RC repeats par_request's library.wire_rc (flow/lib.sh).
 read_liberty $::env(OPENROAD_STA_LIB)
 read_db $::env(OPENROAD_STA_ODB)
 set_cmd_units -time ns -capacitance pF
 set out $::env(OPENROAD_STA_OUT)
 # The pinned flow's whole constraint set: one 1.0 ns clock, no I/O delays.
-create_clock -name clk_i -period 1.0 [get_ports clk_i]
+set period [expr {[info exists ::env(OPENROAD_STA_PERIOD)] ? $::env(OPENROAD_STA_PERIOD) : 1.0}]
+puts "KLT_PERIOD $period"
+create_clock -name clk_i -period $period [get_ports clk_i]
 set_propagated_clock [all_clocks]
 foreach kind {signal clock} {
   set_wire_rc -$kind -resistance 2.65684E-02 -capacitance 1.65790E-04
@@ -43,7 +46,7 @@ proc pass {tag} {
   foreach delay {max min} {
     foreach p [find_timing_paths -path_delay $delay -endpoint_path_count 1 \
                  -group_path_count 100000] {
-      puts "KLT_END $tag $delay [get_full_name [$p pin]]"
+      puts "KLT_END $tag $delay [get_full_name [$p pin]] [get_property $p slack]"
     }
   }
 }

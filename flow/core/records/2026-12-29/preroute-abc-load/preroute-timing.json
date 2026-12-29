@@ -1,0 +1,3806 @@
+{
+  "constraints": {
+    "pinned": "create_clock clk_i at the STA period; no I/O delays",
+    "supplementary": "pinned plus 0 ns input and output delay; not part of the pinned flow"
+  },
+  "input_netlist": {
+    "path": "flow/core/records/2026-12-29/abc-load/netlist.v",
+    "sha256": "ad2b469b63565cd77743bbe840105beff32d597b05b39f01a3803e5ef8abb736"
+  },
+  "input_rev": "b0d6418f0ea07486ab01b0502ebb13f6e61ba31e",
+  "klt_in_flow": {
+    "clock_roots": [
+      {
+        "clocked_registers": 2424,
+        "period_ns": 1,
+        "port": "clk_i"
+      }
+    ],
+    "clock_skew_ns": 0.03603,
+    "die_area_um2": 4944.76,
+    "environment": {
+      "threads": 1
+    },
+    "nominal_hold_slack_ns": 0.079,
+    "seed": 1,
+    "stage_reached": "cts",
+    "status": "ok",
+    "timing_status": "constrained",
+    "total_negative_slack_ns": -2831.76,
+    "utilization_pct": 68.4411,
+    "warnings": [],
+    "wirelength_um": 92644.9,
+    "worst_slack_ns": -1.52529
+  },
+  "missing_results": [],
+  "note": "Pre-route predicted timing on the ASAP7 predictive PDK. Stage reached: clock-tree synthesis; no global or detailed route. Wire delays are placement-based estimates, not extracted. No T1 item is claimed. Placement and clock tree were built for the request's 1.0 ns clock; other STA periods re-time that same checkpoint.",
+  "predicted": true,
+  "request": {
+    "constraints": {
+      "clock_period_ns": 1.0,
+      "clock_port": "clk_i"
+    },
+    "engine": "openroad",
+    "floorplan": {
+      "aspect_ratio": 1.0,
+      "core_margin_um": 1.0,
+      "method": "utilization",
+      "site": "asap7sc7p5t",
+      "tracks": [
+        {
+          "layer": "M1",
+          "x_offset_um": 0.0,
+          "x_pitch_um": 0.036,
+          "y_offset_um": 0.0,
+          "y_pitch_um": 0.036
+        },
+        {
+          "layer": "M2",
+          "x_offset_um": 0.0,
+          "x_pitch_um": 0.045,
+          "y_offset_um": 0.018,
+          "y_pitch_um": 0.036
+        },
+        {
+          "layer": "M3",
+          "x_offset_um": 0.0,
+          "x_pitch_um": 0.036,
+          "y_offset_um": 0.0,
+          "y_pitch_um": 0.036
+        },
+        {
+          "layer": "M4",
+          "x_offset_um": 0.012,
+          "x_pitch_um": 0.048,
+          "y_offset_um": 0.012,
+          "y_pitch_um": 0.048
+        },
+        {
+          "layer": "M5",
+          "x_offset_um": 0.012,
+          "x_pitch_um": 0.048,
+          "y_offset_um": 0.012,
+          "y_pitch_um": 0.048
+        },
+        {
+          "layer": "M6",
+          "x_offset_um": 0.016,
+          "x_pitch_um": 0.064,
+          "y_offset_um": 0.016,
+          "y_pitch_um": 0.064
+        },
+        {
+          "layer": "M7",
+          "x_offset_um": 0.016,
+          "x_pitch_um": 0.064,
+          "y_offset_um": 0.016,
+          "y_pitch_um": 0.064
+        }
+      ],
+      "utilization_pct": 60
+    },
+    "hdl_toplevel": "cve2_rv32imc_wrapper",
+    "io": {
+      "layer_h": "M4",
+      "layer_v": "M5"
+    },
+    "library": {
+      "antenna_diode": null,
+      "cts_buffer": "BUFx4_ASAP7_75t_R",
+      "filler": [
+        "FILLERxp5_ASAP7_75t_R",
+        "FILLER_ASAP7_75t_R"
+      ],
+      "power_pins": [
+        {
+          "net_role": "power",
+          "pattern": "VDD",
+          "primary": true
+        },
+        {
+          "net_role": "ground",
+          "pattern": "VSS",
+          "primary": true
+        }
+      ],
+      "route_layers": {
+        "high": "M7",
+        "low": "M2"
+      },
+      "tapcell": {
+        "distance_um": 25,
+        "endcap": "TAPCELL_ASAP7_75t_R",
+        "master": "TAPCELL_ASAP7_75t_R"
+      },
+      "wire_rc": {
+        "capacitance_pf_per_um": 0.00016579,
+        "resistance_ohm_per_um": 0.0265684
+      }
+    },
+    "netlist": "cve2_rv32imc_wrapper_synth.v",
+    "output_dbu_um": 0.00025,
+    "pdk": {
+      "cell_library": "asap7sc7p5t_28_R",
+      "corner": "SS"
+    },
+    "power": {
+      "connects": [
+        {
+          "layers": [
+            "M2",
+            "M5"
+          ],
+          "max_columns": 1,
+          "ongrid": [
+            "M3",
+            "M4"
+          ]
+        },
+        {
+          "layers": [
+            "M5",
+            "M6"
+          ],
+          "max_columns": 1
+        }
+      ],
+      "ground_net": "VSS",
+      "power_net": "VDD",
+      "straps": [
+        {
+          "followpins": true,
+          "layer": "M1",
+          "pitch_um": 0.54,
+          "width_um": 0.018
+        },
+        {
+          "followpins": true,
+          "layer": "M2",
+          "pitch_um": 0.54,
+          "width_um": 0.018
+        },
+        {
+          "layer": "M5",
+          "offset_um": 0.474,
+          "pitch_um": 1.152,
+          "width_um": 0.216
+        },
+        {
+          "layer": "M6",
+          "offset_um": 0.152,
+          "pitch_um": 1.152,
+          "width_um": 0.288
+        }
+      ]
+    },
+    "schema": "klt.place_and_route.request/1",
+    "seed": 1,
+    "target_stage": "cts"
+  },
+  "sta_by_period_ns": {
+    "1.0": {
+      "SS": {
+        "objects": {
+          "input_ports": 157,
+          "output_ports": 104,
+          "register_async_pins": 4846,
+          "register_data_pins": 7270,
+          "registers": 2424
+        },
+        "pinned_constraints": {
+          "hold": {
+            "constrained_endpoints": 2425,
+            "constrained_endpoints_by_pin": {
+              "B": 1,
+              "D": 2424
+            },
+            "negative_slack_endpoints": 0,
+            "total_negative_slack_ns": 0.0,
+            "worst_paths": [
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/ex_block_i/genblk2.gen_multdiv_fast.multdiv_i",
+                "end_module": "cve2_multdiv_fast",
+                "endpoint": "u_cve2_top/u_cve2_core/ex_block_i/genblk2.gen_multdiv_fast.multdiv_i/_6281_/D",
+                "modules_traversed": [
+                  "cve2_multdiv_fast"
+                ],
+                "path_group": "clk_i",
+                "rank": 1,
+                "slack_ns": 0.07902,
+                "start_instance": "u_cve2_top/u_cve2_core/ex_block_i/genblk2.gen_multdiv_fast.multdiv_i",
+                "start_module": "cve2_multdiv_fast",
+                "startpoint": "u_cve2_top/u_cve2_core/ex_block_i/genblk2.gen_multdiv_fast.multdiv_i/_6281_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/ex_block_i/genblk2.gen_multdiv_fast.multdiv_i",
+                "end_module": "cve2_multdiv_fast",
+                "endpoint": "u_cve2_top/u_cve2_core/ex_block_i/genblk2.gen_multdiv_fast.multdiv_i/_6308_/D",
+                "modules_traversed": [
+                  "cve2_multdiv_fast"
+                ],
+                "path_group": "clk_i",
+                "rank": 2,
+                "slack_ns": 0.07941,
+                "start_instance": "u_cve2_top/u_cve2_core/ex_block_i/genblk2.gen_multdiv_fast.multdiv_i",
+                "start_module": "cve2_multdiv_fast",
+                "startpoint": "u_cve2_top/u_cve2_core/ex_block_i/genblk2.gen_multdiv_fast.multdiv_i/_6308_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/register_file_i",
+                "end_module": "cve2_register_file_ff",
+                "endpoint": "u_cve2_top/u_cve2_core/register_file_i/_13904_/D",
+                "modules_traversed": [
+                  "cve2_register_file_ff"
+                ],
+                "path_group": "clk_i",
+                "rank": 3,
+                "slack_ns": 0.07949,
+                "start_instance": "u_cve2_top/u_cve2_core/register_file_i",
+                "start_module": "cve2_register_file_ff",
+                "startpoint": "u_cve2_top/u_cve2_core/register_file_i/_13904_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1523_/D",
+                "modules_traversed": [
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 4,
+                "slack_ns": 0.07949,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "start_module": "cve2_fetch_fifo",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1523_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i",
+                "end_module": "cve2_prefetch_buffer",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/_718_/D",
+                "modules_traversed": [
+                  "cve2_prefetch_buffer"
+                ],
+                "path_group": "clk_i",
+                "rank": 5,
+                "slack_ns": 0.07989,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i",
+                "start_module": "cve2_prefetch_buffer",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/_718_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/register_file_i",
+                "end_module": "cve2_register_file_ff",
+                "endpoint": "u_cve2_top/u_cve2_core/register_file_i/_13822_/D",
+                "modules_traversed": [
+                  "cve2_register_file_ff"
+                ],
+                "path_group": "clk_i",
+                "rank": 6,
+                "slack_ns": 0.0799,
+                "start_instance": "u_cve2_top/u_cve2_core/register_file_i",
+                "start_module": "cve2_register_file_ff",
+                "startpoint": "u_cve2_top/u_cve2_core/register_file_i/_13822_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1486_/D",
+                "modules_traversed": [
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 7,
+                "slack_ns": 0.07994,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "start_module": "cve2_fetch_fifo",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1486_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1521_/D",
+                "modules_traversed": [
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 8,
+                "slack_ns": 0.08014,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "start_module": "cve2_fetch_fifo",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1521_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/register_file_i",
+                "end_module": "cve2_register_file_ff",
+                "endpoint": "u_cve2_top/u_cve2_core/register_file_i/_13994_/D",
+                "modules_traversed": [
+                  "cve2_register_file_ff"
+                ],
+                "path_group": "clk_i",
+                "rank": 9,
+                "slack_ns": 0.08015,
+                "start_instance": "u_cve2_top/u_cve2_core/register_file_i",
+                "start_module": "cve2_register_file_ff",
+                "startpoint": "u_cve2_top/u_cve2_core/register_file_i/_13994_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/register_file_i",
+                "end_module": "cve2_register_file_ff",
+                "endpoint": "u_cve2_top/u_cve2_core/register_file_i/_14071_/D",
+                "modules_traversed": [
+                  "cve2_register_file_ff"
+                ],
+                "path_group": "clk_i",
+                "rank": 10,
+                "slack_ns": 0.08019,
+                "start_instance": "u_cve2_top/u_cve2_core/register_file_i",
+                "start_module": "cve2_register_file_ff",
+                "startpoint": "u_cve2_top/u_cve2_core/register_file_i/_14071_/QN"
+              }
+            ],
+            "worst_slack_ns": 0.079017
+          },
+          "setup": {
+            "constrained_endpoints": 2425,
+            "constrained_endpoints_by_pin": {
+              "B": 1,
+              "D": 2424
+            },
+            "negative_slack_endpoints": 2348,
+            "total_negative_slack_ns": -2835.536377,
+            "worst_paths": [
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1522_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 1,
+                "slack_ns": -1.531,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1520_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 2,
+                "slack_ns": -1.527,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1521_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 3,
+                "slack_ns": -1.526,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1523_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 4,
+                "slack_ns": -1.526,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1503_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 5,
+                "slack_ns": -1.522,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1504_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 6,
+                "slack_ns": -1.522,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1524_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 7,
+                "slack_ns": -1.521,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1530_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 8,
+                "slack_ns": -1.521,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1518_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 9,
+                "slack_ns": -1.52,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1526_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 10,
+                "slack_ns": -1.519,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              }
+            ],
+            "worst_slack_ns": -1.530558
+          },
+          "unconstrained_endpoints": [
+            "core_sleep_o",
+            "data_addr_o[10]",
+            "data_addr_o[11]",
+            "data_addr_o[12]",
+            "data_addr_o[13]",
+            "data_addr_o[14]",
+            "data_addr_o[15]",
+            "data_addr_o[16]",
+            "data_addr_o[17]",
+            "data_addr_o[18]",
+            "data_addr_o[19]",
+            "data_addr_o[20]",
+            "data_addr_o[21]",
+            "data_addr_o[22]",
+            "data_addr_o[23]",
+            "data_addr_o[24]",
+            "data_addr_o[25]",
+            "data_addr_o[26]",
+            "data_addr_o[27]",
+            "data_addr_o[28]",
+            "data_addr_o[29]",
+            "data_addr_o[2]",
+            "data_addr_o[30]",
+            "data_addr_o[31]",
+            "data_addr_o[3]",
+            "data_addr_o[4]",
+            "data_addr_o[5]",
+            "data_addr_o[6]",
+            "data_addr_o[7]",
+            "data_addr_o[8]",
+            "data_addr_o[9]",
+            "data_be_o[0]",
+            "data_be_o[1]",
+            "data_be_o[2]",
+            "data_be_o[3]",
+            "data_req_o",
+            "data_wdata_o[0]",
+            "data_wdata_o[10]",
+            "data_wdata_o[11]",
+            "data_wdata_o[12]",
+            "data_wdata_o[13]",
+            "data_wdata_o[14]",
+            "data_wdata_o[15]",
+            "data_wdata_o[16]",
+            "data_wdata_o[17]",
+            "data_wdata_o[18]",
+            "data_wdata_o[19]",
+            "data_wdata_o[1]",
+            "data_wdata_o[20]",
+            "data_wdata_o[21]",
+            "data_wdata_o[22]",
+            "data_wdata_o[23]",
+            "data_wdata_o[24]",
+            "data_wdata_o[25]",
+            "data_wdata_o[26]",
+            "data_wdata_o[27]",
+            "data_wdata_o[28]",
+            "data_wdata_o[29]",
+            "data_wdata_o[2]",
+            "data_wdata_o[30]",
+            "data_wdata_o[31]",
+            "data_wdata_o[3]",
+            "data_wdata_o[4]",
+            "data_wdata_o[5]",
+            "data_wdata_o[6]",
+            "data_wdata_o[7]",
+            "data_wdata_o[8]",
+            "data_wdata_o[9]",
+            "data_we_o",
+            "instr_addr_o[10]",
+            "instr_addr_o[11]",
+            "instr_addr_o[12]",
+            "instr_addr_o[13]",
+            "instr_addr_o[14]",
+            "instr_addr_o[15]",
+            "instr_addr_o[16]",
+            "instr_addr_o[17]",
+            "instr_addr_o[18]",
+            "instr_addr_o[19]",
+            "instr_addr_o[20]",
+            "instr_addr_o[21]",
+            "instr_addr_o[22]",
+            "instr_addr_o[23]",
+            "instr_addr_o[24]",
+            "instr_addr_o[25]",
+            "instr_addr_o[26]",
+            "instr_addr_o[27]",
+            "instr_addr_o[28]",
+            "instr_addr_o[29]",
+            "instr_addr_o[2]",
+            "instr_addr_o[30]",
+            "instr_addr_o[31]",
+            "instr_addr_o[3]",
+            "instr_addr_o[4]",
+            "instr_addr_o[5]",
+            "instr_addr_o[6]",
+            "instr_addr_o[7]",
+            "instr_addr_o[8]",
+            "instr_addr_o[9]",
+            "instr_req_o"
+          ]
+        },
+        "supplementary_zero_io_delay": {
+          "hold": {
+            "constrained_endpoints": 4948,
+            "constrained_endpoints_by_pin": {
+              "B": 1,
+              "D": 2424,
+              "RESETN": 2409,
+              "SETN": 14,
+              "output port": 100
+            },
+            "negative_slack_endpoints": 3453,
+            "total_negative_slack_ns": -509.769135,
+            "worst_paths": [
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1477_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "asynchronous",
+                "rank": 1,
+                "slack_ns": -0.4143,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1479_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "asynchronous",
+                "rank": 2,
+                "slack_ns": -0.4139,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1501_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "asynchronous",
+                "rank": 3,
+                "slack_ns": -0.4137,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1480_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "asynchronous",
+                "rank": 4,
+                "slack_ns": -0.4136,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1481_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "asynchronous",
+                "rank": 5,
+                "slack_ns": -0.4136,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1473_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "asynchronous",
+                "rank": 6,
+                "slack_ns": -0.4136,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1471_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "asynchronous",
+                "rank": 7,
+                "slack_ns": -0.4127,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1474_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "asynchronous",
+                "rank": 8,
+                "slack_ns": -0.4127,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1475_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "asynchronous",
+                "rank": 9,
+                "slack_ns": -0.4127,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1476_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "asynchronous",
+                "rank": 10,
+                "slack_ns": -0.407,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              }
+            ],
+            "worst_slack_ns": -0.414317
+          },
+          "setup": {
+            "constrained_endpoints": 4948,
+            "constrained_endpoints_by_pin": {
+              "B": 1,
+              "D": 2424,
+              "RESETN": 2409,
+              "SETN": 14,
+              "output port": 100
+            },
+            "negative_slack_endpoints": 2447,
+            "total_negative_slack_ns": -2915.072266,
+            "worst_paths": [
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1522_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 1,
+                "slack_ns": -1.531,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1520_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 2,
+                "slack_ns": -1.527,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1521_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 3,
+                "slack_ns": -1.526,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1523_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 4,
+                "slack_ns": -1.526,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1503_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 5,
+                "slack_ns": -1.522,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1504_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 6,
+                "slack_ns": -1.522,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1524_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 7,
+                "slack_ns": -1.521,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1530_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 8,
+                "slack_ns": -1.521,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1518_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 9,
+                "slack_ns": -1.52,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1526_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 10,
+                "slack_ns": -1.519,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              }
+            ],
+            "worst_slack_ns": -1.530558
+          },
+          "unconstrained_endpoints": []
+        }
+      },
+      "TT": {
+        "objects": {
+          "input_ports": 157,
+          "output_ports": 104,
+          "register_async_pins": 4846,
+          "register_data_pins": 7270,
+          "registers": 2424
+        },
+        "pinned_constraints": {
+          "hold": {
+            "constrained_endpoints": 2425,
+            "constrained_endpoints_by_pin": {
+              "B": 1,
+              "D": 2424
+            },
+            "negative_slack_endpoints": 0,
+            "total_negative_slack_ns": 0.0,
+            "worst_paths": [
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/ex_block_i/genblk2.gen_multdiv_fast.multdiv_i",
+                "end_module": "cve2_multdiv_fast",
+                "endpoint": "u_cve2_top/u_cve2_core/ex_block_i/genblk2.gen_multdiv_fast.multdiv_i/_6281_/D",
+                "modules_traversed": [
+                  "cve2_multdiv_fast"
+                ],
+                "path_group": "clk_i",
+                "rank": 1,
+                "slack_ns": 0.05414,
+                "start_instance": "u_cve2_top/u_cve2_core/ex_block_i/genblk2.gen_multdiv_fast.multdiv_i",
+                "start_module": "cve2_multdiv_fast",
+                "startpoint": "u_cve2_top/u_cve2_core/ex_block_i/genblk2.gen_multdiv_fast.multdiv_i/_6281_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/ex_block_i/genblk2.gen_multdiv_fast.multdiv_i",
+                "end_module": "cve2_multdiv_fast",
+                "endpoint": "u_cve2_top/u_cve2_core/ex_block_i/genblk2.gen_multdiv_fast.multdiv_i/_6308_/D",
+                "modules_traversed": [
+                  "cve2_multdiv_fast"
+                ],
+                "path_group": "clk_i",
+                "rank": 2,
+                "slack_ns": 0.05453,
+                "start_instance": "u_cve2_top/u_cve2_core/ex_block_i/genblk2.gen_multdiv_fast.multdiv_i",
+                "start_module": "cve2_multdiv_fast",
+                "startpoint": "u_cve2_top/u_cve2_core/ex_block_i/genblk2.gen_multdiv_fast.multdiv_i/_6308_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i",
+                "end_module": "cve2_prefetch_buffer",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/_718_/D",
+                "modules_traversed": [
+                  "cve2_prefetch_buffer"
+                ],
+                "path_group": "clk_i",
+                "rank": 3,
+                "slack_ns": 0.05459,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i",
+                "start_module": "cve2_prefetch_buffer",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/_718_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1486_/D",
+                "modules_traversed": [
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 4,
+                "slack_ns": 0.0546,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "start_module": "cve2_fetch_fifo",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1486_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1523_/D",
+                "modules_traversed": [
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 5,
+                "slack_ns": 0.05464,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "start_module": "cve2_fetch_fifo",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1523_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/register_file_i",
+                "end_module": "cve2_register_file_ff",
+                "endpoint": "u_cve2_top/u_cve2_core/register_file_i/_13822_/D",
+                "modules_traversed": [
+                  "cve2_register_file_ff"
+                ],
+                "path_group": "clk_i",
+                "rank": 6,
+                "slack_ns": 0.05466,
+                "start_instance": "u_cve2_top/u_cve2_core/register_file_i",
+                "start_module": "cve2_register_file_ff",
+                "startpoint": "u_cve2_top/u_cve2_core/register_file_i/_13822_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/register_file_i",
+                "end_module": "cve2_register_file_ff",
+                "endpoint": "u_cve2_top/u_cve2_core/register_file_i/_13904_/D",
+                "modules_traversed": [
+                  "cve2_register_file_ff"
+                ],
+                "path_group": "clk_i",
+                "rank": 7,
+                "slack_ns": 0.05469,
+                "start_instance": "u_cve2_top/u_cve2_core/register_file_i",
+                "start_module": "cve2_register_file_ff",
+                "startpoint": "u_cve2_top/u_cve2_core/register_file_i/_13904_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1494_/D",
+                "modules_traversed": [
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 8,
+                "slack_ns": 0.05485,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "start_module": "cve2_fetch_fifo",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1494_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/register_file_i",
+                "end_module": "cve2_register_file_ff",
+                "endpoint": "u_cve2_top/u_cve2_core/register_file_i/_13994_/D",
+                "modules_traversed": [
+                  "cve2_register_file_ff"
+                ],
+                "path_group": "clk_i",
+                "rank": 9,
+                "slack_ns": 0.0549,
+                "start_instance": "u_cve2_top/u_cve2_core/register_file_i",
+                "start_module": "cve2_register_file_ff",
+                "startpoint": "u_cve2_top/u_cve2_core/register_file_i/_13994_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1490_/D",
+                "modules_traversed": [
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 10,
+                "slack_ns": 0.05494,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "start_module": "cve2_fetch_fifo",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1490_/QN"
+              }
+            ],
+            "worst_slack_ns": 0.054141
+          },
+          "setup": {
+            "constrained_endpoints": 2425,
+            "constrained_endpoints_by_pin": {
+              "B": 1,
+              "D": 2424
+            },
+            "negative_slack_endpoints": 2207,
+            "total_negative_slack_ns": -1101.041016,
+            "worst_paths": [
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1522_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 1,
+                "slack_ns": -0.6664,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1520_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 2,
+                "slack_ns": -0.6642,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1523_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 3,
+                "slack_ns": -0.6633,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1521_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 4,
+                "slack_ns": -0.6633,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1503_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 5,
+                "slack_ns": -0.6623,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1504_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 6,
+                "slack_ns": -0.6619,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1524_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 7,
+                "slack_ns": -0.6615,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1530_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 8,
+                "slack_ns": -0.6611,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1526_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 9,
+                "slack_ns": -0.6603,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1510_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 10,
+                "slack_ns": -0.6594,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              }
+            ],
+            "worst_slack_ns": -0.666435
+          },
+          "unconstrained_endpoints": [
+            "core_sleep_o",
+            "data_addr_o[10]",
+            "data_addr_o[11]",
+            "data_addr_o[12]",
+            "data_addr_o[13]",
+            "data_addr_o[14]",
+            "data_addr_o[15]",
+            "data_addr_o[16]",
+            "data_addr_o[17]",
+            "data_addr_o[18]",
+            "data_addr_o[19]",
+            "data_addr_o[20]",
+            "data_addr_o[21]",
+            "data_addr_o[22]",
+            "data_addr_o[23]",
+            "data_addr_o[24]",
+            "data_addr_o[25]",
+            "data_addr_o[26]",
+            "data_addr_o[27]",
+            "data_addr_o[28]",
+            "data_addr_o[29]",
+            "data_addr_o[2]",
+            "data_addr_o[30]",
+            "data_addr_o[31]",
+            "data_addr_o[3]",
+            "data_addr_o[4]",
+            "data_addr_o[5]",
+            "data_addr_o[6]",
+            "data_addr_o[7]",
+            "data_addr_o[8]",
+            "data_addr_o[9]",
+            "data_be_o[0]",
+            "data_be_o[1]",
+            "data_be_o[2]",
+            "data_be_o[3]",
+            "data_req_o",
+            "data_wdata_o[0]",
+            "data_wdata_o[10]",
+            "data_wdata_o[11]",
+            "data_wdata_o[12]",
+            "data_wdata_o[13]",
+            "data_wdata_o[14]",
+            "data_wdata_o[15]",
+            "data_wdata_o[16]",
+            "data_wdata_o[17]",
+            "data_wdata_o[18]",
+            "data_wdata_o[19]",
+            "data_wdata_o[1]",
+            "data_wdata_o[20]",
+            "data_wdata_o[21]",
+            "data_wdata_o[22]",
+            "data_wdata_o[23]",
+            "data_wdata_o[24]",
+            "data_wdata_o[25]",
+            "data_wdata_o[26]",
+            "data_wdata_o[27]",
+            "data_wdata_o[28]",
+            "data_wdata_o[29]",
+            "data_wdata_o[2]",
+            "data_wdata_o[30]",
+            "data_wdata_o[31]",
+            "data_wdata_o[3]",
+            "data_wdata_o[4]",
+            "data_wdata_o[5]",
+            "data_wdata_o[6]",
+            "data_wdata_o[7]",
+            "data_wdata_o[8]",
+            "data_wdata_o[9]",
+            "data_we_o",
+            "instr_addr_o[10]",
+            "instr_addr_o[11]",
+            "instr_addr_o[12]",
+            "instr_addr_o[13]",
+            "instr_addr_o[14]",
+            "instr_addr_o[15]",
+            "instr_addr_o[16]",
+            "instr_addr_o[17]",
+            "instr_addr_o[18]",
+            "instr_addr_o[19]",
+            "instr_addr_o[20]",
+            "instr_addr_o[21]",
+            "instr_addr_o[22]",
+            "instr_addr_o[23]",
+            "instr_addr_o[24]",
+            "instr_addr_o[25]",
+            "instr_addr_o[26]",
+            "instr_addr_o[27]",
+            "instr_addr_o[28]",
+            "instr_addr_o[29]",
+            "instr_addr_o[2]",
+            "instr_addr_o[30]",
+            "instr_addr_o[31]",
+            "instr_addr_o[3]",
+            "instr_addr_o[4]",
+            "instr_addr_o[5]",
+            "instr_addr_o[6]",
+            "instr_addr_o[7]",
+            "instr_addr_o[8]",
+            "instr_addr_o[9]",
+            "instr_req_o"
+          ]
+        },
+        "supplementary_zero_io_delay": {
+          "hold": {
+            "constrained_endpoints": 4948,
+            "constrained_endpoints_by_pin": {
+              "B": 1,
+              "D": 2424,
+              "RESETN": 2409,
+              "SETN": 14,
+              "output port": 100
+            },
+            "negative_slack_endpoints": 3403,
+            "total_negative_slack_ns": -334.74649,
+            "worst_paths": [
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1477_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "asynchronous",
+                "rank": 1,
+                "slack_ns": -0.2807,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1479_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "asynchronous",
+                "rank": 2,
+                "slack_ns": -0.2805,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1501_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "asynchronous",
+                "rank": 3,
+                "slack_ns": -0.2803,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1480_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "asynchronous",
+                "rank": 4,
+                "slack_ns": -0.2803,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1481_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "asynchronous",
+                "rank": 5,
+                "slack_ns": -0.2803,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1473_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "asynchronous",
+                "rank": 6,
+                "slack_ns": -0.2803,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1471_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "asynchronous",
+                "rank": 7,
+                "slack_ns": -0.2797,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1474_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "asynchronous",
+                "rank": 8,
+                "slack_ns": -0.2796,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1475_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "asynchronous",
+                "rank": 9,
+                "slack_ns": -0.2796,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1476_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "asynchronous",
+                "rank": 10,
+                "slack_ns": -0.2767,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              }
+            ],
+            "worst_slack_ns": -0.280735
+          },
+          "setup": {
+            "constrained_endpoints": 4948,
+            "constrained_endpoints_by_pin": {
+              "B": 1,
+              "D": 2424,
+              "RESETN": 2409,
+              "SETN": 14,
+              "output port": 100
+            },
+            "negative_slack_endpoints": 2296,
+            "total_negative_slack_ns": -1121.093384,
+            "worst_paths": [
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1522_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 1,
+                "slack_ns": -0.6664,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1520_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 2,
+                "slack_ns": -0.6642,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1523_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 3,
+                "slack_ns": -0.6633,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1521_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 4,
+                "slack_ns": -0.6633,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1503_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 5,
+                "slack_ns": -0.6623,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1504_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 6,
+                "slack_ns": -0.6619,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1524_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 7,
+                "slack_ns": -0.6615,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1530_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 8,
+                "slack_ns": -0.6611,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1526_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 9,
+                "slack_ns": -0.6603,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1510_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 10,
+                "slack_ns": -0.6594,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              }
+            ],
+            "worst_slack_ns": -0.666435
+          },
+          "unconstrained_endpoints": []
+        }
+      }
+    },
+    "2.0": {
+      "SS": {
+        "objects": {
+          "input_ports": 157,
+          "output_ports": 104,
+          "register_async_pins": 4846,
+          "register_data_pins": 7270,
+          "registers": 2424
+        },
+        "pinned_constraints": {
+          "hold": {
+            "constrained_endpoints": 2425,
+            "constrained_endpoints_by_pin": {
+              "B": 1,
+              "D": 2424
+            },
+            "negative_slack_endpoints": 0,
+            "total_negative_slack_ns": 0.0,
+            "worst_paths": [
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/ex_block_i/genblk2.gen_multdiv_fast.multdiv_i",
+                "end_module": "cve2_multdiv_fast",
+                "endpoint": "u_cve2_top/u_cve2_core/ex_block_i/genblk2.gen_multdiv_fast.multdiv_i/_6281_/D",
+                "modules_traversed": [
+                  "cve2_multdiv_fast"
+                ],
+                "path_group": "clk_i",
+                "rank": 1,
+                "slack_ns": 0.07902,
+                "start_instance": "u_cve2_top/u_cve2_core/ex_block_i/genblk2.gen_multdiv_fast.multdiv_i",
+                "start_module": "cve2_multdiv_fast",
+                "startpoint": "u_cve2_top/u_cve2_core/ex_block_i/genblk2.gen_multdiv_fast.multdiv_i/_6281_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/ex_block_i/genblk2.gen_multdiv_fast.multdiv_i",
+                "end_module": "cve2_multdiv_fast",
+                "endpoint": "u_cve2_top/u_cve2_core/ex_block_i/genblk2.gen_multdiv_fast.multdiv_i/_6308_/D",
+                "modules_traversed": [
+                  "cve2_multdiv_fast"
+                ],
+                "path_group": "clk_i",
+                "rank": 2,
+                "slack_ns": 0.07941,
+                "start_instance": "u_cve2_top/u_cve2_core/ex_block_i/genblk2.gen_multdiv_fast.multdiv_i",
+                "start_module": "cve2_multdiv_fast",
+                "startpoint": "u_cve2_top/u_cve2_core/ex_block_i/genblk2.gen_multdiv_fast.multdiv_i/_6308_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/register_file_i",
+                "end_module": "cve2_register_file_ff",
+                "endpoint": "u_cve2_top/u_cve2_core/register_file_i/_13904_/D",
+                "modules_traversed": [
+                  "cve2_register_file_ff"
+                ],
+                "path_group": "clk_i",
+                "rank": 3,
+                "slack_ns": 0.07949,
+                "start_instance": "u_cve2_top/u_cve2_core/register_file_i",
+                "start_module": "cve2_register_file_ff",
+                "startpoint": "u_cve2_top/u_cve2_core/register_file_i/_13904_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1523_/D",
+                "modules_traversed": [
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 4,
+                "slack_ns": 0.07949,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "start_module": "cve2_fetch_fifo",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1523_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i",
+                "end_module": "cve2_prefetch_buffer",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/_718_/D",
+                "modules_traversed": [
+                  "cve2_prefetch_buffer"
+                ],
+                "path_group": "clk_i",
+                "rank": 5,
+                "slack_ns": 0.07989,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i",
+                "start_module": "cve2_prefetch_buffer",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/_718_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/register_file_i",
+                "end_module": "cve2_register_file_ff",
+                "endpoint": "u_cve2_top/u_cve2_core/register_file_i/_13822_/D",
+                "modules_traversed": [
+                  "cve2_register_file_ff"
+                ],
+                "path_group": "clk_i",
+                "rank": 6,
+                "slack_ns": 0.0799,
+                "start_instance": "u_cve2_top/u_cve2_core/register_file_i",
+                "start_module": "cve2_register_file_ff",
+                "startpoint": "u_cve2_top/u_cve2_core/register_file_i/_13822_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1486_/D",
+                "modules_traversed": [
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 7,
+                "slack_ns": 0.07994,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "start_module": "cve2_fetch_fifo",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1486_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1521_/D",
+                "modules_traversed": [
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 8,
+                "slack_ns": 0.08014,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "start_module": "cve2_fetch_fifo",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1521_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/register_file_i",
+                "end_module": "cve2_register_file_ff",
+                "endpoint": "u_cve2_top/u_cve2_core/register_file_i/_13994_/D",
+                "modules_traversed": [
+                  "cve2_register_file_ff"
+                ],
+                "path_group": "clk_i",
+                "rank": 9,
+                "slack_ns": 0.08015,
+                "start_instance": "u_cve2_top/u_cve2_core/register_file_i",
+                "start_module": "cve2_register_file_ff",
+                "startpoint": "u_cve2_top/u_cve2_core/register_file_i/_13994_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/register_file_i",
+                "end_module": "cve2_register_file_ff",
+                "endpoint": "u_cve2_top/u_cve2_core/register_file_i/_14071_/D",
+                "modules_traversed": [
+                  "cve2_register_file_ff"
+                ],
+                "path_group": "clk_i",
+                "rank": 10,
+                "slack_ns": 0.08019,
+                "start_instance": "u_cve2_top/u_cve2_core/register_file_i",
+                "start_module": "cve2_register_file_ff",
+                "startpoint": "u_cve2_top/u_cve2_core/register_file_i/_14071_/QN"
+              }
+            ],
+            "worst_slack_ns": 0.079017
+          },
+          "setup": {
+            "constrained_endpoints": 2425,
+            "constrained_endpoints_by_pin": {
+              "B": 1,
+              "D": 2424
+            },
+            "negative_slack_endpoints": 1860,
+            "total_negative_slack_ns": -660.061584,
+            "worst_paths": [
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1522_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 1,
+                "slack_ns": -0.5306,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1520_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 2,
+                "slack_ns": -0.5272,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1521_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 3,
+                "slack_ns": -0.526,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1523_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 4,
+                "slack_ns": -0.5259,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1503_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 5,
+                "slack_ns": -0.5225,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1504_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 6,
+                "slack_ns": -0.522,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1524_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 7,
+                "slack_ns": -0.521,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1530_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 8,
+                "slack_ns": -0.5206,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1518_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 9,
+                "slack_ns": -0.5195,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1526_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 10,
+                "slack_ns": -0.5193,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              }
+            ],
+            "worst_slack_ns": -0.530559
+          },
+          "unconstrained_endpoints": [
+            "core_sleep_o",
+            "data_addr_o[10]",
+            "data_addr_o[11]",
+            "data_addr_o[12]",
+            "data_addr_o[13]",
+            "data_addr_o[14]",
+            "data_addr_o[15]",
+            "data_addr_o[16]",
+            "data_addr_o[17]",
+            "data_addr_o[18]",
+            "data_addr_o[19]",
+            "data_addr_o[20]",
+            "data_addr_o[21]",
+            "data_addr_o[22]",
+            "data_addr_o[23]",
+            "data_addr_o[24]",
+            "data_addr_o[25]",
+            "data_addr_o[26]",
+            "data_addr_o[27]",
+            "data_addr_o[28]",
+            "data_addr_o[29]",
+            "data_addr_o[2]",
+            "data_addr_o[30]",
+            "data_addr_o[31]",
+            "data_addr_o[3]",
+            "data_addr_o[4]",
+            "data_addr_o[5]",
+            "data_addr_o[6]",
+            "data_addr_o[7]",
+            "data_addr_o[8]",
+            "data_addr_o[9]",
+            "data_be_o[0]",
+            "data_be_o[1]",
+            "data_be_o[2]",
+            "data_be_o[3]",
+            "data_req_o",
+            "data_wdata_o[0]",
+            "data_wdata_o[10]",
+            "data_wdata_o[11]",
+            "data_wdata_o[12]",
+            "data_wdata_o[13]",
+            "data_wdata_o[14]",
+            "data_wdata_o[15]",
+            "data_wdata_o[16]",
+            "data_wdata_o[17]",
+            "data_wdata_o[18]",
+            "data_wdata_o[19]",
+            "data_wdata_o[1]",
+            "data_wdata_o[20]",
+            "data_wdata_o[21]",
+            "data_wdata_o[22]",
+            "data_wdata_o[23]",
+            "data_wdata_o[24]",
+            "data_wdata_o[25]",
+            "data_wdata_o[26]",
+            "data_wdata_o[27]",
+            "data_wdata_o[28]",
+            "data_wdata_o[29]",
+            "data_wdata_o[2]",
+            "data_wdata_o[30]",
+            "data_wdata_o[31]",
+            "data_wdata_o[3]",
+            "data_wdata_o[4]",
+            "data_wdata_o[5]",
+            "data_wdata_o[6]",
+            "data_wdata_o[7]",
+            "data_wdata_o[8]",
+            "data_wdata_o[9]",
+            "data_we_o",
+            "instr_addr_o[10]",
+            "instr_addr_o[11]",
+            "instr_addr_o[12]",
+            "instr_addr_o[13]",
+            "instr_addr_o[14]",
+            "instr_addr_o[15]",
+            "instr_addr_o[16]",
+            "instr_addr_o[17]",
+            "instr_addr_o[18]",
+            "instr_addr_o[19]",
+            "instr_addr_o[20]",
+            "instr_addr_o[21]",
+            "instr_addr_o[22]",
+            "instr_addr_o[23]",
+            "instr_addr_o[24]",
+            "instr_addr_o[25]",
+            "instr_addr_o[26]",
+            "instr_addr_o[27]",
+            "instr_addr_o[28]",
+            "instr_addr_o[29]",
+            "instr_addr_o[2]",
+            "instr_addr_o[30]",
+            "instr_addr_o[31]",
+            "instr_addr_o[3]",
+            "instr_addr_o[4]",
+            "instr_addr_o[5]",
+            "instr_addr_o[6]",
+            "instr_addr_o[7]",
+            "instr_addr_o[8]",
+            "instr_addr_o[9]",
+            "instr_req_o"
+          ]
+        },
+        "supplementary_zero_io_delay": {
+          "hold": {
+            "constrained_endpoints": 4948,
+            "constrained_endpoints_by_pin": {
+              "B": 1,
+              "D": 2424,
+              "RESETN": 2409,
+              "SETN": 14,
+              "output port": 100
+            },
+            "negative_slack_endpoints": 3453,
+            "total_negative_slack_ns": -509.769135,
+            "worst_paths": [
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1477_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "asynchronous",
+                "rank": 1,
+                "slack_ns": -0.4143,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1479_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "asynchronous",
+                "rank": 2,
+                "slack_ns": -0.4139,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1501_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "asynchronous",
+                "rank": 3,
+                "slack_ns": -0.4137,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1480_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "asynchronous",
+                "rank": 4,
+                "slack_ns": -0.4136,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1481_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "asynchronous",
+                "rank": 5,
+                "slack_ns": -0.4136,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1473_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "asynchronous",
+                "rank": 6,
+                "slack_ns": -0.4136,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1471_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "asynchronous",
+                "rank": 7,
+                "slack_ns": -0.4127,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1474_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "asynchronous",
+                "rank": 8,
+                "slack_ns": -0.4127,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1475_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "asynchronous",
+                "rank": 9,
+                "slack_ns": -0.4127,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1476_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "asynchronous",
+                "rank": 10,
+                "slack_ns": -0.407,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              }
+            ],
+            "worst_slack_ns": -0.414317
+          },
+          "setup": {
+            "constrained_endpoints": 4948,
+            "constrained_endpoints_by_pin": {
+              "B": 1,
+              "D": 2424,
+              "RESETN": 2409,
+              "SETN": 14,
+              "output port": 100
+            },
+            "negative_slack_endpoints": 1885,
+            "total_negative_slack_ns": -665.265259,
+            "worst_paths": [
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1522_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 1,
+                "slack_ns": -0.5306,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1520_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 2,
+                "slack_ns": -0.5272,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1521_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 3,
+                "slack_ns": -0.526,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1523_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 4,
+                "slack_ns": -0.5259,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1503_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 5,
+                "slack_ns": -0.5225,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1504_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 6,
+                "slack_ns": -0.522,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1524_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 7,
+                "slack_ns": -0.521,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1530_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 8,
+                "slack_ns": -0.5206,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1518_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 9,
+                "slack_ns": -0.5195,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1526_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 10,
+                "slack_ns": -0.5193,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              }
+            ],
+            "worst_slack_ns": -0.530559
+          },
+          "unconstrained_endpoints": []
+        }
+      },
+      "TT": {
+        "objects": {
+          "input_ports": 157,
+          "output_ports": 104,
+          "register_async_pins": 4846,
+          "register_data_pins": 7270,
+          "registers": 2424
+        },
+        "pinned_constraints": {
+          "hold": {
+            "constrained_endpoints": 2425,
+            "constrained_endpoints_by_pin": {
+              "B": 1,
+              "D": 2424
+            },
+            "negative_slack_endpoints": 0,
+            "total_negative_slack_ns": 0.0,
+            "worst_paths": [
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/ex_block_i/genblk2.gen_multdiv_fast.multdiv_i",
+                "end_module": "cve2_multdiv_fast",
+                "endpoint": "u_cve2_top/u_cve2_core/ex_block_i/genblk2.gen_multdiv_fast.multdiv_i/_6281_/D",
+                "modules_traversed": [
+                  "cve2_multdiv_fast"
+                ],
+                "path_group": "clk_i",
+                "rank": 1,
+                "slack_ns": 0.05414,
+                "start_instance": "u_cve2_top/u_cve2_core/ex_block_i/genblk2.gen_multdiv_fast.multdiv_i",
+                "start_module": "cve2_multdiv_fast",
+                "startpoint": "u_cve2_top/u_cve2_core/ex_block_i/genblk2.gen_multdiv_fast.multdiv_i/_6281_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/ex_block_i/genblk2.gen_multdiv_fast.multdiv_i",
+                "end_module": "cve2_multdiv_fast",
+                "endpoint": "u_cve2_top/u_cve2_core/ex_block_i/genblk2.gen_multdiv_fast.multdiv_i/_6308_/D",
+                "modules_traversed": [
+                  "cve2_multdiv_fast"
+                ],
+                "path_group": "clk_i",
+                "rank": 2,
+                "slack_ns": 0.05453,
+                "start_instance": "u_cve2_top/u_cve2_core/ex_block_i/genblk2.gen_multdiv_fast.multdiv_i",
+                "start_module": "cve2_multdiv_fast",
+                "startpoint": "u_cve2_top/u_cve2_core/ex_block_i/genblk2.gen_multdiv_fast.multdiv_i/_6308_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i",
+                "end_module": "cve2_prefetch_buffer",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/_718_/D",
+                "modules_traversed": [
+                  "cve2_prefetch_buffer"
+                ],
+                "path_group": "clk_i",
+                "rank": 3,
+                "slack_ns": 0.05459,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i",
+                "start_module": "cve2_prefetch_buffer",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/_718_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1486_/D",
+                "modules_traversed": [
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 4,
+                "slack_ns": 0.0546,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "start_module": "cve2_fetch_fifo",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1486_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1523_/D",
+                "modules_traversed": [
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 5,
+                "slack_ns": 0.05464,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "start_module": "cve2_fetch_fifo",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1523_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/register_file_i",
+                "end_module": "cve2_register_file_ff",
+                "endpoint": "u_cve2_top/u_cve2_core/register_file_i/_13822_/D",
+                "modules_traversed": [
+                  "cve2_register_file_ff"
+                ],
+                "path_group": "clk_i",
+                "rank": 6,
+                "slack_ns": 0.05466,
+                "start_instance": "u_cve2_top/u_cve2_core/register_file_i",
+                "start_module": "cve2_register_file_ff",
+                "startpoint": "u_cve2_top/u_cve2_core/register_file_i/_13822_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/register_file_i",
+                "end_module": "cve2_register_file_ff",
+                "endpoint": "u_cve2_top/u_cve2_core/register_file_i/_13904_/D",
+                "modules_traversed": [
+                  "cve2_register_file_ff"
+                ],
+                "path_group": "clk_i",
+                "rank": 7,
+                "slack_ns": 0.05469,
+                "start_instance": "u_cve2_top/u_cve2_core/register_file_i",
+                "start_module": "cve2_register_file_ff",
+                "startpoint": "u_cve2_top/u_cve2_core/register_file_i/_13904_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1494_/D",
+                "modules_traversed": [
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 8,
+                "slack_ns": 0.05485,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "start_module": "cve2_fetch_fifo",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1494_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/register_file_i",
+                "end_module": "cve2_register_file_ff",
+                "endpoint": "u_cve2_top/u_cve2_core/register_file_i/_13994_/D",
+                "modules_traversed": [
+                  "cve2_register_file_ff"
+                ],
+                "path_group": "clk_i",
+                "rank": 9,
+                "slack_ns": 0.0549,
+                "start_instance": "u_cve2_top/u_cve2_core/register_file_i",
+                "start_module": "cve2_register_file_ff",
+                "startpoint": "u_cve2_top/u_cve2_core/register_file_i/_13994_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1490_/D",
+                "modules_traversed": [
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 10,
+                "slack_ns": 0.05494,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "start_module": "cve2_fetch_fifo",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1490_/QN"
+              }
+            ],
+            "worst_slack_ns": 0.054141
+          },
+          "setup": {
+            "constrained_endpoints": 2425,
+            "constrained_endpoints_by_pin": {
+              "B": 1,
+              "D": 2424
+            },
+            "negative_slack_endpoints": 0,
+            "total_negative_slack_ns": 0.0,
+            "worst_paths": [
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1522_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 1,
+                "slack_ns": 0.3336,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1520_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 2,
+                "slack_ns": 0.3358,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1523_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 3,
+                "slack_ns": 0.3367,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1521_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 4,
+                "slack_ns": 0.3367,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1503_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 5,
+                "slack_ns": 0.3377,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1504_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 6,
+                "slack_ns": 0.3381,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1524_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 7,
+                "slack_ns": 0.3385,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1530_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 8,
+                "slack_ns": 0.3389,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1526_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 9,
+                "slack_ns": 0.3397,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1510_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 10,
+                "slack_ns": 0.3406,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              }
+            ],
+            "worst_slack_ns": 0.333565
+          },
+          "unconstrained_endpoints": [
+            "core_sleep_o",
+            "data_addr_o[10]",
+            "data_addr_o[11]",
+            "data_addr_o[12]",
+            "data_addr_o[13]",
+            "data_addr_o[14]",
+            "data_addr_o[15]",
+            "data_addr_o[16]",
+            "data_addr_o[17]",
+            "data_addr_o[18]",
+            "data_addr_o[19]",
+            "data_addr_o[20]",
+            "data_addr_o[21]",
+            "data_addr_o[22]",
+            "data_addr_o[23]",
+            "data_addr_o[24]",
+            "data_addr_o[25]",
+            "data_addr_o[26]",
+            "data_addr_o[27]",
+            "data_addr_o[28]",
+            "data_addr_o[29]",
+            "data_addr_o[2]",
+            "data_addr_o[30]",
+            "data_addr_o[31]",
+            "data_addr_o[3]",
+            "data_addr_o[4]",
+            "data_addr_o[5]",
+            "data_addr_o[6]",
+            "data_addr_o[7]",
+            "data_addr_o[8]",
+            "data_addr_o[9]",
+            "data_be_o[0]",
+            "data_be_o[1]",
+            "data_be_o[2]",
+            "data_be_o[3]",
+            "data_req_o",
+            "data_wdata_o[0]",
+            "data_wdata_o[10]",
+            "data_wdata_o[11]",
+            "data_wdata_o[12]",
+            "data_wdata_o[13]",
+            "data_wdata_o[14]",
+            "data_wdata_o[15]",
+            "data_wdata_o[16]",
+            "data_wdata_o[17]",
+            "data_wdata_o[18]",
+            "data_wdata_o[19]",
+            "data_wdata_o[1]",
+            "data_wdata_o[20]",
+            "data_wdata_o[21]",
+            "data_wdata_o[22]",
+            "data_wdata_o[23]",
+            "data_wdata_o[24]",
+            "data_wdata_o[25]",
+            "data_wdata_o[26]",
+            "data_wdata_o[27]",
+            "data_wdata_o[28]",
+            "data_wdata_o[29]",
+            "data_wdata_o[2]",
+            "data_wdata_o[30]",
+            "data_wdata_o[31]",
+            "data_wdata_o[3]",
+            "data_wdata_o[4]",
+            "data_wdata_o[5]",
+            "data_wdata_o[6]",
+            "data_wdata_o[7]",
+            "data_wdata_o[8]",
+            "data_wdata_o[9]",
+            "data_we_o",
+            "instr_addr_o[10]",
+            "instr_addr_o[11]",
+            "instr_addr_o[12]",
+            "instr_addr_o[13]",
+            "instr_addr_o[14]",
+            "instr_addr_o[15]",
+            "instr_addr_o[16]",
+            "instr_addr_o[17]",
+            "instr_addr_o[18]",
+            "instr_addr_o[19]",
+            "instr_addr_o[20]",
+            "instr_addr_o[21]",
+            "instr_addr_o[22]",
+            "instr_addr_o[23]",
+            "instr_addr_o[24]",
+            "instr_addr_o[25]",
+            "instr_addr_o[26]",
+            "instr_addr_o[27]",
+            "instr_addr_o[28]",
+            "instr_addr_o[29]",
+            "instr_addr_o[2]",
+            "instr_addr_o[30]",
+            "instr_addr_o[31]",
+            "instr_addr_o[3]",
+            "instr_addr_o[4]",
+            "instr_addr_o[5]",
+            "instr_addr_o[6]",
+            "instr_addr_o[7]",
+            "instr_addr_o[8]",
+            "instr_addr_o[9]",
+            "instr_req_o"
+          ]
+        },
+        "supplementary_zero_io_delay": {
+          "hold": {
+            "constrained_endpoints": 4948,
+            "constrained_endpoints_by_pin": {
+              "B": 1,
+              "D": 2424,
+              "RESETN": 2409,
+              "SETN": 14,
+              "output port": 100
+            },
+            "negative_slack_endpoints": 3403,
+            "total_negative_slack_ns": -334.74649,
+            "worst_paths": [
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1477_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "asynchronous",
+                "rank": 1,
+                "slack_ns": -0.2807,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1479_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "asynchronous",
+                "rank": 2,
+                "slack_ns": -0.2805,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1501_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "asynchronous",
+                "rank": 3,
+                "slack_ns": -0.2803,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1480_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "asynchronous",
+                "rank": 4,
+                "slack_ns": -0.2803,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1481_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "asynchronous",
+                "rank": 5,
+                "slack_ns": -0.2803,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1473_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "asynchronous",
+                "rank": 6,
+                "slack_ns": -0.2803,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1471_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "asynchronous",
+                "rank": 7,
+                "slack_ns": -0.2797,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1474_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "asynchronous",
+                "rank": 8,
+                "slack_ns": -0.2796,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1475_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "asynchronous",
+                "rank": 9,
+                "slack_ns": -0.2796,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1476_/RESETN",
+                "modules_traversed": [
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "asynchronous",
+                "rank": 10,
+                "slack_ns": -0.2767,
+                "start_instance": "",
+                "start_module": "cve2_rv32imc_wrapper",
+                "startpoint": "rst_ni"
+              }
+            ],
+            "worst_slack_ns": -0.280735
+          },
+          "setup": {
+            "constrained_endpoints": 4948,
+            "constrained_endpoints_by_pin": {
+              "B": 1,
+              "D": 2424,
+              "RESETN": 2409,
+              "SETN": 14,
+              "output port": 100
+            },
+            "negative_slack_endpoints": 0,
+            "total_negative_slack_ns": 0.0,
+            "worst_paths": [
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1522_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 1,
+                "slack_ns": 0.3336,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1520_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 2,
+                "slack_ns": 0.3358,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1523_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 3,
+                "slack_ns": 0.3367,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1521_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 4,
+                "slack_ns": 0.3367,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1503_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 5,
+                "slack_ns": 0.3377,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1504_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 6,
+                "slack_ns": 0.3381,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1524_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 7,
+                "slack_ns": 0.3385,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1530_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 8,
+                "slack_ns": 0.3389,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1526_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 9,
+                "slack_ns": 0.3397,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              },
+              {
+                "end_instance": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i",
+                "end_module": "cve2_fetch_fifo",
+                "endpoint": "u_cve2_top/u_cve2_core/if_stage_i/prefetch_buffer_i/fifo_i/_1510_/D",
+                "modules_traversed": [
+                  "cve2_if_stage",
+                  "cve2_decoder",
+                  "cve2_alu",
+                  "cve2_id_stage",
+                  "cve2_controller",
+                  "cve2_core",
+                  "cve2_fetch_fifo",
+                  "cve2_rv32imc_wrapper",
+                  "cve2_fetch_fifo"
+                ],
+                "path_group": "clk_i",
+                "rank": 10,
+                "slack_ns": 0.3406,
+                "start_instance": "u_cve2_top/u_cve2_core/if_stage_i",
+                "start_module": "cve2_if_stage",
+                "startpoint": "u_cve2_top/u_cve2_core/if_stage_i/_1040_/QN"
+              }
+            ],
+            "worst_slack_ns": 0.333565
+          },
+          "unconstrained_endpoints": []
+        }
+      }
+    }
+  }
+}

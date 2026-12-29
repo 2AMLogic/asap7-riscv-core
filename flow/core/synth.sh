@@ -16,6 +16,13 @@
 #        flow/core/synth.sh <asap7-checkout> --check    regenerate and compare
 #        (the checkout may be given as $ASAP7_DIR instead of an argument)
 #
+# ABC constraint experiment (issue #454): --variant abc-control|abc-load writes
+# to (or, with --check, compares against) flow/core/records/<date>/<variant>/.
+# A netlist one level down is selected by no other flow (par.sh, lvs.sh and the
+# default --check read only <date>/netlist.v). abc-control sends the default
+# request; abc-load adds constraints.abc_constr, so the two differ in nothing
+# else.
+#
 # <asap7-checkout> is The-OpenROAD-Project/asap7 at the pin in
 # spec/pdk-bringup.md section 1; only the asap7sc7p5t_28 submodule is read, at
 # its pinned commit. The script refuses any other checkout.
@@ -41,14 +48,27 @@ WRAPPER="$REPO/rtl/$TOP.sv"
 CELL_LIB=asap7sc7p5t_28_R
 CORNER=SS
 
+# abc-load inputs: ABC_DRIVER_CELL and ABC_LOAD_IN_FF of
+# The-OpenROAD-Project/OpenROAD-flow-scripts
+# 11aa833a11488c3a540a1d8eb4caa23fd22df703 flow/platforms/asap7/config.mk (the
+# revision par_request's wire RC comes from), RVT flavour. The load is in fF.
+ABC_DRIVING_CELL=BUFx2_ASAP7_75t_R
+ABC_LOAD_FF=3.898
+
 CHECK=0
+VARIANT=""
 ARGS=()
-for a in "$@"; do
-  case "$a" in
+while [[ $# -gt 0 ]]; do
+  case "$1" in
     --check) CHECK=1 ;;
-    -*) die "unknown option: $a" ;;
-    *) ARGS+=("$a") ;;
+    --variant)
+      [[ "${2:-}" == abc-control || "${2:-}" == abc-load ]] \
+        || die "--variant takes abc-control or abc-load"
+      VARIANT="$2"; shift ;;
+    -*) die "unknown option: $1" ;;
+    *) ARGS+=("$1") ;;
   esac
+  shift
 done
 [[ ${#ARGS[@]} -le 1 ]] || die "usage: flow/core/synth.sh [<asap7-checkout>] [--check]"
 ASAP7_ARG="${ARGS[0]:-${ASAP7_DIR:-}}"
@@ -71,8 +91,14 @@ BUILD="$REPO/flow/build"
 setup_scratch core
 
 # ---- output directory (never overwrite) ---------------------------------
-if [[ $CHECK == 0 ]]; then
+if [[ $CHECK == 0 && -z "$VARIANT" ]]; then
   new_record_dir core
+elif [[ $CHECK == 0 ]]; then
+  DATE="${RECORD_DATE:-$(date -u +%Y-%m-%d)}"
+  OUT="$REPO/flow/core/records/$DATE/$VARIANT"
+  ! compgen -G "$OUT/*.json" >/dev/null \
+    || die "records already exist in flow/core/records/$DATE/$VARIANT; set RECORD_DATE to a new label (records are append-only evidence)"
+  mkdir -p "$OUT"
 else
   DATE="${RECORD_DATE:-$(date -u +%Y-%m-%d)}"
   OUT="$REPO/flow/core/records/$DATE"
@@ -99,9 +125,12 @@ PDK="$SCRATCH/pdk"; mkdir -p "$PDK/libs/$CELL_LIB"
 build_liberty_overlay "$ASAP7" "$PDK" "$CELL_LIB" "$CORNER"
 
 # ---- 5. klt synthesize ------------------------------------------------------
+ABC_CONSTR=""
+[[ "$VARIANT" != abc-load ]] \
+  || ABC_CONSTR=",\"abc_constr\":{\"driving_cell\":\"$ABC_DRIVING_CELL\",\"load_ff\":$ABC_LOAD_FF}"
 cat >"$W/synth.req.json" <<JSON
 {"schema":"klt.synthesize.request/1","engine":"yosys","sources":["$TOP.v"],"hdl_toplevel":"$TOP",
- "pdk":{"cell_library":"$CELL_LIB","corner":"$CORNER"},"constraints":{"clock_period_ns":1.0},
+ "pdk":{"cell_library":"$CELL_LIB","corner":"$CORNER"},"constraints":{"clock_period_ns":1.0$ABC_CONSTR},
  "latch_map":{"negative":{"cell":"DLLx1_ASAP7_75t_R","enable":"CLK","data":"D","q":"Q"}}}
 JSON
 rc=0
@@ -119,13 +148,14 @@ NETLIST="$SCRATCH/netlist.v"
 
 # ---- 6. compare (--check) or record ---------------------------------------
 if [[ $CHECK == 1 ]]; then
-  LATEST="$(newest_record_with "$REPO/flow/core/records" netlist.v)" \
-    || die "no committed netlist to compare against: nothing under flow/core/records/ holds a netlist.v"
-  if cmp -s "$NETLIST" "$LATEST/netlist.v"; then
-    echo "synth.sh: regenerated netlist is byte-identical to ${LATEST#"$REPO"/}netlist.v" >&2
+  WANT="${VARIANT:+$VARIANT/}netlist.v"
+  LATEST="$(newest_record_with "$REPO/flow/core/records" "$WANT")" \
+    || die "no committed netlist to compare against: nothing under flow/core/records/ holds a $WANT"
+  if cmp -s "$NETLIST" "$LATEST$WANT"; then
+    echo "synth.sh: regenerated netlist is byte-identical to ${LATEST#"$REPO"/}$WANT" >&2
     exit 0
   fi
-  echo "synth.sh: regenerated netlist DIFFERS from ${LATEST#"$REPO"/}netlist.v" >&2
+  echo "synth.sh: regenerated netlist DIFFERS from ${LATEST#"$REPO"/}$WANT" >&2
   exit 1
 fi
 
@@ -133,13 +163,17 @@ cp "$NETLIST" "$OUT/netlist.v"
 
 # The record is assembled here and redacted and written by record_write
 # (flow/lib.sh -> flow/record_lib.py), the one path to flow/*/records/.
-python3 -I - "$SCRATCH/synth.out" "$(sha "$NETLIST")" <<'PY' | record_write "$OUT/synth.json" --scratch "$SCRATCH" --asap7 "$ASAP7" --repo "$REPO" --home "$HOME"
+python3 -I - "$SCRATCH/synth.out" "$(sha "$NETLIST")" "$W/synth.req.json" "$VARIANT" <<'PY' | record_write "$OUT/synth.json" --scratch "$SCRATCH" --asap7 "$ASAP7" --repo "$REPO" --home "$HOME"
 import json, sys
-src, netlist_sha = sys.argv[1:3]
+src, netlist_sha, request, variant = sys.argv[1:5]
 d = json.load(open(src))
 d["netlist_sha256_as_emitted_by_klt"] = d.get("netlist_sha256")
 d["netlist_sha256"] = netlist_sha
 d["core_flow"] = {"note": "Synthesis of the RV32IMC wrapper around unmodified CVE2; predicted PDK, no timing claimed.", "predicted": True}
+if variant:
+    d["core_flow"] = {
+        "note": "ABC constraint comparison (issue #454); predicted PDK. Any timing field is ABC's pre-layout, wire-less estimate, not STA.",
+        "predicted": True, "variant": variant, "request": json.load(open(request))}
 print(json.dumps(d))
 PY
 
@@ -151,6 +185,8 @@ KLT_V="$("${KLT[@]}" version 2>&1 | head -1 || true)"
 # flow/smoke/run.sh), then this driver's own rows.
 {
   provenance_rows flow/core/synth.sh "$KLT_V"
+  [[ -z "$VARIANT" ]] \
+    || echo "command:      flow/core/synth.sh <asap7-checkout> --variant $VARIANT"
   echo "sv2v:         $SV2V_VERSION  (release asset sha256 $PIN_SV2V_SHA; binary sha256 $(sha "$SV2V"))"
   echo "iverilog:     $(iverilog -V 2>&1 | head -1)"
   echo "cve2:         $(python3 -I -c 'import json,sys; print(next(i for i in json.load(open(sys.argv[1]))["imports"] if i["from"]=="openhwgroup/cve2")["commit"])' "$REPO/reuse.lock.json")"
@@ -164,4 +200,4 @@ KLT_V="$("${KLT[@]}" version 2>&1 | head -1 || true)"
 # Record and tool-versions.txt are both on disk now: neither may name a host
 # path (records are append-only evidence, so a redaction miss is permanent).
 record_leak_guard "$OUT"
-echo "synth.sh: records -> flow/core/records/$DATE" >&2
+echo "synth.sh: records -> flow/core/records/$DATE${VARIANT:+/$VARIANT}" >&2

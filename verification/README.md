@@ -51,6 +51,17 @@ report-writing failure with no usable report, a failure that is not the
 injected mismatch, or an unexpected pass each exit non-zero. The failed
 testcase stays visible in `results.xml`.
 
+## Gate-level run of another netlist
+
+```sh
+verification/gate_candidate.sh <netlist-in-repo> [--negative-control]
+```
+
+The programs, exclusions, testbench and cell Verilog of
+`run.sh --core --gate`, on a named netlist, under the pinned Verilator
+(2-state: X propagation is not checked). Used to compare synthesis candidates
+(`flow/core/records/2026-12-29/comparison.md`).
+
 ## Core mode
 
 ```sh

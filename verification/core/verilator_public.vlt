@@ -1,0 +1,4 @@
+// VPI visibility for gate_candidate.py: test_archtest.py reads and drives
+// tb_core only, so the netlist below it stays private (and optimisable).
+`verilator_config
+public_flat_rw -module "tb_core" -var "*"
