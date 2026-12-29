@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "predicted": true,
+  "note": "Provenance of the routed export fetched for issue #32: where the bundle produced by flow/core/par.sh --check --export on a Spot worker is stored, and its digests. Predictive PDK; nothing here is fabricated or measured, and no timing is claimed.",
+  "issue": 284,
+  "job": {
+    "id": "rs-20261229T045941Z-b11e56ad-s00",
+    "capacity": "spot",
+    "instance_type": "m6i.8xlarge",
+    "started_at": "2026-12-29T05:06:20Z",
+    "wall_seconds": 5701,
+    "exit_code": 0
+  },
+  "input_rev": "b11e56adaf0a0e3d4d01ba5a71add127b5dc6a4d",
+  "input_netlist": {
+    "path": "flow/core/records/2026-11-20/netlist.v",
+    "sha256": "126ea30db50456f07f7c138490167bcc3334c760dd15b4a6f53ae56233822793"
+  },
+  "gds": {
+    "path": "layout/cve2_top.gds",
+    "sha256": "abaf794b569e5956e5f4340e1ffc5ae5e6395b087ef7cf91f83591d3cec407e1"
+  },
+  "top_cell": "cve2_rv32imc_wrapper",
+  "result": {
+    "status": "ok",
+    "stage_reached": "route",
+    "seed": 1,
+    "gds_byte_identical": true
+  },
+  "tools": {
+    "openroad": "26Q3-1510-g6cb3f2b704",
+    "openroad_image": "openroad/orfs@sha256:bb7f31697fb8466ab61852fc796376cc16d9df38f762ccb733218b8a5e55824b",
+    "klt": "0.9.0",
+    "klayout": "0.30.13"
+  },
+  "pdk": {
+    "asap7": "d24f8b857ff74cf5b21ab18a7e1b11a3954c449b",
+    "asap7sc7p5t_28": "f970bd3c3292b79ae4d022a3ec80533534614066",
+    "asap7_pdk_r1p7": "58d72c9d291e186a77468586ab0c43d8a21eda6a"
+  },
+  "bundle": {
+    "url": "https://github.com/2AMLogic/asap7-riscv-core/releases/download/route-export-b11e56a/cve2-routed-export-b11e56a.tar.gz",
+    "sha256": "614ecd67d6b84643429de9e36ba5037c00efa7226485429e3399f973596b8c3f",
+    "artifacts": [
+      {
+        "filename": "cve2_rv32imc_wrapper.def",
+        "sha256": "b3708a676478e8c051766b53165e883d10120fda5f193f8f1f43f571fd10efff"
+      },
+      {
+        "filename": "cve2_rv32imc_wrapper.v",
+        "sha256": "287fada4fa5e665bb209999cf677b2cce052eaa7bc425ded26701a1703ffdf13"
+      }
+    ]
+  }
+}
