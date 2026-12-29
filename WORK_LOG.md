@@ -9,6 +9,22 @@ triage role. Newest first.
 
 ## Entries
 
+### 2026-12-29
+
+- **PR #465**: docs: record the published routed export of the committed core layout
+- **PR #464**: Measure the router's via-in-pin setting on the smoke counter
+- **PR #463**: chore(loom): resync installed Loom to v0.20.203
+- **PR #459**: Compare adder structures and flattened mapping at predicted pre-route timing (#458)
+- **PR #456**: Compare load-driven and unconstrained ABC mapping before the next route (#454)
+- **PR #455**: chore(loom): resync installed Loom to v0.20.200
+- **PR #452**: feat(flow): predicted pre-route timing of the core with the corrected Liberty merge
+- **PR #451**: chore(loom): resync installed Loom to v0.20.199
+- **Issue #284** (closed): Run the pinned core route on Spot and publish the verified STA inputs
+- **Issue #460** (closed): Try the router's via-in-pin setting on the smoke counter before the next core route
+- **Issue #458** (closed): Try faster adder structures in core synthesis and compare predicted timing
+- **Issue #454** (closed): Re-synthesize the core with driving-cell and load constraints and compare pre-route timing before the long route
+- **Issue #450** (closed): Place the core again with the corrected timing library and report predicted timing before the long route
+
 ### 2026-12-28
 
 - **PR #448**: chore(loom): resync installed Loom to v0.20.196
