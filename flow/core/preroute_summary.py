@@ -2,6 +2,8 @@
 
 usage: preroute_summary.py <scratch> <top> <input-rev> <netlist-src>
                            <netlist-sha256> <old-merge-rev>
+       preroute_summary.py --candidate <scratch> <top> <input-rev>
+                           <netlist-src> <netlist-sha256> <period-ns>...
 
 ASAP7 is a predictive PDK; every timing figure is a predicted tool result.
 Exits non-zero, naming the file, when an expected result is missing.
@@ -97,9 +99,12 @@ def corner(prefix, modules, missing):
     counts = {k: int(v) for k, v in re.findall(r"^KLT_COUNT (\w+) (\d+)$", log, re.M)}
     out = {"objects": counts}
     for tag in ("pinned", "io0"):
-        ends = collections.defaultdict(set)
-        for delay, name in re.findall(r"^KLT_END %s (max|min) (\S+)$" % tag, log, re.M):
-            ends[delay].add(plain(name))
+        # One entry per endpoint: its worst slack over every path group.
+        ends = collections.defaultdict(dict)
+        for delay, name, slack in re.findall(
+                r"^KLT_END %s (max|min) (\S+) (\S+)$" % tag, log, re.M):
+            name, slack = plain(name), float(slack)
+            ends[delay][name] = min(slack, ends[delay].get(name, slack))
         check = read("%s_%s_check_setup.rpt" % (prefix, tag))
         unconstrained, section = [], False
         for line in check.splitlines():
@@ -114,6 +119,7 @@ def corner(prefix, modules, missing):
                 "worst_slack_ns": number(stem + "_wns.rpt", "worst slack"),
                 "total_negative_slack_ns": number(stem + "_tns.rpt", "tns"),
                 "constrained_endpoints": len(ends[delay]),
+                "negative_slack_endpoints": sum(s < 0 for s in ends[delay].values()),
                 "constrained_endpoints_by_pin": dict(collections.Counter(
                     n.rsplit("/", 1)[1] if "/" in n else "output port"
                     for n in ends[delay])),
@@ -153,6 +159,37 @@ def compare(a, b):
                             "mean": round(statistics.fmean(dist), 4),
                             "max": round(max(dist), 4)},
     }
+
+
+def candidate(scratch, top, rev, netlist_src, netlist_sha, *periods):
+    """One netlist, corrected library only, STA at each period and SS/TT."""
+    modules = hierarchy(read(scratch + "/netlist.v"), top)
+    missing = []
+    work = scratch + "/work_new"
+    r = json.loads(read(work + "/response.json"))
+    keys = ("status", "stage_reached", "timing_status", "worst_slack_ns",
+            "total_negative_slack_ns", "nominal_hold_slack_ns", "utilization_pct",
+            "die_area_um2", "wirelength_um", "clock_skew_ns", "clock_roots", "seed",
+            "environment", "warnings")
+    sta = {p: {c: corner("%s/sta_new_p%s_%s" % (scratch, p, c), modules, missing)
+               for c in ("SS", "TT")} for p in periods}
+    print(json.dumps({
+        "predicted": True,
+        "note": "Pre-route predicted timing on the ASAP7 predictive PDK. Stage reached: "
+                "clock-tree synthesis; no global or detailed route. Wire delays are "
+                "placement-based estimates, not extracted. No T1 item is claimed. "
+                "Placement and clock tree were built for the request's 1.0 ns clock; "
+                "other STA periods re-time that same checkpoint.",
+        "input_rev": rev,
+        "input_netlist": {"path": netlist_src, "sha256": netlist_sha},
+        "constraints": {"pinned": "create_clock clk_i at the STA period; no I/O delays",
+                        "supplementary": "pinned plus 0 ns input and output delay; "
+                                         "not part of the pinned flow"},
+        "request": json.loads(read(work + "/par.req.json")),
+        "klt_in_flow": {k: r.get(k) for k in keys},
+        "missing_results": missing,
+        "sta_by_period_ns": sta,
+    }))
 
 
 def main(scratch, top, rev, netlist_src, netlist_sha, old_rev):
@@ -200,4 +237,7 @@ def main(scratch, top, rev, netlist_src, netlist_sha, old_rev):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:])
+    if sys.argv[1] == "--candidate":
+        candidate(*sys.argv[2:])
+    else:
+        main(*sys.argv[1:])
