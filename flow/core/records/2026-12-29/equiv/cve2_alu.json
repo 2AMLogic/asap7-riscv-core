@@ -1,0 +1,148 @@
+{
+  "artifacts": {
+    "attempt_dir": "<home>/GitHub/.loom-step-tmp/asap7-riscv-core/247364-1798575756/t/asap7-equiv.xZvE18/work/cve2_alu/.klt/equiv/runs/run-4y335omz",
+    "log_path": "<home>/GitHub/.loom-step-tmp/asap7-riscv-core/247364-1798575756/t/asap7-equiv.xZvE18/work/cve2_alu/.klt/equiv/equiv_seq_stage1.log",
+    "netlist_path": "<home>/GitHub/.loom-step-tmp/asap7-riscv-core/247364-1798575756/t/asap7-equiv.xZvE18/work/cve2_alu/.klt/equiv/equiv_seq_netlist.v",
+    "script_path": "<home>/GitHub/.loom-step-tmp/asap7-riscv-core/247364-1798575756/t/asap7-equiv.xZvE18/work/cve2_alu/.klt/equiv/equiv_seq_stage1.ys",
+    "stage1_blacklist_path": "<home>/GitHub/.loom-step-tmp/asap7-riscv-core/247364-1798575756/t/asap7-equiv.xZvE18/work/cve2_alu/.klt/equiv/equiv_seq_blacklist.txt",
+    "stage2_log_path": null,
+    "stage2_script_path": null,
+    "transition_log_path": "<home>/GitHub/.loom-step-tmp/asap7-riscv-core/247364-1798575756/t/asap7-equiv.xZvE18/work/cve2_alu/.klt/equiv/equiv_seq_transition.log",
+    "transition_miter_path": "<home>/GitHub/.loom-step-tmp/asap7-riscv-core/247364-1798575756/t/asap7-equiv.xZvE18/work/cve2_alu/.klt/equiv/equiv_seq_transition_miter.json",
+    "transition_script_path": "<home>/GitHub/.loom-step-tmp/asap7-riscv-core/247364-1798575756/t/asap7-equiv.xZvE18/work/cve2_alu/.klt/equiv/equiv_seq_transition.ys"
+  },
+  "counterexample": null,
+  "coverage": {
+    "equiv_cells": {
+      "proven": 231,
+      "total": 299,
+      "unproven": 68
+    },
+    "output_bits": {
+      "count": 166,
+      "ports": [
+        {
+          "name": "adder_result_ext_o",
+          "width": 34
+        },
+        {
+          "name": "adder_result_o",
+          "width": 32
+        },
+        {
+          "name": "comparison_result_o",
+          "width": 1
+        },
+        {
+          "name": "imd_val_d_o",
+          "width": 64
+        },
+        {
+          "name": "imd_val_we_o",
+          "width": 2
+        },
+        {
+          "name": "is_equal_result_o",
+          "width": 1
+        },
+        {
+          "name": "result_o",
+          "width": 32
+        }
+      ]
+    },
+    "registers": {
+      "compared": 0,
+      "gate": 0,
+      "gold": 0,
+      "names": []
+    }
+  },
+  "diagnostics": [
+    {
+      "code": "equiv_cutpoint_refinement",
+      "message": "stage 1 re-ran equiv_make 1x with 3 internal wire(s) blacklisted -- same-named gold/gate wires that could not be proven equivalent and so were dropped as cut points (no top-level port is ever dropped; see artifacts.stage1_blacklist_path for the exact list)",
+      "severity": "info"
+    },
+    {
+      "code": "equiv_transition_proven",
+      "message": "register-transition correspondence proof succeeded: 0 register pair(s) mapped one-to-one by stable RTL names; all 166 primary output bit(s) and 0 flip-flop input bit(s) proven equal for every state and input",
+      "severity": "info"
+    }
+  ],
+  "elapsed_s": 9.412,
+  "engine": "yosys-sequential",
+  "engine_version": "0.67+post",
+  "gate": {
+    "defines": {},
+    "liberty": "<scratch>/work/cells.lib",
+    "parameters": {},
+    "sources": [
+      "<home>/GitHub/.loom-step-tmp/asap7-riscv-core/247364-1798575756/t/asap7-equiv.xZvE18/work/cve2_alu/gate.v"
+    ],
+    "top": "cve2_alu"
+  },
+  "gold": {
+    "defines": {},
+    "liberty": null,
+    "parameters": {
+      "RV32B": 0
+    },
+    "sources": [
+      "<home>/GitHub/.loom-step-tmp/asap7-riscv-core/247364-1798575756/t/asap7-equiv.xZvE18/work/cve2_alu/gold.v"
+    ],
+    "top": "cve2_alu"
+  },
+  "induction_depth": 4,
+  "port_map": null,
+  "provenance": {
+    "deck": null,
+    "input": {
+      "aux_content_hash": "sha256:0f62a2a28198bc6dbe1dd0d4db564fcca38d290572f8770588a19a86d40ab2d4",
+      "content_hash": "sha256:cf50001b9ae8c5fd0f0e34b9f6ce3e61b1be3621614d754ccbc99fdd870c59be",
+      "role": "source",
+      "source_hashes": {
+        "gate": [
+          {
+            "path": "<home>/GitHub/.loom-step-tmp/asap7-riscv-core/247364-1798575756/t/asap7-equiv.xZvE18/work/cve2_alu/gate.v",
+            "sha256": "c4cc72fdc6bb730ae511b39862092a2c6ca7f1944f180993cc824c71a13b1a1d"
+          }
+        ],
+        "gold": [
+          {
+            "path": "<home>/GitHub/.loom-step-tmp/asap7-riscv-core/247364-1798575756/t/asap7-equiv.xZvE18/work/cve2_alu/gold.v",
+            "sha256": "442c836867cbab82ca113c008655a9fcef4775e7baffc2ad50640c774d7a28e4"
+          }
+        ]
+      }
+    },
+    "klayout_version": "0.30.14",
+    "klt_git_commit": "1b91a1d15f443eec46f0f42506c2b3ff4dcd9fcf",
+    "klt_reinstall_spec": "klayout-tools==0.10.15",
+    "klt_version": "0.10.15",
+    "pdk": null
+  },
+  "schema_version": 1,
+  "sim_backend": "iverilog",
+  "status": "equivalent",
+  "timeout_s": 600,
+  "transition_check": {
+    "compared": {
+      "output_bits": 166,
+      "register_input_bits": 0
+    },
+    "elapsed_s": 2.517,
+    "hierarchy_separator_normalised": false,
+    "mapping": [],
+    "reason": null,
+    "register_types": {},
+    "registers": {
+      "gate": 0,
+      "gold": 0,
+      "mapped": 0
+    },
+    "status": "proven",
+    "violations": []
+  },
+  "yosys_binary": "<home>/.local/bin/yosys"
+}

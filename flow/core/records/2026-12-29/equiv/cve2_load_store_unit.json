@@ -1,0 +1,2041 @@
+{
+  "artifacts": {
+    "attempt_dir": "<home>/GitHub/.loom-step-tmp/asap7-riscv-core/247364-1798575756/t/asap7-equiv.xZvE18/work/cve2_load_store_unit/.klt/equiv/runs/run-ujardv3k",
+    "log_path": "<home>/GitHub/.loom-step-tmp/asap7-riscv-core/247364-1798575756/t/asap7-equiv.xZvE18/work/cve2_load_store_unit/.klt/equiv/equiv_seq_stage1.log",
+    "netlist_path": "<home>/GitHub/.loom-step-tmp/asap7-riscv-core/247364-1798575756/t/asap7-equiv.xZvE18/work/cve2_load_store_unit/.klt/equiv/equiv_seq_netlist.v",
+    "script_path": "<home>/GitHub/.loom-step-tmp/asap7-riscv-core/247364-1798575756/t/asap7-equiv.xZvE18/work/cve2_load_store_unit/.klt/equiv/equiv_seq_stage1.ys",
+    "stage1_blacklist_path": "<home>/GitHub/.loom-step-tmp/asap7-riscv-core/247364-1798575756/t/asap7-equiv.xZvE18/work/cve2_load_store_unit/.klt/equiv/equiv_seq_blacklist.txt",
+    "stage2_log_path": "<home>/GitHub/.loom-step-tmp/asap7-riscv-core/247364-1798575756/t/asap7-equiv.xZvE18/work/cve2_load_store_unit/.klt/equiv/equiv_seq_stage2.log",
+    "stage2_script_path": "<home>/GitHub/.loom-step-tmp/asap7-riscv-core/247364-1798575756/t/asap7-equiv.xZvE18/work/cve2_load_store_unit/.klt/equiv/equiv_seq_stage2.ys",
+    "transition_log_path": null,
+    "transition_miter_path": null,
+    "transition_script_path": null
+  },
+  "counterexample": {
+    "confirmed_by_simulation": false,
+    "cycles": [
+      {
+        "diverging_outputs": [],
+        "gate_outputs": {
+          "addr_incr_req_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "addr_last_o": {
+            "bin": "00000000000000000000000000000000",
+            "value": 0,
+            "width": 32
+          },
+          "busy_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "data_addr_o": {
+            "bin": "11001001010001111010001100101000",
+            "value": 3376915240,
+            "width": 32
+          },
+          "data_be_o": {
+            "bin": "1110",
+            "value": 14,
+            "width": 4
+          },
+          "data_req_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "data_wdata_o": {
+            "bin": "01100110000011000010100101011100",
+            "value": 1712073052,
+            "width": 32
+          },
+          "data_we_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "load_err_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "lsu_rdata_o": {
+            "bin": "11110111010001011110000100000000",
+            "value": 4148551936,
+            "width": 32
+          },
+          "lsu_rdata_valid_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "lsu_resp_valid_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "perf_load_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "perf_store_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "store_err_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          }
+        },
+        "gold_outputs": {
+          "addr_incr_req_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "addr_last_o": {
+            "bin": "00000000000000000000000000000000",
+            "value": 0,
+            "width": 32
+          },
+          "busy_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "data_addr_o": {
+            "bin": "11001001010001111010001100101000",
+            "value": 3376915240,
+            "width": 32
+          },
+          "data_be_o": {
+            "bin": "1110",
+            "value": 14,
+            "width": 4
+          },
+          "data_req_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "data_wdata_o": {
+            "bin": "01100110000011000010100101011100",
+            "value": 1712073052,
+            "width": 32
+          },
+          "data_we_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "load_err_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "lsu_rdata_o": {
+            "bin": "11110111010001011110000100000000",
+            "value": 4148551936,
+            "width": 32
+          },
+          "lsu_rdata_valid_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "lsu_resp_valid_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "perf_load_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "perf_store_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "store_err_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          }
+        },
+        "inputs": {
+          "adder_result_ex_i": {
+            "bin": "11001001010001111010001100101001",
+            "value": 3376915241,
+            "width": 32
+          },
+          "clk_i": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "data_err_i": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "data_gnt_i": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "data_pmp_err_i": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "data_rdata_i": {
+            "bin": "11110111010001011110000100000000",
+            "value": 4148551936,
+            "width": 32
+          },
+          "data_rvalid_i": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "lsu_req_i": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "lsu_sign_ext_i": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "lsu_type_i": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "lsu_wdata_i": {
+            "bin": "01011100011001100000110000101001",
+            "value": 1550191657,
+            "width": 32
+          },
+          "lsu_we_i": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "rst_ni": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          }
+        },
+        "time": 1
+      },
+      {
+        "diverging_outputs": [],
+        "gate_outputs": {
+          "addr_incr_req_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "addr_last_o": {
+            "bin": "00000000000000000000000000000000",
+            "value": 0,
+            "width": 32
+          },
+          "busy_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "data_addr_o": {
+            "bin": "01111111111111111111110100111100",
+            "value": 2147482940,
+            "width": 32
+          },
+          "data_be_o": {
+            "bin": "0110",
+            "value": 6,
+            "width": 4
+          },
+          "data_req_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "data_wdata_o": {
+            "bin": "10101111101111011011000011101011",
+            "value": 2948444395,
+            "width": 32
+          },
+          "data_we_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "load_err_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "lsu_rdata_o": {
+            "bin": "00000110011101000100000100000010",
+            "value": 108282114,
+            "width": 32
+          },
+          "lsu_rdata_valid_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "lsu_resp_valid_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "perf_load_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "perf_store_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "store_err_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          }
+        },
+        "gold_outputs": {
+          "addr_incr_req_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "addr_last_o": {
+            "bin": "00000000000000000000000000000000",
+            "value": 0,
+            "width": 32
+          },
+          "busy_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "data_addr_o": {
+            "bin": "01111111111111111111110100111100",
+            "value": 2147482940,
+            "width": 32
+          },
+          "data_be_o": {
+            "bin": "0110",
+            "value": 6,
+            "width": 4
+          },
+          "data_req_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "data_wdata_o": {
+            "bin": "10101111101111011011000011101011",
+            "value": 2948444395,
+            "width": 32
+          },
+          "data_we_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "load_err_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "lsu_rdata_o": {
+            "bin": "00000110011101000100000100000010",
+            "value": 108282114,
+            "width": 32
+          },
+          "lsu_rdata_valid_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "lsu_resp_valid_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "perf_load_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "perf_store_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "store_err_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          }
+        },
+        "inputs": {
+          "adder_result_ex_i": {
+            "bin": "01111111111111111111110100111101",
+            "value": 2147482941,
+            "width": 32
+          },
+          "clk_i": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "data_err_i": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "data_gnt_i": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "data_pmp_err_i": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "data_rdata_i": {
+            "bin": "00000110011101000100000100000010",
+            "value": 108282114,
+            "width": 32
+          },
+          "data_rvalid_i": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "lsu_req_i": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "lsu_sign_ext_i": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "lsu_type_i": {
+            "bin": "01",
+            "value": 1,
+            "width": 2
+          },
+          "lsu_wdata_i": {
+            "bin": "11101011101011111011110110110000",
+            "value": 3954163120,
+            "width": 32
+          },
+          "lsu_we_i": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "rst_ni": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          }
+        },
+        "time": 2
+      },
+      {
+        "diverging_outputs": [],
+        "gate_outputs": {
+          "addr_incr_req_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "addr_last_o": {
+            "bin": "00000000000000000000000000000000",
+            "value": 0,
+            "width": 32
+          },
+          "busy_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "data_addr_o": {
+            "bin": "11110111111011011110111111111100",
+            "value": 4159565820,
+            "width": 32
+          },
+          "data_be_o": {
+            "bin": "0100",
+            "value": 4,
+            "width": 4
+          },
+          "data_req_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "data_wdata_o": {
+            "bin": "00010101010000000000000000010000",
+            "value": 356515856,
+            "width": 32
+          },
+          "data_we_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "load_err_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "lsu_rdata_o": {
+            "bin": "10001000000000010100001000000001",
+            "value": 2281783809,
+            "width": 32
+          },
+          "lsu_rdata_valid_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "lsu_resp_valid_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "perf_load_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "perf_store_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "store_err_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          }
+        },
+        "gold_outputs": {
+          "addr_incr_req_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "addr_last_o": {
+            "bin": "00000000000000000000000000000000",
+            "value": 0,
+            "width": 32
+          },
+          "busy_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "data_addr_o": {
+            "bin": "11110111111011011110111111111100",
+            "value": 4159565820,
+            "width": 32
+          },
+          "data_be_o": {
+            "bin": "0100",
+            "value": 4,
+            "width": 4
+          },
+          "data_req_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "data_wdata_o": {
+            "bin": "00010101010000000000000000010000",
+            "value": 356515856,
+            "width": 32
+          },
+          "data_we_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "load_err_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "lsu_rdata_o": {
+            "bin": "10001000000000010100001000000001",
+            "value": 2281783809,
+            "width": 32
+          },
+          "lsu_rdata_valid_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "lsu_resp_valid_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "perf_load_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "perf_store_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "store_err_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          }
+        },
+        "inputs": {
+          "adder_result_ex_i": {
+            "bin": "11110111111011011110111111111110",
+            "value": 4159565822,
+            "width": 32
+          },
+          "clk_i": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "data_err_i": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "data_gnt_i": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "data_pmp_err_i": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "data_rdata_i": {
+            "bin": "10001000000000010100001000000001",
+            "value": 2281783809,
+            "width": 32
+          },
+          "data_rvalid_i": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "lsu_req_i": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "lsu_sign_ext_i": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "lsu_type_i": {
+            "bin": "10",
+            "value": 2,
+            "width": 2
+          },
+          "lsu_wdata_i": {
+            "bin": "00000000000100000001010101000000",
+            "value": 1054016,
+            "width": 32
+          },
+          "lsu_we_i": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "rst_ni": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          }
+        },
+        "time": 3
+      },
+      {
+        "diverging_outputs": [],
+        "gate_outputs": {
+          "addr_incr_req_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "addr_last_o": {
+            "bin": "00000000000000000000000000000000",
+            "value": 0,
+            "width": 32
+          },
+          "busy_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "data_addr_o": {
+            "bin": "11111111111111111111111111111100",
+            "value": 4294967292,
+            "width": 32
+          },
+          "data_be_o": {
+            "bin": "1111",
+            "value": 15,
+            "width": 4
+          },
+          "data_req_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "data_wdata_o": {
+            "bin": "11100111111011111011111110111111",
+            "value": 3891249087,
+            "width": 32
+          },
+          "data_we_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "load_err_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "lsu_rdata_o": {
+            "bin": "10000000000100000001000000000001",
+            "value": 2148536321,
+            "width": 32
+          },
+          "lsu_rdata_valid_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "lsu_resp_valid_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "perf_load_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "perf_store_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "store_err_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          }
+        },
+        "gold_outputs": {
+          "addr_incr_req_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "addr_last_o": {
+            "bin": "00000000000000000000000000000000",
+            "value": 0,
+            "width": 32
+          },
+          "busy_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "data_addr_o": {
+            "bin": "11111111111111111111111111111100",
+            "value": 4294967292,
+            "width": 32
+          },
+          "data_be_o": {
+            "bin": "1111",
+            "value": 15,
+            "width": 4
+          },
+          "data_req_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "data_wdata_o": {
+            "bin": "11100111111011111011111110111111",
+            "value": 3891249087,
+            "width": 32
+          },
+          "data_we_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "load_err_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "lsu_rdata_o": {
+            "bin": "10000000000100000001000000000001",
+            "value": 2148536321,
+            "width": 32
+          },
+          "lsu_rdata_valid_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "lsu_resp_valid_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "perf_load_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "perf_store_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "store_err_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          }
+        },
+        "inputs": {
+          "adder_result_ex_i": {
+            "bin": "11111111111111111111111111111100",
+            "value": 4294967292,
+            "width": 32
+          },
+          "clk_i": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "data_err_i": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "data_gnt_i": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "data_pmp_err_i": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "data_rdata_i": {
+            "bin": "10000000000100000001000000000001",
+            "value": 2148536321,
+            "width": 32
+          },
+          "data_rvalid_i": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "lsu_req_i": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "lsu_sign_ext_i": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "lsu_type_i": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "lsu_wdata_i": {
+            "bin": "11100111111011111011111110111111",
+            "value": 3891249087,
+            "width": 32
+          },
+          "lsu_we_i": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "rst_ni": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          }
+        },
+        "time": 4
+      },
+      {
+        "diverging_outputs": [],
+        "gate_outputs": {
+          "addr_incr_req_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "addr_last_o": {
+            "bin": "11111111111111111111111111111100",
+            "value": 4294967292,
+            "width": 32
+          },
+          "busy_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "data_addr_o": {
+            "bin": "11111111111111111111111111111100",
+            "value": 4294967292,
+            "width": 32
+          },
+          "data_be_o": {
+            "bin": "1111",
+            "value": 15,
+            "width": 4
+          },
+          "data_req_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "data_wdata_o": {
+            "bin": "11100111101011111011111011111011",
+            "value": 3887054587,
+            "width": 32
+          },
+          "data_we_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "load_err_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "lsu_rdata_o": {
+            "bin": "01100100000010100110010110000000",
+            "value": 1678402944,
+            "width": 32
+          },
+          "lsu_rdata_valid_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "lsu_resp_valid_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "perf_load_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "perf_store_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "store_err_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          }
+        },
+        "gold_outputs": {
+          "addr_incr_req_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "addr_last_o": {
+            "bin": "11111111111111111111111111111100",
+            "value": 4294967292,
+            "width": 32
+          },
+          "busy_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "data_addr_o": {
+            "bin": "11111111111111111111111111111100",
+            "value": 4294967292,
+            "width": 32
+          },
+          "data_be_o": {
+            "bin": "1111",
+            "value": 15,
+            "width": 4
+          },
+          "data_req_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "data_wdata_o": {
+            "bin": "11100111101011111011111011111011",
+            "value": 3887054587,
+            "width": 32
+          },
+          "data_we_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "load_err_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "lsu_rdata_o": {
+            "bin": "01100100000010100110010110000000",
+            "value": 1678402944,
+            "width": 32
+          },
+          "lsu_rdata_valid_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "lsu_resp_valid_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "perf_load_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "perf_store_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "store_err_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          }
+        },
+        "inputs": {
+          "adder_result_ex_i": {
+            "bin": "11111111111111111111111111111100",
+            "value": 4294967292,
+            "width": 32
+          },
+          "clk_i": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "data_err_i": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "data_gnt_i": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "data_pmp_err_i": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "data_rdata_i": {
+            "bin": "01100100000010100110010110000000",
+            "value": 1678402944,
+            "width": 32
+          },
+          "data_rvalid_i": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "lsu_req_i": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "lsu_sign_ext_i": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "lsu_type_i": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "lsu_wdata_i": {
+            "bin": "11100111101011111011111011111011",
+            "value": 3887054587,
+            "width": 32
+          },
+          "lsu_we_i": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "rst_ni": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          }
+        },
+        "time": 5
+      },
+      {
+        "diverging_outputs": [],
+        "gate_outputs": {
+          "addr_incr_req_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "addr_last_o": {
+            "bin": "11111111111111111111111111111100",
+            "value": 4294967292,
+            "width": 32
+          },
+          "busy_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "data_addr_o": {
+            "bin": "11111111111111111111100111111100",
+            "value": 4294965756,
+            "width": 32
+          },
+          "data_be_o": {
+            "bin": "1000",
+            "value": 8,
+            "width": 4
+          },
+          "data_req_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "data_wdata_o": {
+            "bin": "00000000000000000000000000001000",
+            "value": 8,
+            "width": 32
+          },
+          "data_we_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "load_err_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "lsu_rdata_o": {
+            "bin": "00000000000000000000000000000000",
+            "value": 0,
+            "width": 32
+          },
+          "lsu_rdata_valid_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "lsu_resp_valid_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "perf_load_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "perf_store_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "store_err_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          }
+        },
+        "gold_outputs": {
+          "addr_incr_req_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "addr_last_o": {
+            "bin": "11111111111111111111111111111100",
+            "value": 4294967292,
+            "width": 32
+          },
+          "busy_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "data_addr_o": {
+            "bin": "11111111111111111111100111111100",
+            "value": 4294965756,
+            "width": 32
+          },
+          "data_be_o": {
+            "bin": "1000",
+            "value": 8,
+            "width": 4
+          },
+          "data_req_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "data_wdata_o": {
+            "bin": "00000000000000000000000000001000",
+            "value": 8,
+            "width": 32
+          },
+          "data_we_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "load_err_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "lsu_rdata_o": {
+            "bin": "00000000000000000000000000000000",
+            "value": 0,
+            "width": 32
+          },
+          "lsu_rdata_valid_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "lsu_resp_valid_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "perf_load_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "perf_store_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "store_err_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          }
+        },
+        "inputs": {
+          "adder_result_ex_i": {
+            "bin": "11111111111111111111100111111111",
+            "value": 4294965759,
+            "width": 32
+          },
+          "clk_i": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "data_err_i": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "data_gnt_i": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "data_pmp_err_i": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "data_rdata_i": {
+            "bin": "00000000000000000000000000000000",
+            "value": 0,
+            "width": 32
+          },
+          "data_rvalid_i": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "lsu_req_i": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "lsu_sign_ext_i": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "lsu_type_i": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "lsu_wdata_i": {
+            "bin": "00000000000000000000100000000000",
+            "value": 2048,
+            "width": 32
+          },
+          "lsu_we_i": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "rst_ni": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          }
+        },
+        "time": 6
+      },
+      {
+        "diverging_outputs": [],
+        "gate_outputs": {
+          "addr_incr_req_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "addr_last_o": {
+            "bin": "11111111111111111111111111111100",
+            "value": 4294967292,
+            "width": 32
+          },
+          "busy_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "data_addr_o": {
+            "bin": "00000000000000000000000000000000",
+            "value": 0,
+            "width": 32
+          },
+          "data_be_o": {
+            "bin": "1111",
+            "value": 15,
+            "width": 4
+          },
+          "data_req_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "data_wdata_o": {
+            "bin": "01100111101011111011111111111111",
+            "value": 1739571199,
+            "width": 32
+          },
+          "data_we_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "load_err_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "lsu_rdata_o": {
+            "bin": "00000000000000000000000000000000",
+            "value": 0,
+            "width": 32
+          },
+          "lsu_rdata_valid_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "lsu_resp_valid_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "perf_load_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "perf_store_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "store_err_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          }
+        },
+        "gold_outputs": {
+          "addr_incr_req_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "addr_last_o": {
+            "bin": "11111111111111111111111111111100",
+            "value": 4294967292,
+            "width": 32
+          },
+          "busy_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "data_addr_o": {
+            "bin": "00000000000000000000000000000000",
+            "value": 0,
+            "width": 32
+          },
+          "data_be_o": {
+            "bin": "1111",
+            "value": 15,
+            "width": 4
+          },
+          "data_req_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "data_wdata_o": {
+            "bin": "01100111101011111011111111111111",
+            "value": 1739571199,
+            "width": 32
+          },
+          "data_we_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "load_err_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "lsu_rdata_o": {
+            "bin": "00000000000000000000000000000000",
+            "value": 0,
+            "width": 32
+          },
+          "lsu_rdata_valid_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "lsu_resp_valid_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "perf_load_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "perf_store_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "store_err_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          }
+        },
+        "inputs": {
+          "adder_result_ex_i": {
+            "bin": "00000000000000000000000000000000",
+            "value": 0,
+            "width": 32
+          },
+          "clk_i": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "data_err_i": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "data_gnt_i": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "data_pmp_err_i": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "data_rdata_i": {
+            "bin": "00000000000000000000000000000000",
+            "value": 0,
+            "width": 32
+          },
+          "data_rvalid_i": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "lsu_req_i": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "lsu_sign_ext_i": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "lsu_type_i": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "lsu_wdata_i": {
+            "bin": "01100111101011111011111111111111",
+            "value": 1739571199,
+            "width": 32
+          },
+          "lsu_we_i": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "rst_ni": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          }
+        },
+        "time": 7
+      }
+    ],
+    "diverging_outputs": [],
+    "first_diverging_cycle": null,
+    "reset_cycles": 3,
+    "simulation": {
+      "cycles": [
+        {
+          "diverging_outputs": [],
+          "gate_outputs": {
+            "addr_incr_req_o": "0",
+            "addr_last_o": "00000000000000000000000000000000",
+            "busy_o": "0",
+            "data_addr_o": "11001001010001111010001100101000",
+            "data_be_o": "1110",
+            "data_req_o": "0",
+            "data_wdata_o": "01100110000011000010100101011100",
+            "data_we_o": "1",
+            "load_err_o": "1",
+            "lsu_rdata_o": "11110111010001011110000100000000",
+            "lsu_rdata_valid_o": "0",
+            "lsu_resp_valid_o": "1",
+            "perf_load_o": "0",
+            "perf_store_o": "0",
+            "store_err_o": "0"
+          },
+          "gold_outputs": {
+            "addr_incr_req_o": "0",
+            "addr_last_o": "00000000000000000000000000000000",
+            "busy_o": "0",
+            "data_addr_o": "11001001010001111010001100101000",
+            "data_be_o": "1110",
+            "data_req_o": "0",
+            "data_wdata_o": "01100110000011000010100101011100",
+            "data_we_o": "1",
+            "load_err_o": "1",
+            "lsu_rdata_o": "11110111010001011110000100000000",
+            "lsu_rdata_valid_o": "0",
+            "lsu_resp_valid_o": "1",
+            "perf_load_o": "0",
+            "perf_store_o": "0",
+            "store_err_o": "0"
+          },
+          "time": 1
+        },
+        {
+          "diverging_outputs": [],
+          "gate_outputs": {
+            "addr_incr_req_o": "0",
+            "addr_last_o": "00000000000000000000000000000000",
+            "busy_o": "0",
+            "data_addr_o": "01111111111111111111110100111100",
+            "data_be_o": "0110",
+            "data_req_o": "1",
+            "data_wdata_o": "10101111101111011011000011101011",
+            "data_we_o": "0",
+            "load_err_o": "0",
+            "lsu_rdata_o": "00000110011101000100000100000010",
+            "lsu_rdata_valid_o": "1",
+            "lsu_resp_valid_o": "1",
+            "perf_load_o": "1",
+            "perf_store_o": "0",
+            "store_err_o": "0"
+          },
+          "gold_outputs": {
+            "addr_incr_req_o": "0",
+            "addr_last_o": "00000000000000000000000000000000",
+            "busy_o": "0",
+            "data_addr_o": "01111111111111111111110100111100",
+            "data_be_o": "0110",
+            "data_req_o": "1",
+            "data_wdata_o": "10101111101111011011000011101011",
+            "data_we_o": "0",
+            "load_err_o": "0",
+            "lsu_rdata_o": "00000110011101000100000100000010",
+            "lsu_rdata_valid_o": "1",
+            "lsu_resp_valid_o": "1",
+            "perf_load_o": "1",
+            "perf_store_o": "0",
+            "store_err_o": "0"
+          },
+          "time": 2
+        },
+        {
+          "diverging_outputs": [],
+          "gate_outputs": {
+            "addr_incr_req_o": "0",
+            "addr_last_o": "00000000000000000000000000000000",
+            "busy_o": "0",
+            "data_addr_o": "11110111111011011110111111111100",
+            "data_be_o": "0100",
+            "data_req_o": "1",
+            "data_wdata_o": "00010101010000000000000000010000",
+            "data_we_o": "1",
+            "load_err_o": "0",
+            "lsu_rdata_o": "10001000000000010100001000000001",
+            "lsu_rdata_valid_o": "0",
+            "lsu_resp_valid_o": "0",
+            "perf_load_o": "0",
+            "perf_store_o": "1",
+            "store_err_o": "0"
+          },
+          "gold_outputs": {
+            "addr_incr_req_o": "0",
+            "addr_last_o": "00000000000000000000000000000000",
+            "busy_o": "0",
+            "data_addr_o": "11110111111011011110111111111100",
+            "data_be_o": "0100",
+            "data_req_o": "1",
+            "data_wdata_o": "00010101010000000000000000010000",
+            "data_we_o": "1",
+            "load_err_o": "0",
+            "lsu_rdata_o": "10001000000000010100001000000001",
+            "lsu_rdata_valid_o": "0",
+            "lsu_resp_valid_o": "0",
+            "perf_load_o": "0",
+            "perf_store_o": "1",
+            "store_err_o": "0"
+          },
+          "time": 3
+        },
+        {
+          "diverging_outputs": [],
+          "gate_outputs": {
+            "addr_incr_req_o": "0",
+            "addr_last_o": "00000000000000000000000000000000",
+            "busy_o": "0",
+            "data_addr_o": "11111111111111111111111111111100",
+            "data_be_o": "1111",
+            "data_req_o": "1",
+            "data_wdata_o": "11100111111011111011111110111111",
+            "data_we_o": "1",
+            "load_err_o": "0",
+            "lsu_rdata_o": "10000000000100000001000000000001",
+            "lsu_rdata_valid_o": "0",
+            "lsu_resp_valid_o": "0",
+            "perf_load_o": "0",
+            "perf_store_o": "1",
+            "store_err_o": "0"
+          },
+          "gold_outputs": {
+            "addr_incr_req_o": "0",
+            "addr_last_o": "00000000000000000000000000000000",
+            "busy_o": "0",
+            "data_addr_o": "11111111111111111111111111111100",
+            "data_be_o": "1111",
+            "data_req_o": "1",
+            "data_wdata_o": "11100111111011111011111110111111",
+            "data_we_o": "1",
+            "load_err_o": "0",
+            "lsu_rdata_o": "10000000000100000001000000000001",
+            "lsu_rdata_valid_o": "0",
+            "lsu_resp_valid_o": "0",
+            "perf_load_o": "0",
+            "perf_store_o": "1",
+            "store_err_o": "0"
+          },
+          "time": 4
+        },
+        {
+          "diverging_outputs": [],
+          "gate_outputs": {
+            "addr_incr_req_o": "0",
+            "addr_last_o": "11111111111111111111111111111100",
+            "busy_o": "0",
+            "data_addr_o": "11111111111111111111111111111100",
+            "data_be_o": "1111",
+            "data_req_o": "0",
+            "data_wdata_o": "11100111101011111011111011111011",
+            "data_we_o": "1",
+            "load_err_o": "0",
+            "lsu_rdata_o": "01100100000010100110010110000000",
+            "lsu_rdata_valid_o": "0",
+            "lsu_resp_valid_o": "1",
+            "perf_load_o": "0",
+            "perf_store_o": "0",
+            "store_err_o": "1"
+          },
+          "gold_outputs": {
+            "addr_incr_req_o": "0",
+            "addr_last_o": "11111111111111111111111111111100",
+            "busy_o": "0",
+            "data_addr_o": "11111111111111111111111111111100",
+            "data_be_o": "1111",
+            "data_req_o": "0",
+            "data_wdata_o": "11100111101011111011111011111011",
+            "data_we_o": "1",
+            "load_err_o": "0",
+            "lsu_rdata_o": "01100100000010100110010110000000",
+            "lsu_rdata_valid_o": "0",
+            "lsu_resp_valid_o": "1",
+            "perf_load_o": "0",
+            "perf_store_o": "0",
+            "store_err_o": "1"
+          },
+          "time": 5
+        },
+        {
+          "diverging_outputs": [],
+          "gate_outputs": {
+            "addr_incr_req_o": "0",
+            "addr_last_o": "11111111111111111111111111111100",
+            "busy_o": "0",
+            "data_addr_o": "11111111111111111111100111111100",
+            "data_be_o": "1000",
+            "data_req_o": "1",
+            "data_wdata_o": "00000000000000000000000000001000",
+            "data_we_o": "1",
+            "load_err_o": "0",
+            "lsu_rdata_o": "00000000000000000000000000000000",
+            "lsu_rdata_valid_o": "0",
+            "lsu_resp_valid_o": "1",
+            "perf_load_o": "0",
+            "perf_store_o": "1",
+            "store_err_o": "1"
+          },
+          "gold_outputs": {
+            "addr_incr_req_o": "0",
+            "addr_last_o": "11111111111111111111111111111100",
+            "busy_o": "0",
+            "data_addr_o": "11111111111111111111100111111100",
+            "data_be_o": "1000",
+            "data_req_o": "1",
+            "data_wdata_o": "00000000000000000000000000001000",
+            "data_we_o": "1",
+            "load_err_o": "0",
+            "lsu_rdata_o": "00000000000000000000000000000000",
+            "lsu_rdata_valid_o": "0",
+            "lsu_resp_valid_o": "1",
+            "perf_load_o": "0",
+            "perf_store_o": "1",
+            "store_err_o": "1"
+          },
+          "time": 6
+        },
+        {
+          "diverging_outputs": [],
+          "gate_outputs": {
+            "addr_incr_req_o": "0",
+            "addr_last_o": "11111111111111111111111111111100",
+            "busy_o": "0",
+            "data_addr_o": "00000000000000000000000000000000",
+            "data_be_o": "1111",
+            "data_req_o": "1",
+            "data_wdata_o": "01100111101011111011111111111111",
+            "data_we_o": "0",
+            "load_err_o": "0",
+            "lsu_rdata_o": "00000000000000000000000000000000",
+            "lsu_rdata_valid_o": "0",
+            "lsu_resp_valid_o": "1",
+            "perf_load_o": "1",
+            "perf_store_o": "0",
+            "store_err_o": "1"
+          },
+          "gold_outputs": {
+            "addr_incr_req_o": "0",
+            "addr_last_o": "11111111111111111111111111111100",
+            "busy_o": "0",
+            "data_addr_o": "00000000000000000000000000000000",
+            "data_be_o": "1111",
+            "data_req_o": "1",
+            "data_wdata_o": "01100111101011111011111111111111",
+            "data_we_o": "0",
+            "load_err_o": "0",
+            "lsu_rdata_o": "00000000000000000000000000000000",
+            "lsu_rdata_valid_o": "0",
+            "lsu_resp_valid_o": "1",
+            "perf_load_o": "1",
+            "perf_store_o": "0",
+            "store_err_o": "1"
+          },
+          "time": 7
+        }
+      ],
+      "diverging_outputs": [],
+      "engine": "icarus",
+      "engine_version": "13.0",
+      "four_state": true,
+      "iverilog_binary": "<home>/.local/bin/iverilog",
+      "vvp_binary": "<home>/.local/bin/vvp"
+    },
+    "simulation_cross_check": null
+  },
+  "coverage": {
+    "equiv_cells": {
+      "proven": 191,
+      "total": 268,
+      "unproven": 77
+    },
+    "output_bits": {
+      "count": 142,
+      "ports": [
+        {
+          "name": "addr_incr_req_o",
+          "width": 1
+        },
+        {
+          "name": "addr_last_o",
+          "width": 32
+        },
+        {
+          "name": "busy_o",
+          "width": 1
+        },
+        {
+          "name": "data_addr_o",
+          "width": 32
+        },
+        {
+          "name": "data_be_o",
+          "width": 4
+        },
+        {
+          "name": "data_req_o",
+          "width": 1
+        },
+        {
+          "name": "data_wdata_o",
+          "width": 32
+        },
+        {
+          "name": "data_we_o",
+          "width": 1
+        },
+        {
+          "name": "load_err_o",
+          "width": 1
+        },
+        {
+          "name": "lsu_rdata_o",
+          "width": 32
+        },
+        {
+          "name": "lsu_rdata_valid_o",
+          "width": 1
+        },
+        {
+          "name": "lsu_resp_valid_o",
+          "width": 1
+        },
+        {
+          "name": "perf_load_o",
+          "width": 1
+        },
+        {
+          "name": "perf_store_o",
+          "width": 1
+        },
+        {
+          "name": "store_err_o",
+          "width": 1
+        }
+      ]
+    },
+    "registers": {
+      "compared": 1,
+      "gate": 68,
+      "gold": 10,
+      "names": [
+        "addr_last_q"
+      ]
+    }
+  },
+  "diagnostics": [
+    {
+      "code": "equiv_cutpoint_refinement",
+      "message": "stage 1 re-ran equiv_make 1x with 3 internal wire(s) blacklisted -- same-named gold/gate wires that could not be proven equivalent and so were dropped as cut points (no top-level port is ever dropped; see artifacts.stage1_blacklist_path for the exact list)",
+      "severity": "info"
+    },
+    {
+      "code": "equiv_transition_unsupported",
+      "message": "register-transition check unsupported: incomplete register map: 0 of 68 gold and 68 gate registers are paired by a shared stable RTL name (68 carry no stable name at all) -- not a mismatch verdict by itself; the bounded counterexample search (stage 2) decides",
+      "severity": "info"
+    },
+    {
+      "code": "counterexample_not_reproduced",
+      "message": "re-running the solver's counterexample trace through the flattened netlists via iverilog/vvp did not reproduce a diverging output on any replayed cycle -- treat this counterexample with suspicion",
+      "severity": "warning"
+    }
+  ],
+  "elapsed_s": 10.955,
+  "engine": "yosys-sequential",
+  "engine_version": "0.67+post",
+  "gate": {
+    "defines": {},
+    "liberty": "<scratch>/work/cells.lib",
+    "parameters": {},
+    "sources": [
+      "<home>/GitHub/.loom-step-tmp/asap7-riscv-core/247364-1798575756/t/asap7-equiv.xZvE18/work/cve2_load_store_unit/gate.v"
+    ],
+    "top": "cve2_load_store_unit"
+  },
+  "gold": {
+    "defines": {},
+    "liberty": null,
+    "parameters": {},
+    "sources": [
+      "<home>/GitHub/.loom-step-tmp/asap7-riscv-core/247364-1798575756/t/asap7-equiv.xZvE18/work/cve2_load_store_unit/gold.v"
+    ],
+    "top": "cve2_load_store_unit"
+  },
+  "induction_depth": 4,
+  "port_map": null,
+  "provenance": {
+    "deck": null,
+    "input": {
+      "aux_content_hash": "sha256:0f62a2a28198bc6dbe1dd0d4db564fcca38d290572f8770588a19a86d40ab2d4",
+      "content_hash": "sha256:de998bac85b294f5baea88cfd87ecf4b5ee4399bf4468b3ee00dc78da757b2c2",
+      "role": "source",
+      "source_hashes": {
+        "gate": [
+          {
+            "path": "<home>/GitHub/.loom-step-tmp/asap7-riscv-core/247364-1798575756/t/asap7-equiv.xZvE18/work/cve2_load_store_unit/gate.v",
+            "sha256": "02cdbaf0d06d9414daa549991bad6130750f33096d58c8d4141d25ba74e80868"
+          }
+        ],
+        "gold": [
+          {
+            "path": "<home>/GitHub/.loom-step-tmp/asap7-riscv-core/247364-1798575756/t/asap7-equiv.xZvE18/work/cve2_load_store_unit/gold.v",
+            "sha256": "442c836867cbab82ca113c008655a9fcef4775e7baffc2ad50640c774d7a28e4"
+          }
+        ]
+      }
+    },
+    "klayout_version": "0.30.14",
+    "klt_git_commit": "1b91a1d15f443eec46f0f42506c2b3ff4dcd9fcf",
+    "klt_reinstall_spec": "klayout-tools==0.10.15",
+    "klt_version": "0.10.15",
+    "pdk": null
+  },
+  "reset": {
+    "active_level": 0,
+    "input": "rst_ni"
+  },
+  "schema_version": 1,
+  "sim_backend": "iverilog",
+  "status": "inconclusive",
+  "timeout_s": 600,
+  "transition_check": {
+    "compared": null,
+    "elapsed_s": 1.684,
+    "hierarchy_separator_normalised": false,
+    "mapping": null,
+    "reason": "incomplete register map: 0 of 68 gold and 68 gate registers are paired by a shared stable RTL name (68 carry no stable name at all)",
+    "register_types": null,
+    "registers": null,
+    "status": "unsupported",
+    "violations": null
+  },
+  "yosys_binary": "<home>/.local/bin/yosys"
+}

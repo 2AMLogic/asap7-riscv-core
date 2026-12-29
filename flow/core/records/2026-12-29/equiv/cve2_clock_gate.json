@@ -1,0 +1,94 @@
+{
+  "artifacts": {
+    "attempt_dir": "<home>/GitHub/.loom-step-tmp/asap7-riscv-core/247364-1798575756/t/asap7-equiv.xZvE18/work/cve2_clock_gate/.klt/equiv/runs/run-oqgcdufc",
+    "log_path": "<home>/GitHub/.loom-step-tmp/asap7-riscv-core/247364-1798575756/t/asap7-equiv.xZvE18/work/cve2_clock_gate/.klt/equiv/equiv_seq_stage1.log",
+    "netlist_path": "<home>/GitHub/.loom-step-tmp/asap7-riscv-core/247364-1798575756/t/asap7-equiv.xZvE18/work/cve2_clock_gate/.klt/equiv/equiv_seq_netlist.v",
+    "script_path": "<home>/GitHub/.loom-step-tmp/asap7-riscv-core/247364-1798575756/t/asap7-equiv.xZvE18/work/cve2_clock_gate/.klt/equiv/equiv_seq_stage1.ys",
+    "stage1_blacklist_path": null,
+    "stage2_log_path": null,
+    "stage2_script_path": null,
+    "transition_log_path": null,
+    "transition_miter_path": null,
+    "transition_script_path": null
+  },
+  "counterexample": null,
+  "coverage": {
+    "equiv_cells": {
+      "proven": 2,
+      "total": 2,
+      "unproven": 0
+    },
+    "output_bits": {
+      "count": 1,
+      "ports": [
+        {
+          "name": "clk_o",
+          "width": 1
+        }
+      ]
+    },
+    "registers": {
+      "compared": 0,
+      "gate": 1,
+      "gold": 0,
+      "names": []
+    }
+  },
+  "diagnostics": [],
+  "elapsed_s": 0.802,
+  "engine": "yosys-sequential",
+  "engine_version": "0.67+post",
+  "gate": {
+    "defines": {},
+    "liberty": "<scratch>/work/cells.lib",
+    "parameters": {},
+    "sources": [
+      "<home>/GitHub/.loom-step-tmp/asap7-riscv-core/247364-1798575756/t/asap7-equiv.xZvE18/work/cve2_clock_gate/gate.v"
+    ],
+    "top": "cve2_clock_gate"
+  },
+  "gold": {
+    "defines": {},
+    "liberty": null,
+    "parameters": {},
+    "sources": [
+      "<home>/GitHub/.loom-step-tmp/asap7-riscv-core/247364-1798575756/t/asap7-equiv.xZvE18/work/cve2_clock_gate/gold.v"
+    ],
+    "top": "cve2_clock_gate"
+  },
+  "induction_depth": 4,
+  "port_map": null,
+  "provenance": {
+    "deck": null,
+    "input": {
+      "aux_content_hash": "sha256:0f62a2a28198bc6dbe1dd0d4db564fcca38d290572f8770588a19a86d40ab2d4",
+      "content_hash": "sha256:575df7a3fc1475a15168c85d513730fad0d11aefa3e3de3c6629cdad008c44cd",
+      "role": "source",
+      "source_hashes": {
+        "gate": [
+          {
+            "path": "<home>/GitHub/.loom-step-tmp/asap7-riscv-core/247364-1798575756/t/asap7-equiv.xZvE18/work/cve2_clock_gate/gate.v",
+            "sha256": "2c74621f15bcce961ac3f6a2ce7c55f6958e5284e6c8e3b6ce7c65df4fafc575"
+          }
+        ],
+        "gold": [
+          {
+            "path": "<home>/GitHub/.loom-step-tmp/asap7-riscv-core/247364-1798575756/t/asap7-equiv.xZvE18/work/cve2_clock_gate/gold.v",
+            "sha256": "442c836867cbab82ca113c008655a9fcef4775e7baffc2ad50640c774d7a28e4"
+          }
+        ]
+      }
+    },
+    "klayout_version": "0.30.14",
+    "klt_git_commit": "1b91a1d15f443eec46f0f42506c2b3ff4dcd9fcf",
+    "klt_reinstall_spec": "klayout-tools==0.10.15",
+    "klt_version": "0.10.15",
+    "pdk": null
+  },
+  "schema_version": 1,
+  "sim_backend": "iverilog",
+  "status": "equivalent",
+  "timeout_s": 600,
+  "transition_check": null,
+  "yosys_binary": "<home>/.local/bin/yosys"
+}

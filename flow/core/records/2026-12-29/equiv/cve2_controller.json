@@ -1,0 +1,211 @@
+{
+  "artifacts": {
+    "attempt_dir": "<home>/GitHub/.loom-step-tmp/asap7-riscv-core/247364-1798575756/t/asap7-equiv.xZvE18/work/cve2_controller/.klt/equiv/runs/run-uz0r7_6y",
+    "log_path": "<home>/GitHub/.loom-step-tmp/asap7-riscv-core/247364-1798575756/t/asap7-equiv.xZvE18/work/cve2_controller/.klt/equiv/equiv_seq_stage1.log",
+    "netlist_path": "<home>/GitHub/.loom-step-tmp/asap7-riscv-core/247364-1798575756/t/asap7-equiv.xZvE18/work/cve2_controller/.klt/equiv/equiv_seq_netlist.v",
+    "script_path": "<home>/GitHub/.loom-step-tmp/asap7-riscv-core/247364-1798575756/t/asap7-equiv.xZvE18/work/cve2_controller/.klt/equiv/equiv_seq_stage1.ys",
+    "stage1_blacklist_path": "<home>/GitHub/.loom-step-tmp/asap7-riscv-core/247364-1798575756/t/asap7-equiv.xZvE18/work/cve2_controller/.klt/equiv/equiv_seq_blacklist.txt",
+    "stage2_log_path": "<home>/GitHub/.loom-step-tmp/asap7-riscv-core/247364-1798575756/t/asap7-equiv.xZvE18/work/cve2_controller/.klt/equiv/equiv_seq_stage2.log",
+    "stage2_script_path": "<home>/GitHub/.loom-step-tmp/asap7-riscv-core/247364-1798575756/t/asap7-equiv.xZvE18/work/cve2_controller/.klt/equiv/equiv_seq_stage2.ys",
+    "transition_log_path": null,
+    "transition_miter_path": null,
+    "transition_script_path": null
+  },
+  "counterexample": null,
+  "coverage": {
+    "equiv_cells": {
+      "proven": 8,
+      "total": 68,
+      "unproven": 60
+    },
+    "output_bits": {
+      "count": 64,
+      "ports": [
+        {
+          "name": "controller_run_o",
+          "width": 1
+        },
+        {
+          "name": "csr_mtval_o",
+          "width": 32
+        },
+        {
+          "name": "csr_restore_dret_id_o",
+          "width": 1
+        },
+        {
+          "name": "csr_restore_mret_id_o",
+          "width": 1
+        },
+        {
+          "name": "csr_save_cause_o",
+          "width": 1
+        },
+        {
+          "name": "csr_save_id_o",
+          "width": 1
+        },
+        {
+          "name": "csr_save_if_o",
+          "width": 1
+        },
+        {
+          "name": "ctrl_busy_o",
+          "width": 1
+        },
+        {
+          "name": "debug_cause_o",
+          "width": 3
+        },
+        {
+          "name": "debug_csr_save_o",
+          "width": 1
+        },
+        {
+          "name": "debug_mode_o",
+          "width": 1
+        },
+        {
+          "name": "exc_cause_o",
+          "width": 7
+        },
+        {
+          "name": "exc_pc_mux_o",
+          "width": 2
+        },
+        {
+          "name": "flush_id_o",
+          "width": 1
+        },
+        {
+          "name": "id_in_ready_o",
+          "width": 1
+        },
+        {
+          "name": "instr_req_o",
+          "width": 1
+        },
+        {
+          "name": "instr_valid_clear_o",
+          "width": 1
+        },
+        {
+          "name": "nmi_mode_o",
+          "width": 1
+        },
+        {
+          "name": "pc_mux_o",
+          "width": 3
+        },
+        {
+          "name": "pc_set_o",
+          "width": 1
+        },
+        {
+          "name": "perf_jump_o",
+          "width": 1
+        },
+        {
+          "name": "perf_tbranch_o",
+          "width": 1
+        }
+      ]
+    },
+    "registers": {
+      "compared": 2,
+      "gate": 18,
+      "gold": 9,
+      "names": [
+        "debug_mode_q",
+        "nmi_mode_q"
+      ]
+    }
+  },
+  "diagnostics": [
+    {
+      "code": "equiv_cutpoint_refinement",
+      "message": "stage 1 re-ran equiv_make 1x with 7 internal wire(s) blacklisted -- same-named gold/gate wires that could not be proven equivalent and so were dropped as cut points (no top-level port is ever dropped; see artifacts.stage1_blacklist_path for the exact list)",
+      "severity": "info"
+    },
+    {
+      "code": "equiv_transition_unsupported",
+      "message": "register-transition check unsupported: incomplete register map: 0 of 12 gold and 18 gate registers are paired by a shared stable RTL name (18 carry no stable name at all); the gate has more registers than gold -- possible causes include synthesis merging an address register into an inferred ROM's read port (klt synthesize's request.synthesis.memory_nordff prevents this) and FSM re-encoding -- not a mismatch verdict by itself; the bounded counterexample search (stage 2) decides",
+      "severity": "info"
+    },
+    {
+      "code": "unproven_by_induction",
+      "message": "register-correspondence induction (equiv_induct) could not prove full equivalence within 4 induction cycles, and a bounded confirmation search (from the state request.reset produces) found no counterexample either -- treating as inconclusive rather than silently upgrading to 'equivalent'",
+      "severity": "warning"
+    }
+  ],
+  "elapsed_s": 8.086,
+  "engine": "yosys-sequential",
+  "engine_version": "0.67+post",
+  "gate": {
+    "defines": {},
+    "liberty": "<scratch>/work/cells.lib",
+    "parameters": {},
+    "sources": [
+      "<home>/GitHub/.loom-step-tmp/asap7-riscv-core/247364-1798575756/t/asap7-equiv.xZvE18/work/cve2_controller/gate.v"
+    ],
+    "top": "cve2_controller"
+  },
+  "gold": {
+    "defines": {},
+    "liberty": null,
+    "parameters": {},
+    "sources": [
+      "<home>/GitHub/.loom-step-tmp/asap7-riscv-core/247364-1798575756/t/asap7-equiv.xZvE18/work/cve2_controller/gold.v"
+    ],
+    "top": "cve2_controller"
+  },
+  "induction_depth": 4,
+  "port_map": null,
+  "provenance": {
+    "deck": null,
+    "input": {
+      "aux_content_hash": "sha256:0f62a2a28198bc6dbe1dd0d4db564fcca38d290572f8770588a19a86d40ab2d4",
+      "content_hash": "sha256:823b91f33e4016e3a16ddf98d61ad900debbd866ec8c6d9aa976d346b117b7d9",
+      "role": "source",
+      "source_hashes": {
+        "gate": [
+          {
+            "path": "<home>/GitHub/.loom-step-tmp/asap7-riscv-core/247364-1798575756/t/asap7-equiv.xZvE18/work/cve2_controller/gate.v",
+            "sha256": "d403e62042f8633c853fc987e30af8adca50a048139b9d3f0cfe409da46bb700"
+          }
+        ],
+        "gold": [
+          {
+            "path": "<home>/GitHub/.loom-step-tmp/asap7-riscv-core/247364-1798575756/t/asap7-equiv.xZvE18/work/cve2_controller/gold.v",
+            "sha256": "442c836867cbab82ca113c008655a9fcef4775e7baffc2ad50640c774d7a28e4"
+          }
+        ]
+      }
+    },
+    "klayout_version": "0.30.14",
+    "klt_git_commit": "1b91a1d15f443eec46f0f42506c2b3ff4dcd9fcf",
+    "klt_reinstall_spec": "klayout-tools==0.10.15",
+    "klt_version": "0.10.15",
+    "pdk": null
+  },
+  "reset": {
+    "active_level": 0,
+    "input": "rst_ni"
+  },
+  "schema_version": 1,
+  "sim_backend": "iverilog",
+  "status": "inconclusive",
+  "timeout_s": 600,
+  "transition_check": {
+    "compared": null,
+    "elapsed_s": 1.368,
+    "hierarchy_separator_normalised": false,
+    "mapping": null,
+    "reason": "incomplete register map: 0 of 12 gold and 18 gate registers are paired by a shared stable RTL name (18 carry no stable name at all); the gate has more registers than gold -- possible causes include synthesis merging an address register into an inferred ROM's read port (klt synthesize's request.synthesis.memory_nordff prevents this) and FSM re-encoding",
+    "register_types": null,
+    "registers": null,
+    "status": "unsupported",
+    "violations": null
+  },
+  "yosys_binary": "<home>/.local/bin/yosys"
+}

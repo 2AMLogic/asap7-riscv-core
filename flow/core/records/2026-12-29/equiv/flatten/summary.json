@@ -1,0 +1,35 @@
+{
+  "converted_verilog_sha256": "442c836867cbab82ca113c008655a9fcef4775e7baffc2ad50640c774d7a28e4",
+  "exit_status": 3,
+  "method": "klt equiv, engine yosys-sequential, per module: RTL (sv2v-converted, unmodified) as gold, the netlist module's own text (module header renamed) plus the cell Liberty as gate",
+  "modules": {
+    "cve2_alu": {
+      "reason": "netlist has 0 module boundaries for cve2_alu (need exactly 1)",
+      "verdict": "inconclusive"
+    },
+    "cve2_clock_gate": {
+      "reason": "netlist has 0 module boundaries for cve2_clock_gate (need exactly 1)",
+      "verdict": "inconclusive"
+    },
+    "cve2_controller": {
+      "reason": "netlist has 0 module boundaries for cve2_controller (need exactly 1)",
+      "verdict": "inconclusive"
+    },
+    "cve2_decoder": {
+      "reason": "netlist has 0 module boundaries for cve2_decoder (need exactly 1)",
+      "verdict": "inconclusive"
+    },
+    "cve2_load_store_unit": {
+      "reason": "netlist has 0 module boundaries for cve2_load_store_unit (need exactly 1)",
+      "verdict": "inconclusive"
+    },
+    "cve2_register_file_ff": {
+      "reason": "netlist has 0 module boundaries for cve2_register_file_ff (need exactly 1)",
+      "verdict": "inconclusive"
+    }
+  },
+  "netlist_sha256": "e05f834ea62bf889c3d023e31c9dc4445db8f865cb990f7650dc57df1f9ae86b",
+  "predicted": true,
+  "problem": "no requested module boundary in the netlist (1 module(s) in it); per-module proof is not possible",
+  "recorded_converted_verilog_sha256": "442c836867cbab82ca113c008655a9fcef4775e7baffc2ad50640c774d7a28e4"
+}
