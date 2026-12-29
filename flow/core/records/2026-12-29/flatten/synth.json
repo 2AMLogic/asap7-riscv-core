@@ -1,0 +1,321 @@
+{
+  "area_um2": 2692.67814,
+  "core_flow": {
+    "note": "Synthesis structure comparison (issue #458); predicted PDK. Any timing field is ABC's pre-layout, wire-less estimate, not STA.",
+    "predicted": true,
+    "request": {
+      "constraints": {
+        "clock_period_ns": 1.0
+      },
+      "engine": "yosys",
+      "hdl_toplevel": "cve2_rv32imc_wrapper",
+      "latch_map": {
+        "negative": {
+          "cell": "DLLx1_ASAP7_75t_R",
+          "data": "D",
+          "enable": "CLK",
+          "q": "Q"
+        }
+      },
+      "pdk": {
+        "cell_library": "asap7sc7p5t_28_R",
+        "corner": "SS"
+      },
+      "schema": "klt.synthesize.request/1",
+      "sources": [
+        "cve2_rv32imc_wrapper.v"
+      ]
+    },
+    "variant": "flatten"
+  },
+  "flatten": {
+    "command": "flow/core/synth.sh <asap7-checkout> --variant flatten",
+    "modules_in_netlist": 1,
+    "outside_klt_synthesize": "yosys -s <klt run script>, `synth -top <top>` replaced by `synth -top <top> -flatten`",
+    "unmodified_replay_reproduces_klt_netlist": true
+  },
+  "instance_count": 30750,
+  "instance_counts_by_type": {
+    "$scopeinfo": 46,
+    "A2O1A1Ixp33_ASAP7_75t_R": 392,
+    "A2O1A1O1Ixp25_ASAP7_75t_R": 28,
+    "AND2x2_ASAP7_75t_R": 133,
+    "AND3x1_ASAP7_75t_R": 105,
+    "AND4x1_ASAP7_75t_R": 18,
+    "AND5x1_ASAP7_75t_R": 10,
+    "AO211x2_ASAP7_75t_R": 1,
+    "AO21x1_ASAP7_75t_R": 269,
+    "AO221x1_ASAP7_75t_R": 7,
+    "AO222x2_ASAP7_75t_R": 4,
+    "AO22x1_ASAP7_75t_R": 12,
+    "AO32x1_ASAP7_75t_R": 12,
+    "AOI211xp5_ASAP7_75t_R": 460,
+    "AOI21xp33_ASAP7_75t_R": 1346,
+    "AOI221xp5_ASAP7_75t_R": 118,
+    "AOI222xp33_ASAP7_75t_R": 27,
+    "AOI22xp33_ASAP7_75t_R": 131,
+    "AOI311xp33_ASAP7_75t_R": 41,
+    "AOI31xp33_ASAP7_75t_R": 80,
+    "AOI321xp33_ASAP7_75t_R": 3,
+    "AOI32xp33_ASAP7_75t_R": 13,
+    "DFFASRHQNx1_ASAP7_75t_R": 2384,
+    "DLLx1_ASAP7_75t_R": 1,
+    "INVx1_ASAP7_75t_R": 750,
+    "MAJIxp5_ASAP7_75t_R": 177,
+    "MAJx2_ASAP7_75t_R": 42,
+    "NAND2xp33_ASAP7_75t_R": 2392,
+    "NAND3xp33_ASAP7_75t_R": 149,
+    "NAND4xp25_ASAP7_75t_R": 50,
+    "NAND5xp2_ASAP7_75t_R": 13,
+    "NOR2xp33_ASAP7_75t_R": 1279,
+    "NOR3xp33_ASAP7_75t_R": 558,
+    "NOR4xp25_ASAP7_75t_R": 160,
+    "NOR5xp2_ASAP7_75t_R": 26,
+    "O2A1O1Ixp33_ASAP7_75t_R": 314,
+    "OA211x2_ASAP7_75t_R": 69,
+    "OA21x2_ASAP7_75t_R": 237,
+    "OA221x2_ASAP7_75t_R": 1,
+    "OA222x2_ASAP7_75t_R": 49,
+    "OA22x2_ASAP7_75t_R": 20,
+    "OAI211xp5_ASAP7_75t_R": 371,
+    "OAI21xp33_ASAP7_75t_R": 2477,
+    "OAI221xp5_ASAP7_75t_R": 409,
+    "OAI222xp33_ASAP7_75t_R": 134,
+    "OAI22xp33_ASAP7_75t_R": 554,
+    "OAI311xp33_ASAP7_75t_R": 48,
+    "OAI31xp33_ASAP7_75t_R": 207,
+    "OAI321xp33_ASAP7_75t_R": 3,
+    "OAI32xp33_ASAP7_75t_R": 28,
+    "OAI33xp33_ASAP7_75t_R": 2,
+    "OR2x2_ASAP7_75t_R": 197,
+    "OR3x1_ASAP7_75t_R": 154,
+    "OR4x1_ASAP7_75t_R": 56,
+    "OR5x1_ASAP7_75t_R": 9,
+    "TIEHIx1_ASAP7_75t_R": 2477,
+    "TIELOx1_ASAP7_75t_R": 10584,
+    "XNOR2xp5_ASAP7_75t_R": 695,
+    "XOR2xp5_ASAP7_75t_R": 418
+  },
+  "klt_hierarchical_response": {
+    "abc_constr": {
+      "driving_cell": null,
+      "load_ff": null,
+      "source": null
+    },
+    "area_um2": 2694.9672,
+    "arithmetic": null,
+    "baseline": null,
+    "blackbox_modules": [],
+    "cell_exclusions": {
+      "effective": [],
+      "engine_supports_dont_use": null,
+      "library_defaults": [],
+      "mode": "additive",
+      "requested": [],
+      "validated": null
+    },
+    "cells_without_area": [],
+    "clock_targets": {
+      "clocks": [],
+      "delay_target_basis": "clock_period_ns",
+      "delay_target_ps": 1000,
+      "per_clock_enforced": false
+    },
+    "defines": {},
+    "engine": "yosys",
+    "engine_version": "0.67+post",
+    "equivalence": null,
+    "hdl_toplevel": "cve2_rv32imc_wrapper",
+    "instance_count": 29785,
+    "instance_counts_by_type": {
+      "A2O1A1Ixp33_ASAP7_75t_R": 579,
+      "A2O1A1O1Ixp25_ASAP7_75t_R": 58,
+      "AND2x2_ASAP7_75t_R": 267,
+      "AND3x1_ASAP7_75t_R": 150,
+      "AND4x1_ASAP7_75t_R": 65,
+      "AND5x1_ASAP7_75t_R": 18,
+      "AO21x1_ASAP7_75t_R": 302,
+      "AO221x1_ASAP7_75t_R": 10,
+      "AO222x2_ASAP7_75t_R": 27,
+      "AO22x1_ASAP7_75t_R": 50,
+      "AO32x1_ASAP7_75t_R": 35,
+      "AOI211xp5_ASAP7_75t_R": 275,
+      "AOI21xp33_ASAP7_75t_R": 1442,
+      "AOI221xp5_ASAP7_75t_R": 147,
+      "AOI222xp33_ASAP7_75t_R": 136,
+      "AOI22xp33_ASAP7_75t_R": 884,
+      "AOI311xp33_ASAP7_75t_R": 27,
+      "AOI31xp33_ASAP7_75t_R": 139,
+      "AOI321xp33_ASAP7_75t_R": 2,
+      "AOI32xp33_ASAP7_75t_R": 23,
+      "AOI33xp33_ASAP7_75t_R": 2,
+      "DFFASRHQNx1_ASAP7_75t_R": 2423,
+      "DLLx1_ASAP7_75t_R": 1,
+      "HB1xp67_ASAP7_75t_R": 3,
+      "INVx1_ASAP7_75t_R": 2142,
+      "MAJIxp5_ASAP7_75t_R": 161,
+      "MAJx2_ASAP7_75t_R": 23,
+      "NAND2xp33_ASAP7_75t_R": 2842,
+      "NAND3xp33_ASAP7_75t_R": 298,
+      "NAND4xp25_ASAP7_75t_R": 84,
+      "NAND5xp2_ASAP7_75t_R": 54,
+      "NOR2xp33_ASAP7_75t_R": 1329,
+      "NOR3xp33_ASAP7_75t_R": 265,
+      "NOR4xp25_ASAP7_75t_R": 90,
+      "NOR5xp2_ASAP7_75t_R": 63,
+      "O2A1O1Ixp33_ASAP7_75t_R": 425,
+      "OA211x2_ASAP7_75t_R": 19,
+      "OA21x2_ASAP7_75t_R": 128,
+      "OA222x2_ASAP7_75t_R": 5,
+      "OA22x2_ASAP7_75t_R": 17,
+      "OA31x2_ASAP7_75t_R": 1,
+      "OAI211xp5_ASAP7_75t_R": 393,
+      "OAI21xp33_ASAP7_75t_R": 3097,
+      "OAI221xp5_ASAP7_75t_R": 348,
+      "OAI222xp33_ASAP7_75t_R": 1,
+      "OAI22xp33_ASAP7_75t_R": 132,
+      "OAI311xp33_ASAP7_75t_R": 13,
+      "OAI31xp33_ASAP7_75t_R": 90,
+      "OAI321xp33_ASAP7_75t_R": 2,
+      "OAI32xp33_ASAP7_75t_R": 47,
+      "OAI33xp33_ASAP7_75t_R": 2,
+      "OR2x2_ASAP7_75t_R": 168,
+      "OR3x1_ASAP7_75t_R": 66,
+      "OR4x1_ASAP7_75t_R": 29,
+      "OR5x1_ASAP7_75t_R": 72,
+      "TIEHIx1_ASAP7_75t_R": 2497,
+      "TIELOx1_ASAP7_75t_R": 6847,
+      "XNOR2xp5_ASAP7_75t_R": 706,
+      "XOR2xp5_ASAP7_75t_R": 264
+    },
+    "latch_map": {
+      "mapped": {
+        "negative": {
+          "cell": "DLLx1_ASAP7_75t_R",
+          "data": "D",
+          "enable": "CLK",
+          "q": "Q"
+        }
+      },
+      "techmap_path": {
+        "path": null,
+        "scope": "external"
+      },
+      "validated": true
+    },
+    "leakage_by_type_nw": null,
+    "leakage_power_nw": null,
+    "macro_instance_count": 0,
+    "macro_instance_counts_by_type": {},
+    "macros": [],
+    "memory_mapping": {
+      "modules": [
+        {
+          "elaborated_memories": 1,
+          "elaborated_memory_bits": 32,
+          "final_memories": 0,
+          "module": "$paramod$2806d0a77015858ba718eaa88cae9d86203633c6\\cve2_decoder",
+          "pre_lowering_memories": 0,
+          "status": "optimized_away"
+        },
+        {
+          "elaborated_memories": 1,
+          "elaborated_memory_bits": 64,
+          "final_memories": 0,
+          "module": "$paramod\\cve2_alu\\RV32B=s32'00000000000000000000000000000000",
+          "pre_lowering_memories": 1,
+          "status": "lowered_to_logic"
+        }
+      ],
+      "reason": null,
+      "script_path": {
+        "path": null,
+        "scope": "external"
+      },
+      "status": "mixed"
+    },
+    "netlist_path": {
+      "path": null,
+      "scope": "external"
+    },
+    "netlist_sha256": "e05f834ea62bf889c3d023e31c9dc4445db8f865cb990f7650dc57df1f9ae86b",
+    "netlist_sha256_as_emitted_by_klt": "126ea30db50456f07f7c138490167bcc3334c760dd15b4a6f53ae56233822793",
+    "netlist_sha256_banner_normalised": "bd9075c3b47269ab56eace26f40a0bdab349ef17d9d0e111b48ca2fdc5fc7fe7",
+    "parameters": {},
+    "provenance": {
+      "deck": {
+        "content_hash": "sha256:cf540ef4cd2ac6a3e91167127f755b9bb0c32f4d2e3f3e0d736ea24512cfbb56",
+        "name": "asap7sc7p5t_28_R__SS",
+        "released": false
+      },
+      "defines": {},
+      "input": {
+        "content_hash": "sha256:442c836867cbab82ca113c008655a9fcef4775e7baffc2ad50640c774d7a28e4",
+        "role": "source"
+      },
+      "klayout_version": "0.30.14",
+      "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+      "klt_reinstall_spec": "klayout-tools==0.10.0",
+      "klt_version": "0.10.0",
+      "parameters": {},
+      "pdk": {
+        "install": null,
+        "name": "asap7",
+        "source": "--pdk-root flag",
+        "store_layout": "flat",
+        "version": null
+      }
+    },
+    "restructuring": null,
+    "run_id": "run-24ecbfd53a604c5cab1406ba49cecb92",
+    "run_script_path": {
+      "path": null,
+      "scope": "external"
+    },
+    "schema_version": 2,
+    "script_path": {
+      "path": null,
+      "scope": "external"
+    },
+    "sequential_area_um2": 918.51084,
+    "sta": null,
+    "sta_unavailable_reason": "the optional klt_statime_native extension is not installed (it is not shipped with the published klayout-tools package), so no gate-level static timing analysis was attempted -- from a repo checkout, run `uv sync --group statime` (or `maturin develop --release` inside native/statime/) and re-run to populate `sta`; from an installed package, `klt sta` with a `verilog` request gives a netlist-level timing estimate (needs OpenSTA)",
+    "status": "ok",
+    "structural": {
+      "comb_loops": 0,
+      "expected_latches": 0,
+      "has_critical": false,
+      "latches": 0,
+      "multi_driven": 0,
+      "unexpected_latches": 0
+    },
+    "timing": null,
+    "warnings": {
+      "by_category": {
+        "latch_inferred": 1,
+        "other": 8,
+        "unsupported_cell_library": 1
+      },
+      "representatives": [
+        {
+          "category": "latch_inferred",
+          "count": 1,
+          "text": "Latch inferred for signal `\\cve2_clock_gate.\\clk_en' from process `\\cve2_clock_gate.$proc$<scratch>/work/cve2_rv32imc_wrapper.v:900$80': $auto$proc_dlatch.cc:547:proc_dlatch$9881"
+        },
+        {
+          "category": "other",
+          "count": 8,
+          "text": "Replacing memory \\pmp_addr_rdata with list of registers. See <scratch>/work/cve2_rv32imc_wrapper.v:2433"
+        },
+        {
+          "category": "unsupported_cell_library",
+          "count": 1,
+          "text": "cell_library 'asap7sc7p5t_28_R' has no verified mapping for: ABC -constr (driving cell/output load), load-driven sizing/buffering and ABC timing (timing is null). These capabilities were skipped."
+        }
+      ],
+      "total": 10
+    }
+  },
+  "netlist_sha256": "e05f834ea62bf889c3d023e31c9dc4445db8f865cb990f7650dc57df1f9ae86b",
+  "predicted": true
+}

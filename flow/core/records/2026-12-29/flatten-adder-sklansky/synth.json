@@ -1,0 +1,389 @@
+{
+  "area_um2": 2695.22964,
+  "core_flow": {
+    "note": "Synthesis structure comparison (issue #458); predicted PDK. Any timing field is ABC's pre-layout, wire-less estimate, not STA.",
+    "predicted": true,
+    "request": {
+      "arithmetic": {
+        "adders": "sklansky"
+      },
+      "constraints": {
+        "clock_period_ns": 1.0
+      },
+      "engine": "yosys",
+      "hdl_toplevel": "cve2_rv32imc_wrapper",
+      "latch_map": {
+        "negative": {
+          "cell": "DLLx1_ASAP7_75t_R",
+          "data": "D",
+          "enable": "CLK",
+          "q": "Q"
+        }
+      },
+      "pdk": {
+        "cell_library": "asap7sc7p5t_28_R",
+        "corner": "SS"
+      },
+      "schema": "klt.synthesize.request/1",
+      "sources": [
+        "cve2_rv32imc_wrapper.v"
+      ]
+    },
+    "variant": "flatten-adder-sklansky"
+  },
+  "flatten": {
+    "command": "flow/core/synth.sh <asap7-checkout> --variant flatten-adder-sklansky",
+    "modules_in_netlist": 1,
+    "outside_klt_synthesize": "yosys -s <klt run script>, `synth -top <top>` replaced by `synth -top <top> -flatten`",
+    "unmodified_replay_reproduces_klt_netlist": true
+  },
+  "instance_count": 31012,
+  "instance_counts_by_type": {
+    "$scopeinfo": 46,
+    "A2O1A1Ixp33_ASAP7_75t_R": 355,
+    "A2O1A1O1Ixp25_ASAP7_75t_R": 19,
+    "AND2x2_ASAP7_75t_R": 125,
+    "AND3x1_ASAP7_75t_R": 60,
+    "AND4x1_ASAP7_75t_R": 25,
+    "AND5x1_ASAP7_75t_R": 4,
+    "AO21x1_ASAP7_75t_R": 226,
+    "AO221x1_ASAP7_75t_R": 4,
+    "AO222x2_ASAP7_75t_R": 1,
+    "AO22x1_ASAP7_75t_R": 12,
+    "AO32x1_ASAP7_75t_R": 8,
+    "AOI211xp5_ASAP7_75t_R": 566,
+    "AOI21xp33_ASAP7_75t_R": 1903,
+    "AOI221xp5_ASAP7_75t_R": 143,
+    "AOI222xp33_ASAP7_75t_R": 27,
+    "AOI22xp33_ASAP7_75t_R": 116,
+    "AOI311xp33_ASAP7_75t_R": 31,
+    "AOI31xp33_ASAP7_75t_R": 75,
+    "AOI321xp33_ASAP7_75t_R": 9,
+    "AOI32xp33_ASAP7_75t_R": 27,
+    "AOI33xp33_ASAP7_75t_R": 2,
+    "DFFASRHQNx1_ASAP7_75t_R": 2384,
+    "DLLx1_ASAP7_75t_R": 1,
+    "INVx1_ASAP7_75t_R": 827,
+    "MAJIxp5_ASAP7_75t_R": 129,
+    "MAJx2_ASAP7_75t_R": 32,
+    "NAND2xp33_ASAP7_75t_R": 2037,
+    "NAND3xp33_ASAP7_75t_R": 225,
+    "NAND4xp25_ASAP7_75t_R": 48,
+    "NAND5xp2_ASAP7_75t_R": 19,
+    "NOR2xp33_ASAP7_75t_R": 1848,
+    "NOR3xp33_ASAP7_75t_R": 548,
+    "NOR4xp25_ASAP7_75t_R": 201,
+    "NOR5xp2_ASAP7_75t_R": 34,
+    "O2A1O1Ixp33_ASAP7_75t_R": 343,
+    "OA211x2_ASAP7_75t_R": 50,
+    "OA21x2_ASAP7_75t_R": 250,
+    "OA222x2_ASAP7_75t_R": 56,
+    "OA22x2_ASAP7_75t_R": 15,
+    "OAI211xp5_ASAP7_75t_R": 339,
+    "OAI21xp33_ASAP7_75t_R": 1945,
+    "OAI221xp5_ASAP7_75t_R": 372,
+    "OAI222xp33_ASAP7_75t_R": 69,
+    "OAI22xp33_ASAP7_75t_R": 640,
+    "OAI311xp33_ASAP7_75t_R": 41,
+    "OAI31xp33_ASAP7_75t_R": 209,
+    "OAI321xp33_ASAP7_75t_R": 2,
+    "OAI32xp33_ASAP7_75t_R": 38,
+    "OAI33xp33_ASAP7_75t_R": 1,
+    "OR2x2_ASAP7_75t_R": 179,
+    "OR3x1_ASAP7_75t_R": 188,
+    "OR4x1_ASAP7_75t_R": 43,
+    "OR5x1_ASAP7_75t_R": 11,
+    "TIEHIx1_ASAP7_75t_R": 2477,
+    "TIELOx1_ASAP7_75t_R": 10587,
+    "XNOR2xp5_ASAP7_75t_R": 655,
+    "XOR2xp5_ASAP7_75t_R": 385
+  },
+  "klt_hierarchical_response": {
+    "abc_constr": {
+      "driving_cell": null,
+      "load_ff": null,
+      "source": null
+    },
+    "area_um2": 2944.88298,
+    "arithmetic": {
+      "adder_widths": [
+        31,
+        32,
+        34,
+        35,
+        40,
+        64
+      ],
+      "candidates": [
+        {
+          "adder_equivalence": [
+            {
+              "detail": null,
+              "status": "equivalent",
+              "width": 31
+            },
+            {
+              "detail": null,
+              "status": "equivalent",
+              "width": 32
+            },
+            {
+              "detail": null,
+              "status": "equivalent",
+              "width": 34
+            },
+            {
+              "detail": null,
+              "status": "equivalent",
+              "width": 35
+            },
+            {
+              "detail": null,
+              "status": "equivalent",
+              "width": 40
+            },
+            {
+              "detail": null,
+              "status": "equivalent",
+              "width": 64
+            }
+          ],
+          "architecture": "sklansky",
+          "disqualified_reason": null,
+          "logic_levels": 6,
+          "max_fanout": 32,
+          "measured": null,
+          "prefix_cells": 615
+        }
+      ],
+      "min_width": 8,
+      "mode": "explicit",
+      "reason": null,
+      "requested": "sklansky",
+      "selected_architecture": "sklansky",
+      "selected_measured": {
+        "area_um2": 2944.88298,
+        "delay_ns": null,
+        "delay_source": null,
+        "instance_count": 32970,
+        "meets_constraint": null
+      },
+      "status": "ok",
+      "target_period_ns": 1.0
+    },
+    "baseline": null,
+    "blackbox_modules": [],
+    "cell_exclusions": {
+      "effective": [],
+      "engine_supports_dont_use": null,
+      "library_defaults": [],
+      "mode": "additive",
+      "requested": [],
+      "validated": null
+    },
+    "cells_without_area": [],
+    "clock_targets": {
+      "clocks": [],
+      "delay_target_basis": "clock_period_ns",
+      "delay_target_ps": 1000,
+      "per_clock_enforced": false
+    },
+    "defines": {},
+    "engine": "yosys",
+    "engine_version": "0.67+post",
+    "equivalence": null,
+    "hdl_toplevel": "cve2_rv32imc_wrapper",
+    "instance_count": 32970,
+    "instance_counts_by_type": {
+      "A2O1A1Ixp33_ASAP7_75t_R": 614,
+      "A2O1A1O1Ixp25_ASAP7_75t_R": 235,
+      "AND2x2_ASAP7_75t_R": 477,
+      "AND3x1_ASAP7_75t_R": 144,
+      "AND4x1_ASAP7_75t_R": 68,
+      "AND5x1_ASAP7_75t_R": 12,
+      "AO211x2_ASAP7_75t_R": 1,
+      "AO21x1_ASAP7_75t_R": 323,
+      "AO221x1_ASAP7_75t_R": 8,
+      "AO222x2_ASAP7_75t_R": 27,
+      "AO22x1_ASAP7_75t_R": 63,
+      "AO31x2_ASAP7_75t_R": 1,
+      "AO32x1_ASAP7_75t_R": 31,
+      "AO33x2_ASAP7_75t_R": 1,
+      "AOI211xp5_ASAP7_75t_R": 606,
+      "AOI21xp33_ASAP7_75t_R": 1273,
+      "AOI221xp5_ASAP7_75t_R": 146,
+      "AOI222xp33_ASAP7_75t_R": 136,
+      "AOI22xp33_ASAP7_75t_R": 1219,
+      "AOI311xp33_ASAP7_75t_R": 34,
+      "AOI31xp33_ASAP7_75t_R": 168,
+      "AOI321xp33_ASAP7_75t_R": 8,
+      "AOI32xp33_ASAP7_75t_R": 13,
+      "AOI33xp33_ASAP7_75t_R": 1,
+      "DFFASRHQNx1_ASAP7_75t_R": 2423,
+      "DLLx1_ASAP7_75t_R": 1,
+      "HB1xp67_ASAP7_75t_R": 1,
+      "INVx1_ASAP7_75t_R": 2356,
+      "MAJIxp5_ASAP7_75t_R": 199,
+      "MAJx2_ASAP7_75t_R": 53,
+      "NAND2xp33_ASAP7_75t_R": 3570,
+      "NAND3xp33_ASAP7_75t_R": 233,
+      "NAND4xp25_ASAP7_75t_R": 77,
+      "NAND5xp2_ASAP7_75t_R": 28,
+      "NOR2xp33_ASAP7_75t_R": 1799,
+      "NOR3xp33_ASAP7_75t_R": 222,
+      "NOR4xp25_ASAP7_75t_R": 82,
+      "NOR5xp2_ASAP7_75t_R": 29,
+      "O2A1O1Ixp33_ASAP7_75t_R": 474,
+      "OA211x2_ASAP7_75t_R": 22,
+      "OA21x2_ASAP7_75t_R": 80,
+      "OA222x2_ASAP7_75t_R": 7,
+      "OA22x2_ASAP7_75t_R": 27,
+      "OAI211xp5_ASAP7_75t_R": 350,
+      "OAI21xp33_ASAP7_75t_R": 2835,
+      "OAI221xp5_ASAP7_75t_R": 185,
+      "OAI222xp33_ASAP7_75t_R": 1,
+      "OAI22xp33_ASAP7_75t_R": 95,
+      "OAI311xp33_ASAP7_75t_R": 41,
+      "OAI31xp33_ASAP7_75t_R": 187,
+      "OAI321xp33_ASAP7_75t_R": 2,
+      "OAI32xp33_ASAP7_75t_R": 36,
+      "OR2x2_ASAP7_75t_R": 222,
+      "OR3x1_ASAP7_75t_R": 47,
+      "OR4x1_ASAP7_75t_R": 32,
+      "OR5x1_ASAP7_75t_R": 4,
+      "TIEHIx1_ASAP7_75t_R": 2510,
+      "TIELOx1_ASAP7_75t_R": 7470,
+      "XNOR2xp5_ASAP7_75t_R": 1108,
+      "XOR2xp5_ASAP7_75t_R": 553
+    },
+    "latch_map": {
+      "mapped": {
+        "negative": {
+          "cell": "DLLx1_ASAP7_75t_R",
+          "data": "D",
+          "enable": "CLK",
+          "q": "Q"
+        }
+      },
+      "techmap_path": {
+        "path": null,
+        "scope": "external"
+      },
+      "validated": true
+    },
+    "leakage_by_type_nw": null,
+    "leakage_power_nw": null,
+    "macro_instance_count": 0,
+    "macro_instance_counts_by_type": {},
+    "macros": [],
+    "memory_mapping": {
+      "modules": [
+        {
+          "elaborated_memories": 1,
+          "elaborated_memory_bits": 32,
+          "final_memories": 0,
+          "module": "$paramod$2806d0a77015858ba718eaa88cae9d86203633c6\\cve2_decoder",
+          "pre_lowering_memories": 0,
+          "status": "optimized_away"
+        },
+        {
+          "elaborated_memories": 1,
+          "elaborated_memory_bits": 64,
+          "final_memories": 0,
+          "module": "$paramod\\cve2_alu\\RV32B=s32'00000000000000000000000000000000",
+          "pre_lowering_memories": 1,
+          "status": "lowered_to_logic"
+        }
+      ],
+      "reason": null,
+      "script_path": {
+        "path": null,
+        "scope": "external"
+      },
+      "status": "mixed"
+    },
+    "netlist_path": {
+      "path": null,
+      "scope": "external"
+    },
+    "netlist_sha256": "59f1d486c3697458c741fd4759b55c85db44732ed66b70e4fb3b180928f531f6",
+    "netlist_sha256_as_emitted_by_klt": "9a0668a5167d479b6f5c5ac93f9f90caa8b9ceddea2e787add26903af150a4c4",
+    "netlist_sha256_banner_normalised": "8e78a1ba969a1d1b5b49383db0bcacd31ee1c65c19cd91e141a155132fd65c22",
+    "parameters": {},
+    "provenance": {
+      "deck": {
+        "content_hash": "sha256:cf540ef4cd2ac6a3e91167127f755b9bb0c32f4d2e3f3e0d736ea24512cfbb56",
+        "name": "asap7sc7p5t_28_R__SS",
+        "released": false
+      },
+      "defines": {},
+      "input": {
+        "content_hash": "sha256:442c836867cbab82ca113c008655a9fcef4775e7baffc2ad50640c774d7a28e4",
+        "role": "source"
+      },
+      "klayout_version": "0.30.14",
+      "klt_git_commit": "9152898a2cde84ba0ec2d95b1053ba3274053108",
+      "klt_reinstall_spec": "klayout-tools==0.10.0",
+      "klt_version": "0.10.0",
+      "parameters": {},
+      "pdk": {
+        "install": null,
+        "name": "asap7",
+        "source": "--pdk-root flag",
+        "store_layout": "flat",
+        "version": null
+      }
+    },
+    "restructuring": null,
+    "run_id": "run-e71fd9eb433644d6b8ccbd20d9633159",
+    "run_script_path": {
+      "path": null,
+      "scope": "external"
+    },
+    "schema_version": 2,
+    "script_path": {
+      "path": null,
+      "scope": "external"
+    },
+    "sequential_area_um2": 918.51084,
+    "sta": null,
+    "sta_unavailable_reason": "the optional klt_statime_native extension is not installed (it is not shipped with the published klayout-tools package), so no gate-level static timing analysis was attempted -- from a repo checkout, run `uv sync --group statime` (or `maturin develop --release` inside native/statime/) and re-run to populate `sta`; from an installed package, `klt sta` with a `verilog` request gives a netlist-level timing estimate (needs OpenSTA)",
+    "status": "ok",
+    "structural": {
+      "comb_loops": 0,
+      "expected_latches": 0,
+      "has_critical": false,
+      "latches": 0,
+      "multi_driven": 0,
+      "unexpected_latches": 0
+    },
+    "timing": null,
+    "warnings": {
+      "by_category": {
+        "latch_inferred": 1,
+        "other": 8,
+        "unsupported_cell_library": 1
+      },
+      "representatives": [
+        {
+          "category": "latch_inferred",
+          "count": 1,
+          "text": "Latch inferred for signal `\\cve2_clock_gate.\\clk_en' from process `\\cve2_clock_gate.$proc$<scratch>/work/cve2_rv32imc_wrapper.v:900$80': $auto$proc_dlatch.cc:547:proc_dlatch$9881"
+        },
+        {
+          "category": "other",
+          "count": 8,
+          "text": "Replacing memory \\pmp_addr_rdata with list of registers. See <scratch>/work/cve2_rv32imc_wrapper.v:2433"
+        },
+        {
+          "category": "unsupported_cell_library",
+          "count": 1,
+          "text": "cell_library 'asap7sc7p5t_28_R' has no verified mapping for: ABC -constr (driving cell/output load), load-driven sizing/buffering and ABC timing (timing is null). These capabilities were skipped."
+        }
+      ],
+      "total": 10
+    }
+  },
+  "netlist_sha256": "59f1d486c3697458c741fd4759b55c85db44732ed66b70e4fb3b180928f531f6",
+  "predicted": true
+}
