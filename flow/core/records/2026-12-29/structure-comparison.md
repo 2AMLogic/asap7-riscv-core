@@ -10,7 +10,7 @@ is claimed.
 **Change the netlist for the next route to `flatten/netlist.v`.** Against the
 baseline it improves predicted SS setup WNS by 0.348 ns (-1.554 to -1.206 ns
 at 1.0 ns, -0.554 to -0.206 ns at 2.0 ns) and SS setup TNS by 20 % at 1.0 ns
-and 68 % at 2.0 ns. Cell area is 0.1 % smaller, instances 3.2 % more,
+and 68 % at 2.0 ns. Cell area is 0.1 % smaller, instances 3.1 % more,
 estimated wirelength 1.5 % shorter.
 
 - **Neither target is met.** SS setup still fails at 1.0 ns and at 2.0 ns.
@@ -36,13 +36,13 @@ worst-path cell count excludes the launching flip-flop.
 | netlist | SS 1.0 WNS | SS 1.0 TNS | SS 2.0 WNS | SS 2.0 TNS | TT 1.0 WNS | TT 1.0 TNS | TT 2.0 WNS | TT 2.0 TNS | cells | area (um2) | worst path (SS, 1.0 ns) |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|---|
 | baseline | -1.554 | -2815.2 | -0.554 | -668.3 | -0.694 | -1103.1 | 0.306 | 0.0 | 29785 | 2695.0 | 57 cells: if_stage → decoder → alu → id_stage → controller → core → fetch_fifo → rv32imc_wrapper → fetch_fifo |
-| `flatten` | -1.206 | -2259.6 | -0.206 | -211.9 | -0.455 | -749.8 | 0.545 | 0.0 | 30750 | 2692.7 | 44 cells, `_47700_/QN` to `_48039_/D` (flat names) |
+| `flatten` | -1.206 | -2259.6 | -0.206 | -211.9 | -0.455 | -749.8 | 0.545 | 0.0 | 30704 | 2692.7 | 44 cells, `_47700_/QN` to `_48039_/D` (flat names) |
 | `adder-kogge-stone` | -1.567 | -2823.4 | -0.567 | -686.5 | -0.697 | -1087.0 | 0.303 | 0.0 | 33778 | 3007.2 | 54 cells: if_stage → core → register_file_ff → multdiv_fast → klt_add_kogge_stone_35 → multdiv_fast → ex_block → id_stage → wb → register_file_ff |
 | `adder-sklansky` | -1.574 | -2906.6 | -0.574 | -742.5 | -0.699 | -1145.4 | 0.301 | 0.0 | 32970 | 2944.9 | 59 cells: if_stage → decoder → alu → klt_add_sklansky_34 → alu → id_stage → controller → core → fetch_fifo → rv32imc_wrapper → fetch_fifo |
 | `adder-han-carlson` | -1.575 | -2896.6 | -0.575 | -733.4 | -0.702 | -1144.0 | 0.298 | 0.0 | 33171 | 2959.5 | 57 cells: if_stage → register_file_ff → multdiv_fast → klt_add_han_carlson_35 → multdiv_fast → ex_block → id_stage → wb → register_file_ff |
-| `flatten-adder-kogge-stone` | -1.375 | -2400.0 | -0.375 | -343.5 | -0.572 | -846.0 | 0.428 | 0.0 | 30756 | 2683.6 | 51 cells, `_47842_/QN` to `_46802_/D` (flat names) |
-| `flatten-adder-sklansky` | -1.403 | -2451.0 | -0.403 | -401.9 | -0.591 | -878.3 | 0.409 | 0.0 | 31012 | 2695.2 | 50 cells, `_48279_/QN` to `_46932_/D` (flat names) |
-| `flatten-adder-han-carlson` | -1.472 | -2590.9 | -0.472 | -513.4 | -0.631 | -963.0 | 0.369 | 0.0 | 30798 | 2694.1 | 49 cells, `_48030_/QN` to `_47062_/D` (flat names) |
+| `flatten-adder-kogge-stone` | -1.375 | -2400.0 | -0.375 | -343.5 | -0.572 | -846.0 | 0.428 | 0.0 | 30710 | 2683.6 | 51 cells, `_47842_/QN` to `_46802_/D` (flat names) |
+| `flatten-adder-sklansky` | -1.403 | -2451.0 | -0.403 | -401.9 | -0.591 | -878.3 | 0.409 | 0.0 | 30966 | 2695.2 | 50 cells, `_48279_/QN` to `_46932_/D` (flat names) |
+| `flatten-adder-han-carlson` | -1.472 | -2590.9 | -0.472 | -513.4 | -0.631 | -963.0 | 0.369 | 0.0 | 30752 | 2694.1 | 49 cells, `_48030_/QN` to `_47062_/D` (flat names) |
 
 | netlist | flip-flops | SS 1.0 neg. endpoints / timed | SS 2.0 neg. endpoints | die area (um2) | utilisation (%) | est. wirelength (um) | clock skew (ns) |
 |---|--:|--:|--:|--:|--:|--:|--:|
@@ -109,9 +109,10 @@ each `tool-versions.txt`.
   `synth -top <top>` changed to `synth -top <top> -flatten`, and applies klt's
   netlist post-processing. It first replays the script unmodified and refuses
   to continue unless that reproduces klt's netlist (banner line aside). Each
-  flattened netlist has exactly one `module`. In their `synth.json`, the
-  top-level area and counts describe the flattened netlist;
-  `klt_hierarchical_response` describes the netlist that was not kept.
+  flattened netlist has exactly one `module`. Yosys reads back the emitted
+  Verilog to measure the area and cell counts in `synth.json`.
+  `klt_hierarchical_response` retains klt's original hierarchical metrics and
+  netlist hash.
 - For `flatten-adder-*`, `response.arithmetic` is that of the klt run whose
   script was replayed; the replay reads the same generated adder sources.
 - The flattened netlists have 39 fewer flip-flops (2384 against 2423), so

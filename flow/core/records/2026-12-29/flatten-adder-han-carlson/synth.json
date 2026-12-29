@@ -37,9 +37,8 @@
     "outside_klt_synthesize": "yosys -s <klt run script>, `synth -top <top>` replaced by `synth -top <top> -flatten`",
     "unmodified_replay_reproduces_klt_netlist": true
   },
-  "instance_count": 30798,
+  "instance_count": 30752,
   "instance_counts_by_type": {
-    "$scopeinfo": 46,
     "A2O1A1Ixp33_ASAP7_75t_R": 453,
     "A2O1A1O1Ixp25_ASAP7_75t_R": 18,
     "AND2x2_ASAP7_75t_R": 103,
@@ -306,8 +305,7 @@
       "path": null,
       "scope": "external"
     },
-    "netlist_sha256": "bfeedc85e7683b8b323b8990f5326c578728297b17ff89487941c83fe631d515",
-    "netlist_sha256_as_emitted_by_klt": "73fb291d9deb5d47549d4b2aa9a90eb882eee19740bf46b33b3ecac8210b9050",
+    "netlist_sha256": "73fb291d9deb5d47549d4b2aa9a90eb882eee19740bf46b33b3ecac8210b9050",
     "netlist_sha256_banner_normalised": "97d81d92b60f580e56e098321e3936c8f92651868a7fa2fca40c677349624090",
     "parameters": {},
     "provenance": {

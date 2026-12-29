@@ -25,9 +25,8 @@
 #
 # Structure experiment (issue #458), same --variant mechanics:
 #   adder-<arch>           adds request.arithmetic.adders = <arch> (kogge-stone,
-#                          sklansky or han-carlson); klt proves each generated
-#                          adder, and the run is refused unless
-#                          response.arithmetic says <arch> was substituted.
+#                          sklansky or han-carlson). Requires klt to select
+#                          <arch> and prove equivalence at each reported width.
 #   flatten                `klt synthesize` has no request field for flattening
 #   flatten-adder-<arch>   (klayout-tools), so after it has run, the run script
 #                          it wrote is replayed by yosys twice: unmodified, which
@@ -157,14 +156,23 @@ python3 -I "$REPO/flow/record_lib.py" usable "$SCRATCH/synth.out" \
 NETLIST="$(synth_netlist "$W" "$TOP")"
 [[ -n "$NETLIST" ]] || die "klt synthesize produced no ${TOP}_synth.v" 1
 if [[ -n "$ADDER" ]]; then
-  python3 -I - "$SCRATCH/synth.out" "$ADDER" <<'PY' || die "response.arithmetic does not show that $ADDER was substituted" 1
+  python3 -I - "$SCRATCH/synth.out" "$ADDER" <<'ADDER_PROOF' || die "response.arithmetic lacks complete equivalence proofs for $ADDER" 1
 import json, sys
-a = json.load(open(sys.argv[1])).get("arithmetic") or {}
-ok = (a.get("status") == "ok" and a.get("selected_architecture") == sys.argv[2]
-      and a.get("adder_widths")
-      and all(not c.get("disqualified_reason") for c in a.get("candidates", [])))
-sys.exit(0 if ok else 1)
-PY
+
+response, architecture = sys.argv[1:]
+arithmetic = json.load(open(response)).get("arithmetic") or {}
+widths = set(arithmetic.get("adder_widths") or [])
+selected = [c for c in arithmetic.get("candidates") or []
+            if c.get("architecture") == architecture]
+if (arithmetic.get("status") != "ok"
+        or arithmetic.get("selected_architecture") != architecture
+        or not widths or len(selected) != 1 or selected[0].get("disqualified_reason")):
+    sys.exit(1)
+
+proofs = selected[0].get("adder_equivalence") or []
+equivalent = {p["width"] for p in proofs if p.get("status") == "equivalent"}
+sys.exit(0 if equivalent == widths and len(proofs) == len(equivalent) else 1)
+ADDER_PROOF
 fi
 
 # ---- 5b. flattened replay (see the header) ------------------------------------
@@ -221,41 +229,51 @@ if [[ $CHECK == 1 ]]; then
   exit 1
 fi
 
-cp "$NETLIST" "$OUT/netlist.v"
-
 FLAT_STATS=""
-[[ $FLATTEN == 0 ]] || FLAT_STATS="$SCRATCH/replay_flatten/stats.json"
+if [[ $FLATTEN == 1 ]]; then
+  # Measure the Verilog that will be archived. The in-memory replay includes
+  # Yosys $scopeinfo cells that write_verilog omits.
+  FLAT_STATS="$SCRATCH/netlist-stats.json"
+  yosys -Q -T -q -p "read_verilog \"$NETLIST\"; tee -o \"$FLAT_STATS\" stat -json -top $TOP -liberty \"$PDK/lib/${CELL_LIB}_$CORNER.lib\""
+fi
+
+cp "$NETLIST" "$OUT/netlist.v"
 
 # The record is assembled here and redacted and written by record_write
 # (flow/lib.sh -> flow/record_lib.py), the one path to flow/*/records/.
-python3 -I - "$SCRATCH/synth.out" "$(sha "$NETLIST")" "$W/synth.req.json" "$VARIANT" "$FLAT_STATS" <<'PY' | record_write "$OUT/synth.json" --scratch "$SCRATCH" --asap7 "$ASAP7" --repo "$REPO" --home "$HOME"
+python3 -I - "$SCRATCH/synth.out" "$(sha "$NETLIST")" "$W/synth.req.json" "$VARIANT" "$FLAT_STATS" <<'SYNTH_RECORD' | record_write "$OUT/synth.json" --scratch "$SCRATCH" --asap7 "$ASAP7" --repo "$REPO" --home "$HOME"
 import json, sys
-src, netlist_sha, request, variant, flat_stats = sys.argv[1:6]
-d = json.load(open(src))
-d["netlist_sha256_as_emitted_by_klt"] = d.get("netlist_sha256")
-d["netlist_sha256"] = netlist_sha
-d["core_flow"] = {"note": "Synthesis of the RV32IMC wrapper around unmodified CVE2; predicted PDK, no timing claimed.", "predicted": True}
+
+src, netlist_sha, request, variant, flat_stats = sys.argv[1:]
+response = json.load(open(src))
+core_flow = {"note": "Synthesis of the RV32IMC wrapper around unmodified CVE2; predicted PDK, no timing claimed.", "predicted": True}
 if variant:
     issue = "ABC constraint comparison (issue #454)" if variant.startswith("abc-") else "Synthesis structure comparison (issue #458)"
-    d["core_flow"] = {
+    core_flow = {
         "note": issue + "; predicted PDK. Any timing field is ABC's pre-layout, wire-less estimate, not STA.",
         "predicted": True, "variant": variant, "request": json.load(open(request))}
 if flat_stats:
-    # Everything else in the response describes klt's hierarchical netlist.
+    # Keep the hierarchical response, including its original netlist hash.
     stats = json.load(open(flat_stats))["design"]
-    d = {"core_flow": d["core_flow"], "predicted": True,
-         "netlist_sha256": netlist_sha,
-         "area_um2": stats["area"], "instance_count": stats["num_cells"],
-         "instance_counts_by_type": stats["num_cells_by_type"],
-         "flatten": {
-             "outside_klt_synthesize": "yosys -s <klt run script>, `synth -top <top>` replaced by `synth -top <top> -flatten`",
-             "command": "flow/core/synth.sh <asap7-checkout> --variant " + variant,
-             "unmodified_replay_reproduces_klt_netlist": True,
-             "modules_in_netlist": 1},
-         "klt_hierarchical_response": d}
-    del d["klt_hierarchical_response"]["core_flow"]
-print(json.dumps(d))
-PY
+    record = {
+        "core_flow": core_flow, "predicted": True,
+        "netlist_sha256": netlist_sha,
+        "area_um2": stats["area"], "instance_count": stats["num_cells"],
+        "instance_counts_by_type": stats["num_cells_by_type"],
+        "flatten": {
+            "outside_klt_synthesize": "yosys -s <klt run script>, `synth -top <top>` replaced by `synth -top <top> -flatten`",
+            "command": "flow/core/synth.sh <asap7-checkout> --variant " + variant,
+            "unmodified_replay_reproduces_klt_netlist": True,
+            "modules_in_netlist": 1},
+        "klt_hierarchical_response": response,
+    }
+else:
+    response["netlist_sha256_as_emitted_by_klt"] = response.get("netlist_sha256")
+    response["netlist_sha256"] = netlist_sha
+    response["core_flow"] = core_flow
+    record = response
+print(json.dumps(record))
+SYNTH_RECORD
 
 # One `klt version` ask, the spelling the shared provenance rows record (see
 # flow/lib.sh); klt has already run successfully by this point, so this only
