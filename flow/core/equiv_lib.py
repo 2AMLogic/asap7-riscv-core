@@ -11,6 +11,7 @@ usage: equiv_lib.py --netlist <v> --gold <converted.v> --liberty <lib>
 Writes <out>/<module>.json (the klt equiv report) and <out>/summary.json.
 Exit: 0 every requested module equivalent; 1 a counterexample; 3 inconclusive
 (missing module boundary, hash mismatch, timeout, tool error, unsupported).
+--raw-liberty is diagnostic: every verdict is inconclusive, so it never exits 0.
 """
 import argparse
 import hashlib
@@ -266,8 +267,8 @@ def main(argv):
         else:
             rc, report, request, elapsed = prove(base, args.gold, text, elaborated[name], args)
             v = verdict(rc, report)
-            if not models_ok:
-                v = "inconclusive"  # --raw-liberty: the report is kept, the verdict is not trusted
+            if args.raw_liberty:
+                v = "inconclusive"  # diagnostic only: the report is kept, the verdict is never a pass
             coverage = report.get("coverage") or {}
             summary["modules"][base] = {
                 "verdict": v,
