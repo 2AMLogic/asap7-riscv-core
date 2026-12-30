@@ -66,13 +66,14 @@ Library: `asap7sc7p5t_28/LIB/NLDM/`, groups AO, OA, INVBUF, SEQ, SIMPLE
 |---|---|---|---|---|
 | **SS — slow** | setup; **the 1 GHz target is evaluated here (predicted)** | `asap7sc7p5t_AO_RVT_SS_nldm_211120.lib`, `…OA_RVT_SS_nldm_211120.lib`, `…INVBUF_RVT_SS_nldm_220122.lib`, `…SEQ_RVT_SS_nldm_220123.lib`, `…SIMPLE_RVT_SS_nldm_211120.lib` | 0.63 | 100 |
 | TT — typical | reference | same groups, `TT` | 0.7 | 25 |
-| FF — fast | hold | same groups, `FF` | 0.77 | 0 |
+| FF — fast | hold | same groups, `FF`; SIMPLE is the `_250407` file below | 0.77 | 0 |
 
-**FF is provisional:** `asap7sc7p5t_SIMPLE_RVT_FF_nldm_211120.lib` carries a
-0.7 V / 25 °C header, unlike the other FF files, so a mixed FF set is not a
-consistent corner. Hold sign-off is deferred. **Owner:** STA issue author.
-**Trigger:** the SIMPLE FF tables are shown to be characterised at 0.77 V /
-0 °C (or a corrected file is pinned). SS and TT are ratified.
+**FF SIMPLE file ([decision 0024](decisions/0024-simple-ff-corrected-liberty.md),
+proposed 2026-12-30):** the pinned `asap7sc7p5t_SIMPLE_RVT_FF_nldm_211120.lib` carries a
+0.7 V / 25 °C header and is not used. FF takes the corrected
+`asap7sc7p5t_SIMPLE_RVT_FF_nldm_250407.lib` (0.77 V / 0 °C) from
+`asap7sc7p5t_28@66eaebcda32195db3777da9ba3389fbe509cba76`, so hold is graded at all three
+corners. Every other file stays at the pin.
 
 Timing results are labelled "predicted" and name the corner files.
 
