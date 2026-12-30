@@ -1,0 +1,40 @@
+# Tool and input versions for flow/core/sta.sh (predictive PDK; nothing here is fabricated)
+klt:          klt 0.10.0  (klayout-tools==0.10.0)
+yosys:        Yosys 0.67+post (git sha1 b8e7da6f40ae8f552c116bf6c359b07c6533e159, Release, GNU /usr/bin/c++ 13.3.0)
+python:       Python 3.12.3
+uv:           uvx 0.13.5 (x86_64-unknown-linux-gnu)
+py7zr:        1.1.5
+asap7:        d24f8b857ff74cf5b21ab18a7e1b11a3954c449b
+asap7sc7p5t_28: f970bd3c3292b79ae4d022a3ec80533534614066
+openroad:     26Q3-1510-g6cb3f2b704
+asap7_pdk_r1p7: 58d72c9d291e186a77468586ab0c43d8a21eda6a
+command:      flow/core/sta.sh <asap7-checkout> <export-dir>
+input_rev:    cd808679a9b642efa9e4e1519d8c2f86ffc55d6d
+export_record: flow/core/records/2026-12-29/route-export.json
+input_cve2_rv32imc_wrapper.def: sha256:b3708a676478e8c051766b53165e883d10120fda5f193f8f1f43f571fd10efff
+input_cve2_rv32imc_wrapper.v: sha256:287fada4fa5e665bb209999cf677b2cce052eaa7bc425ded26701a1703ffdf13
+input_cve2_rv32imc_wrapper.spef: sha256:cbd4665767b974584e1575e999821e3970a730f0dce76034c8075e7c1980fd4a
+parasitics:   OpenRCX (openroad extract_parasitics), one rule set for all corners
+rcx_rules:    https://raw.githubusercontent.com/The-OpenROAD-Project/OpenROAD-flow-scripts/11aa833a11488c3a540a1d8eb4caa23fd22df703/flow/platforms/asap7/rcx_patterns.rules sha256:32a117e5e866d3de1406e8f18d65b6f1857781f156638941a4769e25ef5252cc
+simple_ff_templates: delay_template_7x7 and power_template_7x7 renamed *_simple_ff before the merge
+simple_ff_fix: asap7sc7p5t_28@66eaebcda32195db3777da9ba3389fbe509cba76:LIB/NLDM/asap7sc7p5t_SIMPLE_RVT_FF_nldm_250407.lib.7z sha256:4a4c857f91b0fbb5efc96158c8377aa1cdc40edb387899b0dfe97ffb9db519fc
+tech_lef:     sha256:830a032810b054d0dc24601c3f57c86073469e6c9cfb0314b2c82eb335b021d2
+cell_lef:     sha256:43b68456f51949b5aeb7295b7ab8444e8c36d25c600e9bc6c3ee9d9aeb13ca0b
+liberty asap7sc7p5t_AO_RVT_FF_nldm_211120.lib: sha256:e6a397c74d65b9e4f30128663e588bcf1192f680c3e86d01da34a328041d85b3
+liberty asap7sc7p5t_AO_RVT_SS_nldm_211120.lib: sha256:55584f8ac4910eefdbaf0183b021681cd87b3b9d62a62d6f802a601e79002df9
+liberty asap7sc7p5t_AO_RVT_TT_nldm_211120.lib: sha256:b1ece108c0a2acd8d01c05cee6daee2834425037b1d9aad625d6f1dd640f1940
+liberty asap7sc7p5t_INVBUF_RVT_FF_nldm_220122.lib: sha256:806848fed619856aa96f4965a2e6cc3d5a3b9bb39494bbdad5abd0cc6219ea26
+liberty asap7sc7p5t_INVBUF_RVT_SS_nldm_220122.lib: sha256:971247fdbb98c969300444c440ce5a5f3bc64a17c402e2025cf09c87908e97c0
+liberty asap7sc7p5t_INVBUF_RVT_TT_nldm_220122.lib: sha256:a4ceb32e418e1aac8667e28fbd8e9e46baf520180be4db075598a4d7c681a56e
+liberty asap7sc7p5t_OA_RVT_FF_nldm_211120.lib: sha256:13b59dfb321f154bc36f1b95b3942907176b01a0a951cac34a9dcd9c30a91a60
+liberty asap7sc7p5t_OA_RVT_SS_nldm_211120.lib: sha256:bf962aaa931b8bfeb8133719db6f6da0dde86fb373dd03629bf492f33f75c649
+liberty asap7sc7p5t_OA_RVT_TT_nldm_211120.lib: sha256:6529c6c72465cd133dfbfb03952327ab2774bb6aa4be866d78fd7bc6c58c9f6f
+liberty asap7sc7p5t_SEQ_RVT_FF_nldm_220123.lib: sha256:d9b6e75c8720cdd450cff15178528502cc8df34c5ab6b0ffb53fc99d664b5302
+liberty asap7sc7p5t_SEQ_RVT_SS_nldm_220123.lib: sha256:c6a6d9ad22bfb1bc9cf1c4ac66d09ce575ca18648ce4e50597d92174bc290d78
+liberty asap7sc7p5t_SEQ_RVT_TT_nldm_220123.lib: sha256:57a0b403485b99ebd676942af4673ac086b86c7c75fbdc3e5c0038501dd22ba3
+liberty asap7sc7p5t_SIMPLE_RVT_FF_nldm_250407.lib: sha256:bc4453b21bc002ed5d562575ad624879f9255704d4ff5f821fd2485caacb7262
+liberty asap7sc7p5t_SIMPLE_RVT_SS_nldm_211120.lib: sha256:29f2d9c5153299a3907df523633bb84fda8f291d90b3b0058d22ed5d67e719ee
+liberty asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib: sha256:fa92e6ab1481810602811b1eea54bc016a341f11fb5188d7512c026599adf038
+liberty_merged_SS: sha256:cf540ef4cd2ac6a3e91167127f755b9bb0c32f4d2e3f3e0d736ea24512cfbb56
+liberty_merged_TT: sha256:e1dbe3c71a0399d0daa4534087f61cee0e9965341ad4a0c1e74da85030e43ecb
+liberty_merged_FF: sha256:67039d8f9b259d7c4552c0f05d82cbc664641280e8363e6d355710b5ead1f5e4

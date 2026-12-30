@@ -89,8 +89,9 @@ done
 
 # ---- parasitics: OpenRCX on the routed DEF ------------------------------------
 fetch_checked "$RCX_URL" "$SCRATCH/rcx_patterns.rules" "$RCX_SHA" || exit 1
+TLEF=("$R/libs/$CELL_LIB/techlef/"*.tlef)
 cat >"$SCRATCH/extract.tcl" <<TCL
-read_lef $R/libs/$CELL_LIB/techlef/${CELL_LIB}__nom.tlef
+read_lef ${TLEF[0]}
 read_lef $R/libs/$CELL_LIB/lef/$CELL_LIB.lef
 read_def $SCRATCH/$TOP.def
 define_process_corner -ext_model_index 0 X
@@ -101,6 +102,9 @@ TCL
 ( cd "$SCRATCH" && openroad -no_splash -exit extract.tcl ) >"$SCRATCH/extract.log" 2>&1 \
   || { tail -30 "$SCRATCH/extract.log" >&2; die "parasitic extraction failed" 1; }
 [[ -s "$SCRATCH/$TOP.spef" ]] || { tail -30 "$SCRATCH/extract.log" >&2; die "no SPEF written" 1; }
+
+# OpenRCX stamps the run time; pin it so the SPEF digest reproduces.
+sed -i 's/^\*DATE .*/*DATE "not recorded"/' "$SCRATCH/$TOP.spef"
 
 # ---- one klt sta request per period, the same DEF and SPEF at three corners ---
 STAGE="$SCRATCH/record"; mkdir -p "$STAGE"
@@ -130,6 +134,7 @@ V_OPENROAD="$(openroad_version)" || exit 1
   echo "asap7_pdk_r1p7: $PIN_PDK"
   echo "command:      flow/core/sta.sh <asap7-checkout> <export-dir>"
   echo "input_rev:    $(git -C "$REPO" rev-parse HEAD)"
+  echo "sta_script:   sha256:$(sha "$REPO/flow/core/sta.sh")"
   echo "export_record: $EXPORT_RECORD"
   for f in "$TOP.def" "$TOP.v" "$TOP.spef"; do echo "input_$f: sha256:$(sha "$SCRATCH/$f")"; done
   echo "parasitics:   OpenRCX (openroad extract_parasitics), one rule set for all corners"
