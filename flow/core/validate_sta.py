@@ -18,6 +18,28 @@ def check(field, got, expected):
         raise ValueError(f"{field}: got {got!r}, expected {expected!r}")
 
 
+def check_constraint_echoes(constraints, report):
+    # klt echoes scalar uncertainty on both sides, and null for any
+    # unspecified side of an applied uncertainty or derate.
+    uncertainty = constraints.get("clock_uncertainty_ns")
+    if not isinstance(uncertainty, dict):
+        uncertainty = {"setup_ns": uncertainty, "hold_ns": uncertainty}
+    derate = constraints.get("timing_derate") or {}
+    settings = {
+        "clock_uncertainty": {key: uncertainty.get(key) for key in ("setup_ns", "hold_ns")},
+        "clock_transition": {"ns": constraints.get("clock_transition_ns")},
+        "timing_derate": {key: derate.get(key) for key in ("early", "late")},
+    }
+    for field, values in settings.items():
+        applied = any(value is not None for value in values.values())
+        expected = {"applied": True, **values} if applied else {"applied": False}
+        echo = report[field]
+        check(field, echo, expected)
+        # In Python, boolean values compare equal to the numbers 0 and 1.
+        if echo["applied"] is not applied or any(type(echo.get(key)) is bool for key in values):
+            raise ValueError(f"{field}: invalid constraint echo {echo!r}")
+
+
 def validate(request_path, report_path, pdk_root):
     request = json.loads(request_path.read_text())
     report = json.loads(report_path.read_text())
@@ -34,6 +56,7 @@ def validate(request_path, report_path, pdk_root):
         raise ValueError("clock period must be a number")
     check("clock period", clock["period_ns"], constraints["clock_period_ns"])
     check("clock groups", targets["clock_groups"], [])
+    check_constraint_echoes(constraints, report)
     check("DEF", report["provenance"]["input"]["content_hash"], content_hash(inputs / request["def"]))
     check("SPEF", report["spef_content_hash"], content_hash(inputs / request["spef"]))
 

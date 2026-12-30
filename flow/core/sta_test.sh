@@ -15,6 +15,23 @@ RECORD=flow/core/records/2026-12-29/route-export.json
 RESULT="$FX/flow/core/records/fixture/sta"
 mkdir -p "$FX/flow/core" "$FX/spec" "$EXPORT" "$W/tmp with spaces" "$FX/$(dirname "$RECORD")"
 init_asap7_fixture
+CELLS="$FA/asap7sc7p5t_28"; PDK="$FA/asap7_pdk_r1p7"
+SEQ=LIB/NLDM/asap7sc7p5t_SEQ_RVT
+TECH_LEF=techlef_misc/asap7_tech_1x_201209.lef
+CELL_LEF=LEF/asap7sc7p5t_28_R_1x_220121a.lef
+MAP=cdslib/asap7_TechLib_10/asap7_fromAPR.layermap
+mkdir -p "$CELLS"/{LIB/NLDM,LEF,GDS,techlef_misc} "$PDK/$(dirname "$MAP")"
+for c in SS TT FF; do printf '%s deck\n' "$c" >"${CELLS}/${SEQ}_${c}_nldm_stub.lib.7z"; done
+printf 'pinned cell LEF\n' >"$CELLS/$CELL_LEF"
+printf 'pinned tech LEF\n' >"$CELLS/$TECH_LEF"
+touch "$CELLS/GDS/asap7sc7p5t_28_R_220121a.gds" "$PDK/$MAP.target"
+ln -s "${MAP##*/}.target" "$PDK/$MAP"
+for sub in "$CELLS" "$PDK"; do
+  git -C "$sub" add -A
+  git -C "$sub" -c user.name=test -c user.email=t@t commit -qm 'pin PDK inputs'
+done
+SHA_CELLS="$(git -C "$CELLS" rev-parse HEAD)"
+SHA_PDK="$(git -C "$PDK" rev-parse HEAD)"
 mkdir -p "$BIN"
 printf '%s\n' '#!/bin/sh' 'echo "Yosys fixture"' >"$BIN/yosys"
 cp "$REPO"/flow/{lib.sh,record_lib.py} "$FX/flow/"
@@ -55,13 +72,12 @@ sed -i -e "s/^FF_FIX_REV=.*/FF_FIX_REV=$FF_REV/" -e "s/^FF_FIX_SHA=.*/FF_FIX_SHA
 cat >>"$FX/flow/lib.sh" <<'STUB'
 build_liberty_overlay() {
   mkdir -p "$2/lib/7z"
-  for corner in SS TT FF; do echo "$corner deck" >"$2/lib/${3}_$corner.lib"; done
+  local corner
+  for corner in SS TT FF; do
+    cat "$1/asap7sc7p5t_28/LIB/NLDM/asap7sc7p5t_SEQ_RVT_${corner}_nldm_stub.lib.7z" >"$2/lib/${3}_$corner.lib"
+  done
   touch "$2/lib/7z/asap7sc7p5t_SIMPLE_RVT_FF_nldm_old.lib"
-}
-stage_physical_overlay() {
-  mkdir -p "$2/libs/$3/techlef" "$2/libs/$3/lef"
-  TECH_SRC="$2/libs/$3/techlef/stub.tlef"; CELL_LEF_SRC="$2/libs/$3/lef/$3.lef"
-  touch "$TECH_SRC" "$CELL_LEF_SRC"
+  printf '{"assets":{"libs_ref":"libs"}}\n' >"$2/klt-pdk.json"
 }
 STUB
 cat >"$BIN/uvx" <<'STUB'
@@ -111,6 +127,8 @@ clock = req["constraints"]
 report = {"status": "ok", "hdl_toplevel": req["hdl_toplevel"], "geometry_source": "routed",
           "clock_mode": "propagated", "clock_targets": {"clock_groups": [], "clocks": [
               {"port": clock["clock_port"], "period_ns": clock["clock_period_ns"]}]},
+          "clock_uncertainty": {"applied": False}, "clock_transition": {"applied": False},
+          "timing_derate": {"applied": False},
           "provenance": {"input": {"content_hash": digest(req["def"])}},
           "spef_content_hash": digest(req["spef"]),
           "corners": [{"corner": c, "worst_slack_ns": -1.0, "deck": {
@@ -143,6 +161,12 @@ elif fault == "spef":
     report["spef_content_hash"] = "wrong"
 elif fault == "deck":
     report["corners"][0]["deck"]["content_hash"] = report["corners"][1]["deck"]["content_hash"]
+elif fault == "clock_uncertainty":
+    report["clock_uncertainty"] = {"applied": True, "setup_ns": None, "hold_ns": 0.1}
+elif fault == "clock_transition":
+    report["clock_transition"] = {"applied": True, "ns": 0.05}
+elif fault == "timing_derate":
+    report["timing_derate"] = {"applied": True, "early": None, "late": 1.05}
 elif fault == "compete":
     dest = Path(os.environ["RESULT"]) / "sta-2ns.json"
     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -178,6 +202,29 @@ for fault in replay clock corners def spef deck; do
   expect_refusal "$W/log" 1 "$fault response refused" "$fault diagnosed" "invalid STA report" FAULT="$fault" run
   ok_if "$fault publishes nothing" test ! -e "$RESULT"
 done
+for field in clock_uncertainty clock_transition timing_derate; do
+  expect_refusal "$W/log" 1 "$field response refused" "$field mismatch diagnosed" \
+    "invalid STA report.*$field:" FAULT="$field" run
+  ok_if "$field mismatch publishes nothing" test ! -e "$RESULT"
+done
+
+# HEAD is still pinned. Modified checkout files must have no effect on the
+# actual TT deck, the extraction LEFs or the revision recorded for those inputs.
+TT_ARCHIVE="${SEQ}_TT_nldm_stub.lib.7z"
+printf 'changed delay tables\n' >"$CELLS/$TT_ARCHIVE"
+printf 'changed technology LEF\n' >"$CELLS/$TECH_LEF"
+printf 'changed cell LEF\n' >"$CELLS/$CELL_LEF"
+sed -i "s/$SHA_CELLS/$FF_REV/" "$FX/spec/pdk-bringup.md"
+expect_run "$W/log" 0 "STA runs from the Git pins with a dirty PDK checkout" STA_TEST_DATE=dirty-pdk run
+dirty_record="$FX/flow/core/records/dirty-pdk/sta/tool-versions.txt"
+for entry in "liberty_merged_TT:$TT_ARCHIVE" "tech_lef:$TECH_LEF" "cell_lef:$CELL_LEF"; do
+  pin_hash="$(git -C "$CELLS" cat-file blob "$SHA_CELLS:${entry#*:}" | sha256sum | cut -d' ' -f1)"
+  ok_if "${entry%%:*} records the pinned bytes" grep -Eq "^${entry%%:*}:[[:space:]]+sha256:$pin_hash$" "$dirty_record"
+done
+eq "PDK checkout keeps the local TT modification" 'changed delay tables' "$(cat "$CELLS/$TT_ARCHIVE")"
+eq "PDK checkout keeps its HEAD" "$SHA_CELLS" "$(git -C "$CELLS" rev-parse HEAD)"
+git -C "$FX" restore spec/pdk-bringup.md
+
 expect_run "$W/log" 1 "collision after preflight fails" FAULT=compete run
 eq "rollback preserves the competing report alone" "sta-2ns.json" "$(dir_entries "$RESULT")"
 eq "competing report survives byte-for-byte" '{"winner":true}' "$(cat "$RESULT/sta-2ns.json")"

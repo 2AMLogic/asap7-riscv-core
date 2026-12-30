@@ -38,18 +38,26 @@ RCX_SHA=32a117e5e866d3de1406e8f18d65b6f1857781f156638941a4769e25ef5252cc
 INPUT_REV="$(git -C "$REPO" rev-parse HEAD)"
 ASAP7="$(cd "$1" && pwd)"
 EXPORT="$(cd "$2" && pwd)"
-PIN_UPSTREAM="$(spec_sha 'Upstream repo')" || exit 1
-PIN_CELLS="$(spec_sha 'Cell library')" || exit 1
-PIN_PDK="$(spec_sha 'PDK (DRM')" || exit 1
-PIN_KLT="$(spec_klt_pin)" || exit 1
-check_pin "$ASAP7" "$PIN_UPSTREAM" "upstream asap7"
-check_pin "$ASAP7/asap7sc7p5t_28" "$PIN_CELLS" "submodule asap7sc7p5t_28"
-check_pin "$ASAP7/asap7_pdk_r1p7" "$PIN_PDK" "submodule asap7_pdk_r1p7"
-klt_cmd "$PIN_KLT"
 setup_scratch sta
 DATE="${RECORD_DATE:-$(date -u +%Y-%m-%d)}"
 OUT="$REPO/flow/core/records/$DATE/sta"
 [[ ! -e "$OUT" ]] || die "flow/core/records/$DATE/sta exists (records are append-only evidence)"
+
+# Use the same repository revision for the spec pins and the routed export.
+mkdir -p "$SCRATCH/spec"
+for f in spec/pdk-bringup.md spec/core.md; do
+  git -C "$REPO" cat-file blob "$INPUT_REV:$f" >"$SCRATCH/$f"
+done
+PIN_UPSTREAM="$(REPO="$SCRATCH" spec_sha 'Upstream repo')" || exit 1
+PIN_CELLS="$(REPO="$SCRATCH" spec_sha 'Cell library')" || exit 1
+PIN_PDK="$(REPO="$SCRATCH" spec_sha 'PDK (DRM')" || exit 1
+PIN_KLT="$(REPO="$SCRATCH" spec_klt_pin)" || exit 1
+CELLS="$ASAP7/asap7sc7p5t_28"
+PDK="$ASAP7/asap7_pdk_r1p7"
+check_pin "$ASAP7" "$PIN_UPSTREAM" "upstream asap7"
+check_pin "$CELLS" "$PIN_CELLS" "submodule asap7sc7p5t_28"
+check_pin "$PDK" "$PIN_PDK" "submodule asap7_pdk_r1p7"
+klt_cmd "$PIN_KLT"
 
 # ---- the routed export must be the recorded one -------------------------------
 git -C "$REPO" cat-file blob "$INPUT_REV:$EXPORT_RECORD" >"$SCRATCH/route-export.json"
@@ -69,10 +77,19 @@ grep -q "^DESIGN $TOP ;" "$SCRATCH/$TOP.def" || die "the DEF design is not $TOP"
 grep -q "^module $TOP\b" "$SCRATCH/$TOP.v" || die "the routed Verilog has no module $TOP" 1
 
 # ---- libraries: pinned SS/TT/FF, SIMPLE FF replaced by the corrected file -----
-R="$SCRATCH/pdk"; mkdir -p "$R"
-build_liberty_overlay "$ASAP7" "$R" "$CELL_LIB" SS TT FF
-stage_physical_overlay "$ASAP7" "$R" "$CELL_LIB"
-git -C "$ASAP7/asap7sc7p5t_28" cat-file blob "$FF_FIX_REV:$FF_FIX_PATH" >"$SCRATCH/simple_ff.7z" \
+# Feed the shared overlay builders a private snapshot of the pinned trees.
+# A checkout at the expected HEAD can still have modified or untracked files.
+PINNED="$SCRATCH/pinned"
+mkdir -p "$PINNED/asap7sc7p5t_28" "$PINNED/asap7_pdk_r1p7"
+git -C "$CELLS" archive --format=tar "$PIN_CELLS" 'LIB/NLDM/*_RVT_*_nldm_*.lib.7z' LEF GDS techlef_misc \
+  | tar -xf - -C "$PINNED/asap7sc7p5t_28"
+# The layer map is a symlink to another file in this directory.
+git -C "$PDK" archive --format=tar "$PIN_PDK" cdslib/asap7_TechLib_10 \
+  | tar -xf - -C "$PINNED/asap7_pdk_r1p7"
+R="$SCRATCH/pdk"
+build_liberty_overlay "$PINNED" "$R" "$CELL_LIB" SS TT FF
+stage_physical_overlay "$PINNED" "$R" "$CELL_LIB"
+git -C "$CELLS" cat-file blob "$FF_FIX_REV:$FF_FIX_PATH" >"$SCRATCH/simple_ff.7z" \
   || die "cannot read $FF_FIX_PATH at $FF_FIX_REV (fetch the upstream history)" 1
 [[ "$(sha "$SCRATCH/simple_ff.7z")" == "$FF_FIX_SHA" ]] || die "corrected SIMPLE FF archive digest mismatch" 1
 rm "$R"/lib/7z/asap7sc7p5t_SIMPLE_RVT_FF_nldm_*.lib
@@ -91,9 +108,12 @@ python3 -I "$REPO/flow/merge_lib.py" "$R/lib/${CELL_LIB}_FF.lib" "${CELL_LIB}_FF
 # ---- parasitics: OpenRCX on the routed DEF ------------------------------------
 fetch_checked "$RCX_URL" "$SCRATCH/rcx_patterns.rules" "$RCX_SHA" || exit 1
 # OpenROAD runs in SCRATCH. Relative names leave host path characters out of Tcl.
+tech_lefs=("$R/libs/$CELL_LIB/techlef/"*.tlef)
+TECH_LEF="${tech_lefs[0]#"$SCRATCH"/}"
+CELL_LEF="pdk/libs/$CELL_LIB/lef/$CELL_LIB.lef"
 cat >"$SCRATCH/extract.tcl" <<TCL
-read_lef [lindex [glob pdk/libs/$CELL_LIB/techlef/*.tlef] 0]
-read_lef pdk/libs/$CELL_LIB/lef/$CELL_LIB.lef
+read_lef $TECH_LEF
+read_lef $CELL_LEF
 read_def $TOP.def
 define_process_corner -ext_model_index 0 X
 extract_parasitics -ext_model_file rcx_patterns.rules
@@ -173,8 +193,8 @@ V_OPENROAD="$(openroad_version)" || exit 1
   echo "rcx_rules:    $RCX_URL sha256:$RCX_SHA"
   echo "simple_ff_templates: delay_template_7x7 and power_template_7x7 renamed *_simple_ff before the merge"
   echo "simple_ff_fix: asap7sc7p5t_28@$FF_FIX_REV:$FF_FIX_PATH sha256:$FF_FIX_SHA"
-  echo "tech_lef:     sha256:$(sha "$TECH_SRC")"
-  echo "cell_lef:     sha256:$(sha "$CELL_LEF_SRC")"
+  echo "tech_lef:     sha256:$(sha "$SCRATCH/$TECH_LEF")"
+  echo "cell_lef:     sha256:$(sha "$SCRATCH/$CELL_LEF")"
   for f in "$R"/lib/7z/*.lib; do echo "liberty $(basename "$f"): sha256:$(sha "$f")"; done
   for c in SS TT FF; do echo "liberty_merged_$c: sha256:$(sha "$R/lib/${CELL_LIB}_$c.lib")"; done
 } >"$STAGE/tool-versions.txt"
