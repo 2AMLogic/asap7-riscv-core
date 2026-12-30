@@ -129,6 +129,8 @@ if peer:
         sys.exit("peer did not reach STA")
     report["fixture_writer"] = peer
 fault = os.getenv("FAULT")
+if fault == "single-error" and req["pdk"]["corners"] == ["TT"] and clock["clock_period_ns"] == 2:
+    sys.exit("fixture tool failure at 2 ns TT")
 if fault == "replay":
     report["clock_targets"]["clocks"][0]["period_ns"] = 1.0
 elif fault == "clock":
@@ -214,6 +216,29 @@ for period in 1 2; do
   file="$FX/flow/core/records/race/sta/sta-${period}ns.json"
   eq "$period ns report belongs to the winning writer" "$winner" \
     "$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["fixture_writer"])' "$file")"
+done
+
+expect_run "$W/log" 1 "a failed corner aborts the whole split record" \
+  STA_TEST_DATE=split STA_SPLIT_CORNERS=1 FAULT=single-error run
+split="$FX/flow/core/records/split/sta"
+ok_if "no partial corner sweep is published" test ! -e "$split"
+expect_run "$W/log" 0 "split sweep retries on the same date" STA_TEST_DATE=split STA_SPLIT_CORNERS=1 run
+for period in 1 2; do
+  for corner in SS TT FF; do
+    stem="$split/sta-${period}ns-$corner"
+    ok_if "$period ns $corner has its own native request and report" \
+      python3 -I - "$stem" "$period" "$corner" <<'PYTHON'
+import json, sys
+stem, period, corner = sys.argv[1:]
+with open(stem + ".request.json") as stream:
+    req = json.load(stream)
+with open(stem + ".json") as stream:
+    report = json.load(stream)
+assert req["constraints"]["clock_period_ns"] == float(period)
+assert req["pdk"]["corners"] == [corner]
+assert [r["corner"] for r in report["corners"]] == [corner]
+PYTHON
+  done
 done
 
 test_summary flow/core/sta_test.sh
