@@ -1,7 +1,7 @@
 # shellcheck shell=bash
-# Exclusive publication of dated records, shared by the dated-record drivers
-# (flow/core/par.sh, flow/core/drc.sh, flow/core/lvs.sh). Sourced, not
-# executed, after flow/lib.sh. Rollback is bookkeeping over CREATED, the list
+# Exclusive publication for the core par, drc, lvs and sta drivers. Source
+# after flow/lib.sh. Directory publication installs a complete stage with
+# rename_noreplace. For per-file publication, rollback uses CREATED, the list
 # of final pathnames this run's own links established: record_publish_begin
 # starts the list and notes whether the record directory existed, and
 # record_rollback removes the listed pathnames and the directory if this run
@@ -36,6 +36,8 @@
 # the link inside it (the flow's Linux host, like the --export rename).
 #
 # Provides:
+#   rename_noreplace <stage-dir> <dest>  atomically publish a complete directory on the same
+#                                        filesystem, failing if anything already occupies <dest>
 #   record_publish_begin <record-dir>  start a publication: empty the rollback list and note
 #                                        whether <record-dir> existed before this run
 #   record_rollback                    remove every pathname in the rollback list, then the record
@@ -68,6 +70,21 @@
 #                                        directory (flow/lib.sh's record_leak_guard, in a subshell);
 #                                        on any failure roll back and exit 1, so the driver that
 #                                        publishes nothing but its record needs no wrapper of its own
+
+rename_noreplace() {
+  # A pre-check followed by rename could replace a competing empty directory.
+  python3 -I - "$1" "$2" <<'PY'
+import ctypes, os, sys
+
+libc = ctypes.CDLL(None, use_errno=True)
+if not hasattr(libc, "renameat2"):
+    sys.exit("directory publication requires renameat2(RENAME_NOREPLACE)")
+AT_FDCWD, RENAME_NOREPLACE = -100, 1
+stage, dest = map(os.fsencode, sys.argv[1:])
+if libc.renameat2(AT_FDCWD, stage, AT_FDCWD, dest, RENAME_NOREPLACE) != 0:
+    sys.exit(f"cannot publish {sys.argv[2]}: {os.strerror(ctypes.get_errno())}")
+PY
+}
 
 record_publish_begin() {  # record-dir -- empty the rollback list; note whether the record directory existed
   CREATED=()

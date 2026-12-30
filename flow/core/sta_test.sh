@@ -203,10 +203,11 @@ elif fault == "timing_derate":
 elif fault == "wrong-request-digest":
     # klt echoes the entire request digest for a multicycle experiment.
     report["provenance"]["request_sha256"] = hashlib.sha256(b"other request").hexdigest()
-elif fault == "compete":
-    dest = Path(os.environ["RESULT"]) / "sta-2ns.json"
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    dest.write_text('{"winner":true}\n')
+elif fault in ("compete", "compete-empty"):
+    dest = Path(os.environ["RESULT"])
+    dest.mkdir(parents=True, exist_ok=True)
+    if fault == "compete":
+        (dest / "sta-2ns.json").write_text('{"winner":true}\n')
 if os.getenv("REPLAY_FF") and req["pdk"]["corners"] == ["FF"] and clock["clock_period_ns"] == 2:
     print(Path(os.environ["REPLAY_FF"]).read_text())
 else:
@@ -217,7 +218,7 @@ git init -q "$FX"; fx_commit fixture
 export RESULT
 run() {
   env "PATH=$BIN:$PATH" "TMPDIR=$W/tmp with spaces" KLT_CMD=klt-stub RECORD_DATE="${STA_TEST_DATE:-fixture}" \
-    bash "$FX/flow/core/sta.sh" "$FA" "$EXPORT"
+    "$@" bash "$FX/flow/core/sta.sh" "$FA" "$EXPORT"
 }
 
 printf 'changed\n' >>"$EXPORT/$TOP.def"; route_record >"$FX/$RECORD"
@@ -271,10 +272,18 @@ eq "PDK checkout keeps the local TT modification" 'changed delay tables' "$(cat 
 eq "PDK checkout keeps its HEAD" "$SHA_CELLS" "$(git -C "$CELLS" rev-parse HEAD)"
 git -C "$FX" restore spec/pdk-bringup.md
 
-expect_run "$W/log" 1 "collision after preflight fails" FAULT=compete run
-eq "rollback preserves the competing report alone" "sta-2ns.json" "$(dir_entries "$RESULT")"
-eq "competing report survives byte-for-byte" '{"winner":true}' "$(cat "$RESULT/sta-2ns.json")"
-rm "$RESULT/sta-2ns.json"; rmdir "$RESULT"
+# The competitor's multicorner filename is disjoint from all six split reports.
+competing="$FX/flow/core/records/competing/sta"
+expect_run "$W/log" 1 "competing directory after preflight refuses the split sweep" \
+  STA_TEST_DATE=competing STA_SPLIT_CORNERS=1 FAULT=compete "RESULT=$competing" run
+eq "only the competing report is visible" "sta-2ns.json" "$(dir_entries "$competing")"
+eq "competing report survives byte-for-byte" '{"winner":true}' "$(cat "$competing/sta-2ns.json")"
+# A plain rename would silently replace an empty competing directory.
+empty="$FX/flow/core/records/empty/sta"
+expect_run "$W/log" 1 "empty competing directory also refuses publication" \
+  STA_TEST_DATE=empty FAULT=compete-empty "RESULT=$empty" run
+eq "the competitor keeps its directory" "sta" "$(dir_entries "${empty%/*}")"
+eq "the competing directory stays empty" "" "$(dir_entries "$empty")"
 
 cat >"$BIN/cat" <<'STUB'
 #!/usr/bin/env bash
@@ -315,6 +324,23 @@ expect_run "$W/log" 1 "a failed corner aborts the whole split record" \
   STA_TEST_DATE=split STA_SPLIT_CORNERS=1 FAULT=single-error run
 split="$FX/flow/core/records/split/sta"
 ok_if "no partial corner sweep is published" test ! -e "$split"
+# Cancel the driver's own process group in the middle of a later copy. The
+# marker captures what a reader could see before cancellation or cleanup.
+cat >"$BIN/cat" <<'STUB'
+#!/usr/bin/env bash
+if [[ ${!#} == */record/sta-2ns-TT.json ]]; then
+  head -c 4 "${!#}"
+  if [[ -e "$RESULT" ]]; then echo visible; else echo absent; fi >"$OBSERVATION"
+  kill -TERM 0
+fi
+exec /bin/cat "$@"
+STUB
+chmod +x "$BIN/cat"
+expect_run "$W/log" 143 "SIGTERM interrupts publication of the split sweep" \
+  STA_TEST_DATE=split STA_SPLIT_CORNERS=1 "RESULT=$split" "OBSERVATION=$W/reader" run setsid --wait
+eq "the final path is absent during the copy" absent "$(cat "$W/reader")"
+eq "cancellation cleans the private stage and leaves the date free" "" "$(dir_entries "${split%/*}")"
+rm "$BIN/cat"
 expect_run "$W/log" 0 "split sweep retries on the same date" STA_TEST_DATE=split STA_SPLIT_CORNERS=1 run
 for period in 1 2; do
   for corner in SS TT FF; do

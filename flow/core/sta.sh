@@ -41,7 +41,7 @@ EXPORT="$(cd "$2" && pwd)"
 setup_scratch sta
 DATE="${RECORD_DATE:-$(date -u +%Y-%m-%d)}"
 OUT="$REPO/flow/core/records/$DATE/sta"
-[[ ! -e "$OUT" ]] || die "flow/core/records/$DATE/sta exists (records are append-only evidence)"
+[[ ! -e "$OUT" && ! -L "$OUT" ]] || die "flow/core/records/$DATE/sta exists (records are append-only evidence)"
 
 # Use the same repository revision for the spec pins and the routed export.
 mkdir -p "$SCRATCH/spec"
@@ -200,6 +200,17 @@ V_OPENROAD="$(openroad_version)" || exit 1
   for c in SS TT FF; do echo "liberty_merged_$c: sha256:$(sha "$R/lib/${CELL_LIB}_$c.lib")"; done
 } >"$STAGE/tool-versions.txt"
 cp "$SCRATCH/ff-simple-fix.json" "$STAGE/"
-record_leak_guard "$STAGE"
-record_publish_dir "$STAGE" "$OUT" "${names[@]}"
+# The dated sweep becomes visible in one rename. Copy only the expected
+# members beside the destination, even if SCRATCH is on another filesystem.
+mkdir -p -- "${OUT%/*}"
+publish_tmp="$(mktemp -d -- "${OUT%/*}/.sta.XXXXXX")"
+trap 'rm -rf -- "$publish_tmp"; [[ ${KEEP_SCRATCH:-0} == 1 ]] || rm -rf -- "$SCRATCH"' EXIT
+# Keep the copies private (mktemp -d is 0700) while giving the published
+# directory and its files their normal creation permissions and default ACL.
+mkdir -- "$publish_tmp/sta"
+for name in "${names[@]}"; do
+  cat -- "$STAGE/$name" >"$publish_tmp/sta/$name"
+done
+record_leak_guard "$publish_tmp/sta"
+rename_noreplace "$publish_tmp/sta" "$OUT"
 echo "sta.sh: record -> ${OUT#"$REPO"/}" >&2
