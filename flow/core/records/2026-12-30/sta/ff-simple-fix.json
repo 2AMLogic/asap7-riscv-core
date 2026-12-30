@@ -3,6 +3,7 @@
     "AO_FF": {
       "default_operating_conditions": "PVT_0P77V_0C",
       "file": "asap7sc7p5t_AO_RVT_FF_nldm_211120.lib",
+      "matches_corner": true,
       "n_cells": 42,
       "nom_temperature": "0",
       "nom_voltage": "0.77",
@@ -13,6 +14,7 @@
     "AO_SS": {
       "default_operating_conditions": "PVT_0P63V_100C",
       "file": "asap7sc7p5t_AO_RVT_SS_nldm_211120.lib",
+      "matches_corner": true,
       "n_cells": 42,
       "nom_temperature": "100",
       "nom_voltage": "0.63",
@@ -23,6 +25,7 @@
     "AO_TT": {
       "default_operating_conditions": "PVT_0P7V_25C",
       "file": "asap7sc7p5t_AO_RVT_TT_nldm_211120.lib",
+      "matches_corner": true,
       "n_cells": 42,
       "nom_temperature": "25",
       "nom_voltage": "0.7",
@@ -33,6 +36,7 @@
     "INVBUF_FF": {
       "default_operating_conditions": "PVT_0P77V_0C",
       "file": "asap7sc7p5t_INVBUF_RVT_FF_nldm_220122.lib",
+      "matches_corner": true,
       "n_cells": 37,
       "nom_temperature": "0",
       "nom_voltage": "0.77",
@@ -43,6 +47,7 @@
     "INVBUF_SS": {
       "default_operating_conditions": "PVT_0P63V_100C",
       "file": "asap7sc7p5t_INVBUF_RVT_SS_nldm_220122.lib",
+      "matches_corner": true,
       "n_cells": 37,
       "nom_temperature": "100",
       "nom_voltage": "0.63",
@@ -53,6 +58,7 @@
     "INVBUF_TT": {
       "default_operating_conditions": "PVT_0P7V_25C",
       "file": "asap7sc7p5t_INVBUF_RVT_TT_nldm_220122.lib",
+      "matches_corner": true,
       "n_cells": 37,
       "nom_temperature": "25",
       "nom_voltage": "0.7",
@@ -63,6 +69,7 @@
     "OA_FF": {
       "default_operating_conditions": "PVT_0P77V_0C",
       "file": "asap7sc7p5t_OA_RVT_FF_nldm_211120.lib",
+      "matches_corner": true,
       "n_cells": 34,
       "nom_temperature": "0",
       "nom_voltage": "0.77",
@@ -73,6 +80,7 @@
     "OA_SS": {
       "default_operating_conditions": "PVT_0P63V_100C",
       "file": "asap7sc7p5t_OA_RVT_SS_nldm_211120.lib",
+      "matches_corner": true,
       "n_cells": 34,
       "nom_temperature": "100",
       "nom_voltage": "0.63",
@@ -83,6 +91,7 @@
     "OA_TT": {
       "default_operating_conditions": "PVT_0P7V_25C",
       "file": "asap7sc7p5t_OA_RVT_TT_nldm_211120.lib",
+      "matches_corner": true,
       "n_cells": 34,
       "nom_temperature": "25",
       "nom_voltage": "0.7",
@@ -93,6 +102,7 @@
     "SEQ_FF": {
       "default_operating_conditions": "PVT_0P77V_0C",
       "file": "asap7sc7p5t_SEQ_RVT_FF_nldm_220123.lib",
+      "matches_corner": true,
       "n_cells": 33,
       "nom_temperature": "0",
       "nom_voltage": "0.77",
@@ -103,6 +113,7 @@
     "SEQ_SS": {
       "default_operating_conditions": "PVT_0P63V_100C",
       "file": "asap7sc7p5t_SEQ_RVT_SS_nldm_220123.lib",
+      "matches_corner": true,
       "n_cells": 33,
       "nom_temperature": "100",
       "nom_voltage": "0.63",
@@ -113,6 +124,7 @@
     "SEQ_TT": {
       "default_operating_conditions": "PVT_0P7V_25C",
       "file": "asap7sc7p5t_SEQ_RVT_TT_nldm_220123.lib",
+      "matches_corner": true,
       "n_cells": 33,
       "nom_temperature": "25",
       "nom_voltage": "0.7",
@@ -123,13 +135,18 @@
     "SIMPLE_FF": {
       "default_operating_conditions": "FF_0.77_0",
       "file": "asap7sc7p5t_SIMPLE_RVT_FF_nldm_250407.lib",
+      "matches_corner": true,
       "n_cells": 56,
       "nom_temperature": "0",
-      "nom_voltage": "0.77"
+      "nom_voltage": "0.77",
+      "oc_temperature": "0",
+      "oc_voltage": "0.77",
+      "operating_conditions": "FF_0.77_0"
     },
     "SIMPLE_SS": {
       "default_operating_conditions": "PVT_0P63V_100C",
       "file": "asap7sc7p5t_SIMPLE_RVT_SS_nldm_211120.lib",
+      "matches_corner": true,
       "n_cells": 56,
       "nom_temperature": "100",
       "nom_voltage": "0.63",
@@ -140,6 +157,7 @@
     "SIMPLE_TT": {
       "default_operating_conditions": "PVT_0P7V_25C",
       "file": "asap7sc7p5t_SIMPLE_RVT_TT_nldm_211120.lib",
+      "matches_corner": true,
       "n_cells": 56,
       "nom_temperature": "25",
       "nom_voltage": "0.7",
@@ -390,12 +408,12 @@
     "simple_FF_over_TT_median": 0.7354,
     "simple_SS_over_TT_median": 1.4366,
     "simple_share_of_reference_ff_speedup": 1.06,
-    "verdict": "FF tables with a wrong header"
+    "verdict": "FF-like tables"
   },
   "thresholds": {
     "ff_like_band": 0.05,
     "min_ref_gap": 0.05,
-    "rule": "TT-like if |r_simple-1|<=tt_like_band; FF-with-wrong-header if |r_simple-r_ref|<=ff_like_band; both need 1-r_ref>=min_ref_gap; else inconclusive",
+    "rule": "TT-like if |r_simple-1|<=tt_like_band; FF-like if |r_simple-r_ref|<=ff_like_band; both need 1-r_ref>=min_ref_gap; else inconclusive",
     "tt_like_band": 0.02
   }
 }
