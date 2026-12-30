@@ -12,6 +12,7 @@
 #   flow/core/records/2026-12-29/route-export.json (DEF + routed Verilog).
 #   The checkout's asap7sc7p5t_28 history must contain FF_FIX_REV.
 # env: RECORD_DATE, KLT_CMD, KEEP_SCRATCH as in flow/core/par.sh
+#   STA_SPLIT_CORNERS=1 publishes one native request/report per period and corner.
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -113,8 +114,8 @@ STAGE="$SCRATCH/record"; mkdir -p "$STAGE"
 # On Linux, /proc/self/cwd names this same scratch directory in both processes.
 request_dir=.
 [[ ! -d /proc/self/cwd ]] || request_dir=/proc/self/cwd
-run_period() {
-  local p="$1" name="$2"
+run_request() {
+  local p="$1" name="$2" corners="$3"
   # klt writes .klt/sta alongside the request. Each period keeps its own
   # scripts, metrics and logs, with hard links to the same checked inputs.
   mkdir "$SCRATCH/$name"
@@ -124,7 +125,7 @@ run_period() {
 {"def": "$TOP.def",
  "spef": "$TOP.spef",
  "hdl_toplevel": "$TOP",
- "pdk": {"cell_library": "$CELL_LIB", "corners": ["SS", "TT", "FF"]},
+ "pdk": {"cell_library": "$CELL_LIB", "corners": [$corners]},
  "constraints": {"clock_port": "clk_i", "clock_period_ns": $p, "propagated_clock": true}}
 JSON
   if ! "${KLT[@]}" sta "$request_dir/$name.request.json" --pdk asap7 --pdk-root "$R" --format json \
@@ -138,11 +139,19 @@ JSON
 }
 names=(ff-simple-fix.json tool-versions.txt)
 pids=()
+# A single multicorner response per period is the default. Large designs can
+# instead run independent native corner reports concurrently on the same SPEF.
+groups=(all)
+[[ ${STA_SPLIT_CORNERS:-0} != 1 ]] || groups=(SS TT FF)
 for p in "${PERIODS[@]}"; do
-  name="sta-${p%.*}ns"
-  names+=("$name.json" "$name.request.json")
-  run_period "$p" "$name" &
-  pids+=("$!")
+  for group in "${groups[@]}"; do
+    name="sta-${p%.*}ns"
+    corners='"SS", "TT", "FF"'
+    if [[ $group != all ]]; then name+="-$group"; corners="\"$group\""; fi
+    names+=("$name.json" "$name.request.json")
+    run_request "$p" "$name" "$corners" &
+    pids+=("$!")
+  done
 done
 rc=0
 for pid in "${pids[@]}"; do wait "$pid" || rc=1; done
@@ -155,6 +164,7 @@ V_OPENROAD="$(openroad_version)" || exit 1
   echo "openroad:     $V_OPENROAD"
   echo "asap7_pdk_r1p7: $PIN_PDK"
   echo "command:      flow/core/sta.sh <asap7-checkout> <export-dir>"
+  echo "split_corners: ${STA_SPLIT_CORNERS:-0}"
   echo "input_rev:    $INPUT_REV"
   echo "sta_script:   sha256:$(sha "$REPO/flow/core/sta.sh")"
   echo "export_record: $EXPORT_RECORD"
