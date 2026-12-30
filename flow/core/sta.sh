@@ -109,6 +109,11 @@ sed -i 's/^\*DATE .*/*DATE "not recorded"/' "$SCRATCH/$TOP.spef"
 # ---- one klt sta request per period, the same DEF and SPEF at three corners ---
 STAGE="$SCRATCH/record"; mkdir -p "$STAGE"
 names=(ff-simple-fix.json tool-versions.txt)
+# klt builds an absolute Tcl script pathname from its request directory. The
+# pinned OpenROAD splits that pathname on spaces when sourcing its script.
+# On Linux, /proc/self/cwd names this same scratch directory in both processes.
+request_dir=.
+[[ ! -d /proc/self/cwd ]] || request_dir=/proc/self/cwd
 for p in "${PERIODS[@]}"; do
   name="sta-${p%.*}ns"
   names+=("$name.json" "$name.request.json")
@@ -120,7 +125,7 @@ for p in "${PERIODS[@]}"; do
  "constraints": {"clock_port": "clk_i", "clock_period_ns": $p, "propagated_clock": true}}
 JSON
   rc=0
-  ( cd "$SCRATCH" && "${KLT[@]}" sta "$name.request.json" --pdk asap7 --pdk-root "$R" --format json ) \
+  ( cd "$SCRATCH" && "${KLT[@]}" sta "$request_dir/$name.request.json" --pdk asap7 --pdk-root "$R" --format json ) \
     >"$SCRATCH/$name.json" 2>"$SCRATCH/$name.err" || rc=$?
   echo "sta.sh: $name exit $rc" >&2
   [[ $rc -eq 0 ]] || { head -c 3000 "$SCRATCH/$name.json" "$SCRATCH/$name.err" >&2; die "klt sta failed ($name)" 1; }

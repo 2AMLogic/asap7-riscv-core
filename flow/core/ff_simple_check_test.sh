@@ -10,8 +10,8 @@
 # simple_FF_tables_identical_to_TT back from the produced record. python3 is
 # the script under test's own interpreter, so it is the suite's only tool.
 #
-# Assertions are on the identity flag only, never on verdict wording: the
-# verdict bands are spec thresholds, not part of the flag under test.
+# The final fixture also checks the selected operating conditions and verifies
+# that changing the header alone cannot change the delay-table classification.
 #
 # ASAP7 is a predictive PDK; nothing here is fabricated or measured, and this
 # script makes no claim about any design -- it only checks how the identity
@@ -62,8 +62,16 @@ cellblock() {  # <name:kind:scale[:kind:scale ...]> ... -> liberty cell blocks
 }
 
 lib() {  # <path> <cellspec ...> -> one minimal fixture liberty file
-  local path="$1"; shift
-  { printf 'library (fixture) {\n  nom_voltage : 0.7;\n  nom_temperature : 25;\n'
+  local path="$1" v t; shift
+  case "$path" in
+    *_RVT_FF_*) v=0.77; t=0 ;;
+    *_RVT_SS_*) v=0.63; t=100 ;;
+    *_RVT_TT_*) v=0.7; t=25 ;;
+  esac
+  { printf 'library (fixture) {\n  nom_voltage : %s;\n  nom_temperature : %s;\n' "$v" "$t"
+    printf '  default_operating_conditions : pvt_%s;\n' "$v"
+    printf '  operating_conditions (unused) { voltage : 1; temperature : 0; }\n'
+    printf '  operating_conditions (pvt_%s) { voltage : %s; temperature : %s; }\n' "$v" "$v" "$t"
     cellblock "$@"
     printf '}\n'; } >"$path"
 }
@@ -86,6 +94,7 @@ scenario() {
   lib "$d/asap7sc7p5t_SIMPLE_RVT_TT_nldm_fix.lib" A_ASAP7_75t_R:cell_rise:10 B_ASAP7_75t_R:cell_rise:10
   lib "$d/asap7sc7p5t_SIMPLE_RVT_SS_nldm_fix.lib" A_ASAP7_75t_R:cell_rise:14 B_ASAP7_75t_R:cell_rise:14
   lib "$d/asap7sc7p5t_SIMPLE_RVT_FF_nldm_fix.lib" "$@"
+  CASE_DIR="$d"
   out="$d/out.json"
   python3 -I "$REPO/flow/core/ff_simple_check.py" "$d" "$out" >"$d/stdout" 2>"$d/stderr"
   rc=$?
@@ -117,5 +126,25 @@ scenario "rise/fall kind change reports false" false \
 # used to hide it -> must be false.
 scenario "extra FF table reports false" false \
   A_ASAP7_75t_R:cell_rise:10:cell_fall:10 B_ASAP7_75t_R:cell_rise:10
+
+scenario "FF-like timing" false A_ASAP7_75t_R:cell_rise:5 B_ASAP7_75t_R:cell_rise:5
+CHECK=(python3 -I "$REPO/flow/core/ff_simple_check.py")
+header_verdict() {
+  python3 -I -c 'import json,sys
+r=json.load(open(sys.argv[1]))
+print(r["headers"]["SIMPLE_FF"]["matches_corner"], r["summary"]["verdict"])' "$CASE_DIR/out.json"
+}
+ok_if "all nominal and selected operating headers match their corners" \
+  "${CHECK[@]}" --require-corner-headers "$CASE_DIR" "$CASE_DIR/out.json"
+eq "correct header with FF-like tables" "True FF-like tables" "$(header_verdict)"
+sed -i 's/voltage : 0.77; temperature : 0;/voltage : 0.7; temperature : 25;/' \
+  "$CASE_DIR/asap7sc7p5t_SIMPLE_RVT_FF_nldm_fix.lib"
+"${CHECK[@]}" "$CASE_DIR" "$CASE_DIR/out.json" || exit 1
+eq "wrong operating conditions change only the header verdict" "False FF-like tables" "$(header_verdict)"
+if "${CHECK[@]}" --require-corner-headers "$CASE_DIR" "$CASE_DIR/out.json" >"$W/strict.log" 2>&1; then
+  no "STA accepted a mismatched default operating condition"
+else
+  ok_if "STA identifies the mismatched SIMPLE FF file" grep -q SIMPLE_RVT_FF "$W/strict.log"
+fi
 
 test_summary flow/core/ff_simple_check_test.sh
