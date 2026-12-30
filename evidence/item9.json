@@ -108,7 +108,7 @@
         "role": "testbench",
         "path": "verification/core/setup.sh",
         "passed": true,
-        "content_hash": "sha256:d2df0a7169e489502338ddf552f2019b0a5e3b9a805f3ba5048660e581c2778e"
+        "content_hash": "sha256:bda4af36da72765a4ea91f0a3d0903c4f5187a8a8074f3a31b9abd9319cc61f6"
       },
       {
         "check": "present",

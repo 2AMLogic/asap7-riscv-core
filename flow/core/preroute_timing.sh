@@ -66,8 +66,6 @@ NETLIST_SRC="${CANDIDATE:-$(committed_record_path "$INPUT_REV" netlist.v)}"
 [[ -n "$NETLIST_SRC" ]] || die "no committed netlist at HEAD" 1
 git -C "$REPO" cat-file blob "$INPUT_REV:$NETLIST_SRC" >"$SCRATCH/netlist.v" \
   || die "$NETLIST_SRC is not committed at HEAD" 1
-git -C "$REPO" cat-file blob "$OLD_MERGE_REV:flow/merge_lib.py" >"$SCRATCH/merge_lib_old.py" \
-  || die "cannot read flow/merge_lib.py at $OLD_MERGE_REV (needs full history)" 1
 
 # ---- two overlays differing only in the Liberty merge ------------------------
 OVERLAYS=(new old)
@@ -78,11 +76,14 @@ for v in "${OVERLAYS[@]}"; do
   build_liberty_overlay "$ASAP7" "$R" "$CELL_LIB" SS TT
   stage_physical_overlay "$ASAP7" "$R" "$CELL_LIB"
 done
-for c in SS TT; do
-  [[ -z "$CANDIDATE" ]] || break
-  python3 -I "$SCRATCH/merge_lib_old.py" "$SCRATCH/pdk_old/lib/${CELL_LIB}_$c.lib" \
-    "${CELL_LIB}_$c" "$SCRATCH"/pdk_old/lib/7z/*_RVT_"$c"_nldm_*.lib
-done
+if [[ -z "$CANDIDATE" ]]; then
+  git -C "$REPO" cat-file blob "$OLD_MERGE_REV:flow/merge_lib.py" >"$SCRATCH/merge_lib_old.py" \
+    || die "cannot read flow/merge_lib.py at $OLD_MERGE_REV (needs full history)" 1
+  for c in SS TT; do
+    python3 -I "$SCRATCH/merge_lib_old.py" "$SCRATCH/pdk_old/lib/${CELL_LIB}_$c.lib" \
+      "${CELL_LIB}_$c" "$SCRATCH"/pdk_old/lib/7z/*_RVT_"$c"_nldm_*.lib
+  done
+fi
 
 # ---- place + CTS; "repeat" is a second corrected-library run -----------------
 for v in "${RUNS[@]}"; do

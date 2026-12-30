@@ -237,4 +237,24 @@ ok_if "--rtl replaces stale paths with the current pins" cmp -s "$SCRATCH/paths.
 eq "no paths.env.* staging file remains" "0" "$(temp_files)"
 
 echo
+echo "# 9. pins changed after the inputs are selected are not published"
+# setup.sh runs the sv2v version check after it has selected the arch-test
+# checkout and Sail, so the stub rewrites both pins between the two.
+cp "$PINF" "$SCRATCH/pins.orig"
+SV2V_STUB="$B/sv2v/$SV2V_PIN/sv2v-Linux/sv2v"
+stub "$SV2V_STUB" "sed -i -e 's/^riscv_arch_test_commit=.*/riscv_arch_test_commit=changed/' \
+  -e 's/^sail_riscv_release=.*/sail_riscv_release=changed/' '$PINF'
+echo 'sv2v $SV2V_PIN'"
+rm -f "$B/paths.env"
+run_setup || no "full setup with pins changing mid-run exits non-zero: $(cat "$ERR")"
+eq "the stub changed both pins" "changed changed" "$(pinv riscv_arch_test_commit) $(pinv sail_riscv_release)"
+eq "the published arch-test commit is the prepared checkout's" \
+  "$(git -C "$AT" rev-parse HEAD)" "$(sed -n 's/^RISCV_ARCH_TEST_COMMIT=//p' "$B/paths.env")"
+eq "the published Sail release is the selected binary's" \
+  "$B/sail-riscv/$(sed -n 's/^SAIL_RISCV_RELEASE=//p' "$B/paths.env")/sail-riscv-Linux-x86_64/bin/sail_riscv_sim" \
+  "$(sed -n 's/^SAIL=//p' "$B/paths.env")"
+cp "$SCRATCH/pins.orig" "$PINF"
+stub "$SV2V_STUB" "echo 'sv2v $SV2V_PIN'"
+
+echo
 test_summary verification/core/setup_test.sh

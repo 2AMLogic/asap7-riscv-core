@@ -131,11 +131,9 @@ fi
 # archtest_common.py splits this file on all whitespace, not on newlines.
 # Whitespace-free by construction: group names match [A-Z0-9_]+ in the pins.
 CELL_GROUPS_CSV="$(IFS=,; printf '%s' "${CELL_GROUPS[*]}")"
-# Publish the pins the gate-level record cites, read through pin() so a missing
-# or renamed key fails here at setup time instead of as a KeyError in
-# runner.py after the whole run has finished.
-RISCV_ARCH_TEST_COMMIT="$(pin riscv_arch_test_commit)"
-SAIL_RISCV_RELEASE="$(pin sail_riscv_release)"
+# The gate-level record cites the two pins below. They are the values read
+# through pin() above to prepare the checkout and select Sail, so the record
+# names the prepared inputs even if the pin file changes during setup.
 # Stage on the same filesystem. The private directory keeps the contents
 # private until the file has its final permissions.
 PATHS="$BUILD/paths.env"
@@ -151,8 +149,8 @@ CLANG=$LLVM_DIR/$LLVM_NAME/bin/clang-$LLVM_MAJOR
 CVE2=$BUILD/cve2/upstream
 CELLS=$CELLS_DIR
 CELL_GROUPS=$CELL_GROUPS_CSV
-RISCV_ARCH_TEST_COMMIT=$RISCV_ARCH_TEST_COMMIT
-SAIL_RISCV_RELEASE=$SAIL_RISCV_RELEASE
+RISCV_ARCH_TEST_COMMIT=$AT_COMMIT
+SAIL_RISCV_RELEASE=$SAIL_REL
 ASAP7_CELLS_COMMIT=$CELLS_COMMIT
 EOF
 # The first publisher links the complete file with its creation mode. When a
