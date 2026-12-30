@@ -1,6 +1,7 @@
 """Bind a klt STA response to the request and staged files used for that run."""
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -16,6 +17,47 @@ def content_hash(path):
 def check(field, got, expected):
     if got != expected:
         raise ValueError(f"{field}: got {got!r}, expected {expected!r}")
+
+
+def check_sweep_constraints(script, constraints):
+    # klt 0.10 installs the clock and any path exceptions or I/O delays
+    # between setting units and checking SPEF. sta.sh asks for one clock.
+    # Even a live engine log from this directory can describe another
+    # experiment if a wrapper ran klt with a different request here.
+    port = constraints["clock_port"]
+    period = float(constraints["clock_period_ns"])
+    expected = [f"create_clock -name {port} -period {period} [get_ports {port}]"]
+    if constraints["propagated_clock"]:
+        expected.append(f"set_propagated_clock [get_clocks {port}]")
+    if constraints.get("output_delay_ns") is not None:
+        delay = float(constraints["output_delay_ns"])
+        expected.append(f"set_output_delay {delay} -clock {port} [all_outputs]")
+    _, units, body = script.partition("set_cmd_units -time ns -capacitance pF\n")
+    commands, spef, _ = body.partition("\nset klt_spef_nets [list ")
+    if not units or not spef or commands.splitlines() != expected:
+        raise ValueError(f"engine constraints differ from the request on {port}")
+
+
+def check_engine_run(inputs, request, result):
+    # sta.sh creates an empty directory for each request. Use klt's local
+    # evidence there, never the path envelopes supplied by the response.
+    engine_dir = inputs / ".klt" / "sta"
+    log = result["engine_log"]
+    invocation = log["invocation_id"]
+    if not re.fullmatch(r"[0-9a-f]{32}", invocation):
+        raise ValueError(f"invalid OpenROAD invocation ID: {invocation!r}")
+    metadata = engine_dir / "openroad-logs" / invocation / "invocation.json"
+    recorded = json.loads(metadata.read_text())
+    check("engine log", log, recorded)
+    check("engine outcome", recorded["outcome"], "exited")
+    check("engine return code", recorded["returncode"], 0)
+    script = engine_dir / f"sta_{Path(request['def']).stem}__{result['corner']}.tcl"
+    check("engine script", recorded["script_name"], script.name)
+    script_bytes = script.read_bytes()
+    check("engine script digest", recorded["script_sha256"], hashlib.sha256(script_bytes).hexdigest())
+    constraints = request["constraints"]
+    if constraints.keys() <= {"clock_port", "clock_period_ns", "propagated_clock", "output_delay_ns"}:
+        check_sweep_constraints(script_bytes.decode(), constraints)
 
 
 def check_constraint_echoes(constraints, report):
@@ -57,7 +99,12 @@ def validate(request_path, report_path, pdk_root):
     check("clock period", clock["period_ns"], constraints["clock_period_ns"])
     check("clock groups", targets["clock_groups"], [])
     check_constraint_echoes(constraints, report)
-    check("DEF", report["provenance"]["input"]["content_hash"], content_hash(inputs / request["def"]))
+    # klt 0.10 supplies the canonical request digest for multicycle runs.
+    provenance = report["provenance"]
+    if constraints.get("multicycle_paths") or "request_sha256" in provenance:
+        canonical = json.dumps(request, sort_keys=True, separators=(",", ":")).encode()
+        check("request digest", provenance.get("request_sha256"), hashlib.sha256(canonical).hexdigest())
+    check("DEF", provenance["input"]["content_hash"], content_hash(inputs / request["def"]))
     check("SPEF", report["spef_content_hash"], content_hash(inputs / request["spef"]))
 
     library = request["pdk"]["cell_library"]
@@ -68,6 +115,7 @@ def validate(request_path, report_path, pdk_root):
         deck = result["deck"]
         check(f"{corner} deck", deck["name"], f"{library}__{corner}")
         check(f"{corner} Liberty", deck["content_hash"], content_hash(pdk_root / "lib" / f"{library}_{corner}.lib"))
+        check_engine_run(inputs, request, result)
 
 
 if __name__ == "__main__":

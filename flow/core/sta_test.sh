@@ -110,7 +110,7 @@ TCL
 STUB
 cat >"$BIN/klt-stub" <<'PY'
 #!/usr/bin/env python3
-import hashlib, json, os, sys, time
+import hashlib, json, os, sys, time, uuid
 from pathlib import Path
 
 if sys.argv[1] == "version":
@@ -124,6 +124,7 @@ def digest(path):
     return "sha256:" + hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 clock = req["constraints"]
+fault = os.getenv("FAULT")
 report = {"status": "ok", "hdl_toplevel": req["hdl_toplevel"], "geometry_source": "routed",
           "clock_mode": "propagated", "clock_targets": {"clock_groups": [], "clocks": [
               {"port": clock["clock_port"], "period_ns": clock["clock_period_ns"]}]},
@@ -134,6 +135,39 @@ report = {"status": "ok", "hdl_toplevel": req["hdl_toplevel"], "geometry_source"
           "corners": [{"corner": c, "worst_slack_ns": -1.0, "deck": {
               "name": f"{lib}__{c}", "content_hash": digest(pdk / "lib" / f"{lib}_{c}.lib")}}
               for c in req["pdk"]["corners"]]}
+# Retain the same per-corner evidence as klt. Faults in just the last
+# corner exercise rollback of both the split and multicorner sweeps.
+engine = Path(".klt/sta")
+for result in report["corners"]:
+    corner = result["corner"]
+    last = clock["clock_period_ns"] == 2 and corner == "FF"
+    script = engine / f"sta_{Path(req['def']).stem}__{corner}.tcl"
+    run_id = uuid.uuid4().hex
+    logs = engine / "openroad-logs" / run_id
+    logs.mkdir(parents=True)
+    commands = ["set_cmd_units -time ns -capacitance pF",
+                f"create_clock -name clk_i -period {clock['clock_period_ns']} [get_ports clk_i]",
+                "set_propagated_clock [get_clocks clk_i]"]
+    if last and fault == "output-delay":
+        commands.append("set_output_delay 0.5 -clock clk_i [all_outputs]")
+    if last and fault == "multicycle":
+        commands.append("set_multicycle_path 2 -setup -from [get_pins */CLK] -to [get_pins */D]")
+        result["worst_slack_ns"] = 0.8
+    commands.append("set klt_spef_nets [list {net1}]")
+    script.write_text("\n".join(commands) + "\n")
+    log = {"invocation_id": run_id, "script_name": script.name,
+           "script_sha256": hashlib.sha256(script.read_bytes()).hexdigest(),
+           "outcome": "exited", "returncode": 0}
+    (logs / "invocation.json").write_text(json.dumps(log))
+    result["engine_log"] = log
+    if last and fault == "changed-script":
+        with script.open("a") as f:
+            f.write("# different bytes\n")
+    if last and fault == "wrong-log":
+        log["script_sha256"] = "0" * 64
+    if last and fault == "changed-request":
+        req["constraints"]["output_delay_ns"] = 0.5
+        Path(sys.argv[2]).write_text(json.dumps(req))
 # A barrier inside klt ensures both real driver processes passed preflight.
 peer = os.getenv("PEER")
 if peer:
@@ -146,7 +180,6 @@ if peer:
     else:
         sys.exit("peer did not reach STA")
     report["fixture_writer"] = peer
-fault = os.getenv("FAULT")
 if fault == "single-error" and req["pdk"]["corners"] == ["TT"] and clock["clock_period_ns"] == 2:
     sys.exit("fixture tool failure at 2 ns TT")
 if fault == "replay":
@@ -167,11 +200,17 @@ elif fault == "clock_transition":
     report["clock_transition"] = {"applied": True, "ns": 0.05}
 elif fault == "timing_derate":
     report["timing_derate"] = {"applied": True, "early": None, "late": 1.05}
+elif fault == "wrong-request-digest":
+    # klt echoes the entire request digest for a multicycle experiment.
+    report["provenance"]["request_sha256"] = hashlib.sha256(b"other request").hexdigest()
 elif fault == "compete":
     dest = Path(os.environ["RESULT"]) / "sta-2ns.json"
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_text('{"winner":true}\n')
-print(json.dumps(report))
+if os.getenv("REPLAY_FF") and req["pdk"]["corners"] == ["FF"] and clock["clock_period_ns"] == 2:
+    print(Path(os.environ["REPLAY_FF"]).read_text())
+else:
+    print(json.dumps(report))
 PY
 chmod +x "$BIN"/{curl,openroad,klt-stub,uvx,yosys}
 git init -q "$FX"; fx_commit fixture
@@ -206,6 +245,13 @@ for field in clock_uncertainty clock_transition timing_derate; do
   expect_refusal "$W/log" 1 "$field response refused" "$field mismatch diagnosed" \
     "invalid STA report.*$field:" FAULT="$field" run
   ok_if "$field mismatch publishes nothing" test ! -e "$RESULT"
+done
+for pair in 'output-delay:engine constraints' 'multicycle:engine constraints' \
+            'changed-script:engine script digest' 'wrong-log:engine log' \
+            'wrong-request-digest:request digest' 'changed-request:STA request changed'; do
+  fault="${pair%%:*}"
+  expect_refusal "$W/log" 1 "$fault refused" "$fault diagnosed" "${pair#*:}" FAULT="$fault" run
+  ok_if "$fault publishes nothing" test ! -e "$RESULT"
 done
 
 # HEAD is still pinned. Modified checkout files must have no effect on the
@@ -287,5 +333,9 @@ assert [r["corner"] for r in report["corners"]] == [corner]
 PYTHON
   done
 done
+
+expect_refusal "$W/log" 1 "same-period and corner replay refused" "missing local invocation diagnosed" \
+  "invocation.json" STA_TEST_DATE=replay STA_SPLIT_CORNERS=1 REPLAY_FF="$split/sta-2ns-FF.json" run
+ok_if "one replay prevents publishing any of the six results" test ! -e "$FX/flow/core/records/replay/sta"
 
 test_summary flow/core/sta_test.sh

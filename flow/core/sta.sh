@@ -148,13 +148,14 @@ run_request() {
  "pdk": {"cell_library": "$CELL_LIB", "corners": [$corners]},
  "constraints": {"clock_port": "clk_i", "clock_period_ns": $p, "propagated_clock": true}}
 JSON
+  cp "$name.request.json" "$STAGE/"
   if ! "${KLT[@]}" sta "$request_dir/$name.request.json" --pdk asap7 --pdk-root "$R" --format json \
       >"$name.json" 2>"$name.err"; then
     head -c 3000 "$name.json" "$name.err" >&2
     die "klt sta failed ($name)" 1
   fi
+  cmp "$STAGE/$name.request.json" "$name.request.json" || die "STA request changed ($name)" 1
   python3 -I "$REPO/flow/core/validate_sta.py" "$name.request.json" "$name.json" "$R"
-  cp "$name.request.json" "$STAGE/"
   record_write "$STAGE/$name.json" --scratch "$SCRATCH" --asap7 "$ASAP7" --repo "$REPO" --home "$HOME" <"$name.json"
 }
 names=(ff-simple-fix.json tool-versions.txt)
