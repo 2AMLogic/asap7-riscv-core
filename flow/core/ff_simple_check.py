@@ -13,8 +13,9 @@ Run it through flow/core/ff_simple_check.sh, which checks the pin, extracts the
 .7z archives and picks the record directory. ASAP7 is a predictive PDK; every
 number here is a ratio of predicted table values, not a measurement.
 
-usage: ff_simple_check.py <dir-with-extracted-libs> <out.json>
+usage: ff_simple_check.py [--require-corner-headers] <dir-with-extracted-libs> <out.json>
 """
+import argparse
 import json
 import re
 import statistics
@@ -22,7 +23,7 @@ import sys
 from pathlib import Path
 
 GROUPS = ["AO", "OA", "INVBUF", "SEQ", "SIMPLE"]
-CORNERS = ["FF", "TT", "SS"]
+CORNERS = {"FF": (0.77, 0), "TT": (0.7, 25), "SS": (0.63, 100)}
 REF_GROUPS = ["INVBUF", "AO"]  # headers are correct (0.77 V / 0 C for FF)
 # Fixed SIMPLE cells reported in detail.
 SIMPLE_CELLS = ["NAND2xp5", "NOR2xp33", "AND2x2", "XOR2xp5", "MAJx2"]
@@ -41,11 +42,13 @@ def parse(path):
     for key in ("nom_voltage", "nom_temperature", "default_operating_conditions"):
         m = re.search(rf"^\s*{key}\s*:\s*([^;]+);", text, re.M)
         hdr[key] = m.group(1).strip() if m else None
-    m = re.search(r"operating_conditions\s*\(\s*(\w+)\s*\)\s*\{(.*?)\}", text, re.S)
+    # Read the selected operating condition. The corrected FF name contains a dot.
+    default = (hdr["default_operating_conditions"] or "").strip('"')
+    m = re.search(rf'^\s*operating_conditions\s*\(\s*"?{re.escape(default)}"?\s*\)\s*\{{([^}}]*)\}}', text, re.M)
     if m:
-        hdr["operating_conditions"] = m.group(1)
+        hdr["operating_conditions"] = default
         for key in ("voltage", "temperature"):
-            mm = re.search(rf"{key}\s*:\s*([^;]+);", m.group(2))
+            mm = re.search(rf"\b{key}\s*:\s*([^;]+);", m.group(1))
             hdr["oc_" + key] = mm.group(1).strip() if mm else None
     # cells -> ordered list of (kind, idx1, idx2, matrix)
     cells = {}
@@ -99,7 +102,16 @@ def ratios(num, den, cells=None):
     }
 
 
-def main(libdir, out):
+def header_matches(hdr, corner):
+    try:
+        nominal = float(hdr["nom_voltage"]), float(hdr["nom_temperature"])
+        operating = float(hdr["oc_voltage"]), float(hdr["oc_temperature"])
+    except (KeyError, ValueError, TypeError):
+        return False
+    return nominal == operating == CORNERS[corner]
+
+
+def main(libdir, out, require_corner_headers=False):
     libdir = Path(libdir)
     files, data = {}, {}
     for g in GROUPS:
@@ -108,6 +120,9 @@ def main(libdir, out):
             if len(found) != 1:
                 sys.exit(f"ff_simple_check: expected one {g} {c} lib in {libdir}, found {len(found)}")
             hdr, tabs = parse(found[0])
+            hdr["matches_corner"] = header_matches(hdr, c)
+            if require_corner_headers and not hdr["matches_corner"]:
+                sys.exit(f"{found[0].name}: nominal or operating conditions do not match {c} {CORNERS[c]}")
             files[f"{g}_{c}"] = {"file": found[0].name, **hdr, "n_cells": len(tabs)}
             data[(g, c)] = tabs
 
@@ -138,7 +153,7 @@ def main(libdir, out):
     if abs(r_s - 1) <= TT_LIKE_BAND and (1 - r_ref) >= MIN_REF_GAP:
         verdict = "TT-like tables"
     elif abs(r_s - r_ref) <= FF_LIKE_BAND and (1 - r_ref) >= MIN_REF_GAP:
-        verdict = "FF tables with a wrong header"
+        verdict = "FF-like tables"
     else:
         verdict = "inconclusive"
     rec = {
@@ -147,7 +162,7 @@ def main(libdir, out):
         "points_index_pairs": POINTS,
         "thresholds": {
             "tt_like_band": TT_LIKE_BAND, "ff_like_band": FF_LIKE_BAND, "min_ref_gap": MIN_REF_GAP,
-            "rule": "TT-like if |r_simple-1|<=tt_like_band; FF-with-wrong-header if |r_simple-r_ref|<=ff_like_band; both need 1-r_ref>=min_ref_gap; else inconclusive",
+            "rule": "TT-like if |r_simple-1|<=tt_like_band; FF-like if |r_simple-r_ref|<=ff_like_band; both need 1-r_ref>=min_ref_gap; else inconclusive",
         },
         "headers": files,
         "ratios_by_group": cmp,
@@ -174,6 +189,8 @@ def main(libdir, out):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
-        sys.exit(__doc__)
-    main(*sys.argv[1:])
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--require-corner-headers", action="store_true")
+    parser.add_argument("libdir")
+    parser.add_argument("out")
+    main(**vars(parser.parse_args()))

@@ -1,0 +1,5 @@
+{"def": "cve2_rv32imc_wrapper.def",
+ "spef": "cve2_rv32imc_wrapper.spef",
+ "hdl_toplevel": "cve2_rv32imc_wrapper",
+ "pdk": {"cell_library": "asap7sc7p5t_28_R", "corners": ["FF"]},
+ "constraints": {"clock_port": "clk_i", "clock_period_ns": 1.0, "propagated_clock": true}}

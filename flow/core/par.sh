@@ -332,19 +332,7 @@ with open(os.path.join(stage, "manifest.json"), "w", encoding="utf-8") as f:
     f.write("\n")
 PY
   record_leak_guard "$stage" || return 1
-  # The existence check and the rename must be one filesystem operation,
-  # including when a competing process creates an empty destination directory.
-  python3 -I - "$stage" "$EXPORT_DEST" <<'PY' || return 1
-import ctypes, os, sys
-
-libc = ctypes.CDLL(None, use_errno=True)
-if not hasattr(libc, "renameat2"):
-    sys.exit("par.sh: --export requires renameat2(RENAME_NOREPLACE)")
-AT_FDCWD, RENAME_NOREPLACE = -100, 1
-stage, dest = map(os.fsencode, sys.argv[1:])
-if libc.renameat2(AT_FDCWD, stage, AT_FDCWD, dest, RENAME_NOREPLACE) != 0:
-    sys.exit(f"par.sh: cannot publish {sys.argv[2]}: {os.strerror(ctypes.get_errno())}")
-PY
+  rename_noreplace "$stage" "$EXPORT_DEST" || return 1
   trap - EXIT
 )
 if [[ $CHECK == 1 ]]; then
