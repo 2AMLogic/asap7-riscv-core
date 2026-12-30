@@ -108,31 +108,45 @@ sed -i 's/^\*DATE .*/*DATE "not recorded"/' "$SCRATCH/$TOP.spef"
 
 # ---- one klt sta request per period, the same DEF and SPEF at three corners ---
 STAGE="$SCRATCH/record"; mkdir -p "$STAGE"
-names=(ff-simple-fix.json tool-versions.txt)
 # klt builds an absolute Tcl script pathname from its request directory. The
 # pinned OpenROAD splits that pathname on spaces when sourcing its script.
 # On Linux, /proc/self/cwd names this same scratch directory in both processes.
 request_dir=.
 [[ ! -d /proc/self/cwd ]] || request_dir=/proc/self/cwd
-for p in "${PERIODS[@]}"; do
-  name="sta-${p%.*}ns"
-  names+=("$name.json" "$name.request.json")
-  cat >"$SCRATCH/$name.request.json" <<JSON
+run_period() {
+  local p="$1" name="$2"
+  # klt writes .klt/sta alongside the request. Each period keeps its own
+  # scripts, metrics and logs, with hard links to the same checked inputs.
+  mkdir "$SCRATCH/$name"
+  cd "$SCRATCH/$name"
+  ln -- "$SCRATCH/$TOP.def" "$SCRATCH/$TOP.spef" .
+  cat >"$name.request.json" <<JSON
 {"def": "$TOP.def",
  "spef": "$TOP.spef",
  "hdl_toplevel": "$TOP",
  "pdk": {"cell_library": "$CELL_LIB", "corners": ["SS", "TT", "FF"]},
  "constraints": {"clock_port": "clk_i", "clock_period_ns": $p, "propagated_clock": true}}
 JSON
-  rc=0
-  ( cd "$SCRATCH" && "${KLT[@]}" sta "$request_dir/$name.request.json" --pdk asap7 --pdk-root "$R" --format json ) \
-    >"$SCRATCH/$name.json" 2>"$SCRATCH/$name.err" || rc=$?
-  echo "sta.sh: $name exit $rc" >&2
-  [[ $rc -eq 0 ]] || { head -c 3000 "$SCRATCH/$name.json" "$SCRATCH/$name.err" >&2; die "klt sta failed ($name)" 1; }
-  python3 -I "$REPO/flow/core/validate_sta.py" "$SCRATCH/$name.request.json" "$SCRATCH/$name.json" "$R"
-  cp "$SCRATCH/$name.request.json" "$STAGE/"
-  record_write "$STAGE/$name.json" --scratch "$SCRATCH" --asap7 "$ASAP7" --repo "$REPO" --home "$HOME" <"$SCRATCH/$name.json"
+  if ! "${KLT[@]}" sta "$request_dir/$name.request.json" --pdk asap7 --pdk-root "$R" --format json \
+      >"$name.json" 2>"$name.err"; then
+    head -c 3000 "$name.json" "$name.err" >&2
+    die "klt sta failed ($name)" 1
+  fi
+  python3 -I "$REPO/flow/core/validate_sta.py" "$name.request.json" "$name.json" "$R"
+  cp "$name.request.json" "$STAGE/"
+  record_write "$STAGE/$name.json" --scratch "$SCRATCH" --asap7 "$ASAP7" --repo "$REPO" --home "$HOME" <"$name.json"
+}
+names=(ff-simple-fix.json tool-versions.txt)
+pids=()
+for p in "${PERIODS[@]}"; do
+  name="sta-${p%.*}ns"
+  names+=("$name.json" "$name.request.json")
+  run_period "$p" "$name" &
+  pids+=("$!")
 done
+rc=0
+for pid in "${pids[@]}"; do wait "$pid" || rc=1; done
+[[ $rc -eq 0 ]] || die "STA record incomplete" 1
 
 # ---- record -------------------------------------------------------------------
 V_OPENROAD="$(openroad_version)" || exit 1
