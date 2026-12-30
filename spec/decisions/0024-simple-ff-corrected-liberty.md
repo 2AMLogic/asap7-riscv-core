@@ -28,10 +28,11 @@ ends the deferral: the file is shown to be characterised at FF, **or a corrected
 
 ## Evidence (`flow/core/records/2026-12-30/sta/ff-simple-fix.json`)
 
-- Header: `nom_voltage` 0.77, `nom_temperature` 0, the same as the other four FF files. 56 cells.
+- The corrected file declares 0.77 V and 0 °C in both the nominal header and the selected
+  operating conditions. These values match the other four FF files. It contains 56 cells.
 - The same check that was inconclusive on the old file gives a median SIMPLE FF/TT delay ratio of
   **0.7354** against **0.7505** for the correctly labelled INVBUF and AO groups (within the script's
-  0.05 band): verdict "FF tables with a wrong header", its label for FF-like tables.
+  0.05 band). The table verdict is "FF-like tables".
 - The ratio skips `HAxp5`, `XNOR2x1`, `XNOR2x2`, `XNOR2xp5`, `XOR2x1`, `XOR2x2` and `XOR2xp5`. Their
   corrected FF models carry extra unconditional `non_unate` arcs that the TT and SS files lack, so the
   table lists do not line up. Elsewhere the arcs differ from SS only in how `when` conditions are

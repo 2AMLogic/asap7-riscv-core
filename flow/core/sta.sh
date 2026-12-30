@@ -17,6 +17,8 @@ set -euo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 # shellcheck source=flow/lib.sh
 source "$REPO/flow/lib.sh"
+# shellcheck source=flow/core/record_publish.sh
+source "$REPO/flow/core/record_publish.sh"
 # shellcheck source=fetch_checked.sh
 source "$REPO/fetch_checked.sh"
 TOP=cve2_rv32imc_wrapper
@@ -32,6 +34,7 @@ RCX_URL=https://raw.githubusercontent.com/The-OpenROAD-Project/OpenROAD-flow-scr
 RCX_SHA=32a117e5e866d3de1406e8f18d65b6f1857781f156638941a4769e25ef5252cc
 
 [[ $# -eq 2 && -d $1 && -d $2 ]] || die "usage: flow/core/sta.sh <asap7-checkout> <export-dir>"
+INPUT_REV="$(git -C "$REPO" rev-parse HEAD)"
 ASAP7="$(cd "$1" && pwd)"
 EXPORT="$(cd "$2" && pwd)"
 PIN_UPSTREAM="$(spec_sha 'Upstream repo')" || exit 1
@@ -48,14 +51,19 @@ OUT="$REPO/flow/core/records/$DATE/sta"
 [[ ! -e "$OUT" ]] || die "flow/core/records/$DATE/sta exists (records are append-only evidence)"
 
 # ---- the routed export must be the recorded one -------------------------------
-recorded() {  # artifact filename -> recorded sha256
-  python3 -I -c 'import json,sys; r=json.load(open(sys.argv[1])); print(next(a["sha256"] for a in r["bundle"]["artifacts"] if a["filename"]==sys.argv[2]))' \
-    "$REPO/$EXPORT_RECORD" "$1"
-}
+git -C "$REPO" cat-file blob "$INPUT_REV:$EXPORT_RECORD" >"$SCRATCH/route-export.json"
 for f in "$TOP.def" "$TOP.v"; do
-  [[ "$(sha "$EXPORT/$f")" == "$(recorded "$f")" ]] || die "$f does not match $EXPORT_RECORD" 1
-  cp "$EXPORT/$f" "$SCRATCH/$f"
+  cp -- "$EXPORT/$f" "$SCRATCH/$f"
 done
+python3 -I - "$SCRATCH/route-export.json" "$TOP.def" "$TOP.v" >"$SCRATCH/route.sha256" <<'PYTHON'
+import json, sys
+with open(sys.argv[1]) as record:
+    artifacts = json.load(record)["bundle"]["artifacts"]
+for name in sys.argv[2:]:
+    (digest,) = [a["sha256"] for a in artifacts if a["filename"] == name]
+    print(f"{digest}  {name}")
+PYTHON
+( cd "$SCRATCH" && sha256sum --check --strict route.sha256 ) || die "routed inputs do not match $INPUT_REV:$EXPORT_RECORD" 1
 grep -q "^DESIGN $TOP ;" "$SCRATCH/$TOP.def" || die "the DEF design is not $TOP" 1
 grep -q "^module $TOP\b" "$SCRATCH/$TOP.v" || die "the routed Verilog has no module $TOP" 1
 
@@ -71,32 +79,24 @@ uvx --quiet --from py7zr python -I -c \
   'import py7zr,sys; py7zr.SevenZipFile(sys.argv[1]).extractall(sys.argv[2])' \
   "$SCRATCH/simple_ff.7z" "$R/lib/7z"
 # Evidence for decision 0024: the header and delay-ratio check on the set as published.
-python3 -I "$REPO/flow/core/ff_simple_check.py" "$R/lib/7z" "$SCRATCH/ff-simple-fix.json"
+python3 -I "$REPO/flow/core/ff_simple_check.py" --require-corner-headers "$R/lib/7z" "$SCRATCH/ff-simple-fix.json"
 # The corrected file reuses two template names of the SEQ group with other index
 # values, which merge_lib refuses. Rename them in this file only (definitions and
 # references; every table carries its own index_1/index_2, so no data changes).
 sed -i -E 's/\((delay_template_7x7|power_template_7x7)\)/(\1_simple_ff)/g' \
   "$R"/lib/7z/asap7sc7p5t_SIMPLE_RVT_FF_nldm_250407.lib
 python3 -I "$REPO/flow/merge_lib.py" "$R/lib/${CELL_LIB}_FF.lib" "${CELL_LIB}_FF" "$R"/lib/7z/*_RVT_FF_nldm_*.lib
-# Every file of a corner must state one voltage and temperature.
-for c in SS:0.63:100 TT:0.7:25 FF:0.77:0; do
-  IFS=: read -r corner v t <<<"$c"
-  for f in "$R"/lib/7z/*_RVT_"$corner"_nldm_*.lib; do
-    grep -qE "^\s*nom_voltage\s*:\s*$v\s*;" "$f" && grep -qE "^\s*nom_temperature\s*:\s*$t\s*;" "$f" \
-      || die "$(basename "$f") is not at $v V / $t C" 1
-  done
-done
 
 # ---- parasitics: OpenRCX on the routed DEF ------------------------------------
 fetch_checked "$RCX_URL" "$SCRATCH/rcx_patterns.rules" "$RCX_SHA" || exit 1
-TLEF=("$R/libs/$CELL_LIB/techlef/"*.tlef)
+# OpenROAD runs in SCRATCH. Relative names leave host path characters out of Tcl.
 cat >"$SCRATCH/extract.tcl" <<TCL
-read_lef ${TLEF[0]}
-read_lef $R/libs/$CELL_LIB/lef/$CELL_LIB.lef
-read_def $SCRATCH/$TOP.def
+read_lef [lindex [glob pdk/libs/$CELL_LIB/techlef/*.tlef] 0]
+read_lef pdk/libs/$CELL_LIB/lef/$CELL_LIB.lef
+read_def $TOP.def
 define_process_corner -ext_model_index 0 X
-extract_parasitics -ext_model_file $SCRATCH/rcx_patterns.rules
-write_spef $SCRATCH/$TOP.spef
+extract_parasitics -ext_model_file rcx_patterns.rules
+write_spef $TOP.spef
 exit
 TCL
 ( cd "$SCRATCH" && openroad -no_splash -exit extract.tcl ) >"$SCRATCH/extract.log" 2>&1 \
@@ -108,8 +108,10 @@ sed -i 's/^\*DATE .*/*DATE "not recorded"/' "$SCRATCH/$TOP.spef"
 
 # ---- one klt sta request per period, the same DEF and SPEF at three corners ---
 STAGE="$SCRATCH/record"; mkdir -p "$STAGE"
+names=(ff-simple-fix.json tool-versions.txt)
 for p in "${PERIODS[@]}"; do
   name="sta-${p%.*}ns"
+  names+=("$name.json" "$name.request.json")
   cat >"$SCRATCH/$name.request.json" <<JSON
 {"def": "$TOP.def",
  "spef": "$TOP.spef",
@@ -122,6 +124,7 @@ JSON
     >"$SCRATCH/$name.json" 2>"$SCRATCH/$name.err" || rc=$?
   echo "sta.sh: $name exit $rc" >&2
   [[ $rc -eq 0 ]] || { head -c 3000 "$SCRATCH/$name.json" "$SCRATCH/$name.err" >&2; die "klt sta failed ($name)" 1; }
+  python3 -I "$REPO/flow/core/validate_sta.py" "$SCRATCH/$name.request.json" "$SCRATCH/$name.json" "$R"
   cp "$SCRATCH/$name.request.json" "$STAGE/"
   record_write "$STAGE/$name.json" --scratch "$SCRATCH" --asap7 "$ASAP7" --repo "$REPO" --home "$HOME" <"$SCRATCH/$name.json"
 done
@@ -133,7 +136,7 @@ V_OPENROAD="$(openroad_version)" || exit 1
   echo "openroad:     $V_OPENROAD"
   echo "asap7_pdk_r1p7: $PIN_PDK"
   echo "command:      flow/core/sta.sh <asap7-checkout> <export-dir>"
-  echo "input_rev:    $(git -C "$REPO" rev-parse HEAD)"
+  echo "input_rev:    $INPUT_REV"
   echo "sta_script:   sha256:$(sha "$REPO/flow/core/sta.sh")"
   echo "export_record: $EXPORT_RECORD"
   for f in "$TOP.def" "$TOP.v" "$TOP.spef"; do echo "input_$f: sha256:$(sha "$SCRATCH/$f")"; done
@@ -148,6 +151,5 @@ V_OPENROAD="$(openroad_version)" || exit 1
 } >"$STAGE/tool-versions.txt"
 cp "$SCRATCH/ff-simple-fix.json" "$STAGE/"
 record_leak_guard "$STAGE"
-mkdir -p "$OUT"
-cp "$STAGE"/* "$OUT/"
+record_publish_dir "$STAGE" "$OUT" "${names[@]}"
 echo "sta.sh: record -> ${OUT#"$REPO"/}" >&2
