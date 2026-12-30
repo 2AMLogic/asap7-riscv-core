@@ -87,12 +87,10 @@ git -C "$CELLS" archive --format=tar "$PIN_CELLS" 'LIB/NLDM/*_RVT_*_nldm_*.lib.7
   | tar -xf - -C "$PINNED/asap7sc7p5t_28"
 R="$SCRATCH/pdk"
 build_liberty_overlay "$PINNED" "$R" "$CELL_LIB" SS TT FF
+stage_lef_overlay "$CELLS" "$R" "$CELL_LIB" "$PIN_CELLS"
 # OpenROAD runs in SCRATCH. Relative names leave host path characters out of Tcl.
-TECH_LEF="pdk/libs/$CELL_LIB/techlef/${CELL_LIB}__nom.tlef"
-CELL_LEF="pdk/libs/$CELL_LIB/lef/$CELL_LIB.lef"
-mkdir -p "$SCRATCH/${TECH_LEF%/*}" "$SCRATCH/${CELL_LEF%/*}"
-git -C "$CELLS" cat-file blob "$PIN_CELLS:techlef_misc/asap7_tech_1x_201209.lef" >"$SCRATCH/$TECH_LEF"
-git -C "$CELLS" cat-file blob "$PIN_CELLS:LEF/asap7sc7p5t_28_R_1x_220121a.lef" >"$SCRATCH/$CELL_LEF"
+TECH_LEF="${TECH_LEF_DST#"$SCRATCH"/}"
+CELL_LEF="${CELL_LEF_DST#"$SCRATCH"/}"
 git -C "$CELLS" cat-file blob "$FF_FIX_REV:$FF_FIX_PATH" >"$SCRATCH/simple_ff.7z" \
   || die "cannot read $FF_FIX_PATH at $FF_FIX_REV (fetch the upstream history)" 1
 [[ "$(sha "$SCRATCH/simple_ff.7z")" == "$FF_FIX_SHA" ]] || die "corrected SIMPLE FF archive digest mismatch" 1

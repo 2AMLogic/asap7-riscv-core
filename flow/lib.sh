@@ -57,6 +57,10 @@
 #                                        extract_rvt_liberty into <root>/lib/7z, then merge the RVT
 #                                        Liberty for each corner under <root>/lib and write
 #                                        <root>/klt-pdk.json
+#   stage_lef_overlay <cells> <root> <cell-lib> [<rev>]
+#                                        stage the cell and tech LEFs from the cell checkout or
+#                                        directly from Git at <rev>; sets CELL_LEF_DST and TECH_LEF_DST.
+#                                        For checkout copies, also sets CELL_LEF_SRC and TECH_SRC.
 #   stage_physical_overlay <asap7> <root> <cell-lib>
 #                                        copy the cell LEF, cell GDS and tech LEF from the pinned
 #                                        checkout into <root>/libs and its DEF->GDS layer map to
@@ -240,14 +244,32 @@ build_liberty_overlay() {  # asap7 root cell_lib corner...
   } >"$root/klt-pdk.json"
 }
 
+stage_lef_overlay() {  # cells root cell-lib [rev]
+  # Both timing and routing use the same klt LEF layout (#301). Stage regular
+  # files (OpenROAD rejects a symlinked LEF, ORD-0001). The pinned tech LEF
+  # needs no edit since the negative M2 OFFSET fix in klayout-tools #4088.
+  local cells="$1" root="$2" cell_lib="$3" rev="${4:-}"
+  local cell_lef=LEF/asap7sc7p5t_28_R_1x_220121a.lef
+  local tech_lef=techlef_misc/asap7_tech_1x_201209.lef
+  CELL_LEF_DST="$root/libs/$cell_lib/lef/$cell_lib.lef"
+  TECH_LEF_DST="$root/libs/$cell_lib/techlef/${cell_lib}__nom.tlef"
+  mkdir -p "${CELL_LEF_DST%/*}" "${TECH_LEF_DST%/*}"
+  if [[ -n "$rev" ]]; then
+    git -C "$cells" cat-file blob "$rev:$cell_lef" >"$CELL_LEF_DST"
+    git -C "$cells" cat-file blob "$rev:$tech_lef" >"$TECH_LEF_DST"
+  else
+    CELL_LEF_SRC="$cells/$cell_lef"
+    TECH_SRC="$cells/$tech_lef"
+    cp "$CELL_LEF_SRC" "$CELL_LEF_DST"
+    cp "$TECH_SRC" "$TECH_LEF_DST"
+  fi
+}
+
 stage_physical_overlay() {  # asap7 root cell-lib -- the physical half of the scratch PDK overlay
   # The physical half of the overlay both routing drivers build on top of
   # build_liberty_overlay: flow/smoke/run.sh for the counter, flow/core/par.sh
-  # for the core wrapper. The cell LEF, cell GDS and tech LEF are copied
-  # unmodified from the pinned checkout -- copied, not symlinked, because
-  # OpenROAD rejects a symlinked LEF (ORD-0001); the tech LEF needs no edit,
-  # klayout-tools #4088 (negative M2 OFFSET) being fixed in the pinned
-  # release -- and the pinned PDK's own asap7_fromAPR.layermap is staged as
+  # for the core wrapper. Stage the LEFs and the cell GDS from the pinned
+  # checkout. The pinned PDK's own asap7_fromAPR.layermap is staged as
   # the KLayout layer map klt reads at <assets.klayout>/tech/<variant>.map for
   # the DEF->GDS merge. Without that map, routing shapes land on KLayout's
   # sequential default layers and overwrite device layers. The map is then
@@ -260,13 +282,10 @@ stage_physical_overlay() {  # asap7 root cell-lib -- the physical half of the sc
   # driver: its tool-versions.txt provenance rows hash the staged sources by
   # these names.
   local asap7="$1" root="$2" cell_lib="$3"
-  mkdir -p "$root/libs/$cell_lib/lef" "$root/libs/$cell_lib/techlef" "$root/libs/$cell_lib/gds" "$root/klayout/tech"
-  CELL_LEF_SRC="$asap7/asap7sc7p5t_28/LEF/asap7sc7p5t_28_R_1x_220121a.lef"
-  cp "$CELL_LEF_SRC" "$root/libs/$cell_lib/lef/$cell_lib.lef"
+  stage_lef_overlay "$asap7/asap7sc7p5t_28" "$root" "$cell_lib"
+  mkdir -p "$root/libs/$cell_lib/gds" "$root/klayout/tech"
   CELL_GDS_SRC="$asap7/asap7sc7p5t_28/GDS/asap7sc7p5t_28_R_220121a.gds"
   cp "$CELL_GDS_SRC" "$root/libs/$cell_lib/gds/$cell_lib.gds"
-  TECH_SRC="$asap7/asap7sc7p5t_28/techlef_misc/asap7_tech_1x_201209.lef"
-  cp "$TECH_SRC" "$root/libs/$cell_lib/techlef/${cell_lib}__nom.tlef"
   LAYERMAP_SRC="$asap7/asap7_pdk_r1p7/cdslib/asap7_TechLib_10/asap7_fromAPR.layermap"
   cp "$LAYERMAP_SRC" "$root/klayout/tech/asap7.map"
   python3 -I - "$root/klt-pdk.json" <<'PY'

@@ -118,6 +118,14 @@ if sys.argv[1] == "version":
 req = json.loads(Path(sys.argv[2]).read_text())
 pdk = Path(sys.argv[sys.argv.index("--pdk-root") + 1])
 lib = req["pdk"]["cell_library"]
+assets = json.loads((pdk / "klt-pdk.json").read_text())["assets"]
+libs = pdk / assets["libs_ref"]
+lef_files = {f.relative_to(libs).as_posix() for f in libs.rglob("*") if f.is_file()}
+assert lef_files == {
+    f"{lib}/lef/{lib}.lef",
+    f"{lib}/techlef/{lib}__nom.tlef",
+}, lef_files
+assert "klayout" not in assets and not (pdk / "klayout").exists()
 
 def digest(path):
     return "sha256:" + hashlib.sha256(Path(path).read_bytes()).hexdigest()
