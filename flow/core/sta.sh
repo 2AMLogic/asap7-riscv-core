@@ -77,18 +77,22 @@ grep -q "^DESIGN $TOP ;" "$SCRATCH/$TOP.def" || die "the DEF design is not $TOP"
 grep -q "^module $TOP\b" "$SCRATCH/$TOP.v" || die "the routed Verilog has no module $TOP" 1
 
 # ---- libraries: pinned SS/TT/FF, SIMPLE FF replaced by the corrected file -----
-# Feed the shared overlay builders a private snapshot of the pinned trees.
-# A checkout at the expected HEAD can still have modified or untracked files.
+# Feed the shared Liberty builder a private snapshot of the pinned decks, and
+# write the two LEFs from their pinned objects. A checkout at the expected HEAD
+# can still have modified or untracked files. These are the only PDK files the
+# timing run reads; the routing drivers' GDS and layer map are not staged.
 PINNED="$SCRATCH/pinned"
-mkdir -p "$PINNED/asap7sc7p5t_28" "$PINNED/asap7_pdk_r1p7"
-git -C "$CELLS" archive --format=tar "$PIN_CELLS" 'LIB/NLDM/*_RVT_*_nldm_*.lib.7z' LEF GDS techlef_misc \
+mkdir -p "$PINNED/asap7sc7p5t_28"
+git -C "$CELLS" archive --format=tar "$PIN_CELLS" 'LIB/NLDM/*_RVT_*_nldm_*.lib.7z' \
   | tar -xf - -C "$PINNED/asap7sc7p5t_28"
-# The layer map is a symlink to another file in this directory.
-git -C "$PDK" archive --format=tar "$PIN_PDK" cdslib/asap7_TechLib_10 \
-  | tar -xf - -C "$PINNED/asap7_pdk_r1p7"
 R="$SCRATCH/pdk"
 build_liberty_overlay "$PINNED" "$R" "$CELL_LIB" SS TT FF
-stage_physical_overlay "$PINNED" "$R" "$CELL_LIB"
+# OpenROAD runs in SCRATCH. Relative names leave host path characters out of Tcl.
+TECH_LEF="pdk/libs/$CELL_LIB/techlef/${CELL_LIB}__nom.tlef"
+CELL_LEF="pdk/libs/$CELL_LIB/lef/$CELL_LIB.lef"
+mkdir -p "$SCRATCH/${TECH_LEF%/*}" "$SCRATCH/${CELL_LEF%/*}"
+git -C "$CELLS" cat-file blob "$PIN_CELLS:techlef_misc/asap7_tech_1x_201209.lef" >"$SCRATCH/$TECH_LEF"
+git -C "$CELLS" cat-file blob "$PIN_CELLS:LEF/asap7sc7p5t_28_R_1x_220121a.lef" >"$SCRATCH/$CELL_LEF"
 git -C "$CELLS" cat-file blob "$FF_FIX_REV:$FF_FIX_PATH" >"$SCRATCH/simple_ff.7z" \
   || die "cannot read $FF_FIX_PATH at $FF_FIX_REV (fetch the upstream history)" 1
 [[ "$(sha "$SCRATCH/simple_ff.7z")" == "$FF_FIX_SHA" ]] || die "corrected SIMPLE FF archive digest mismatch" 1
@@ -107,10 +111,6 @@ python3 -I "$REPO/flow/merge_lib.py" "$R/lib/${CELL_LIB}_FF.lib" "${CELL_LIB}_FF
 
 # ---- parasitics: OpenRCX on the routed DEF ------------------------------------
 fetch_checked "$RCX_URL" "$SCRATCH/rcx_patterns.rules" "$RCX_SHA" || exit 1
-# OpenROAD runs in SCRATCH. Relative names leave host path characters out of Tcl.
-tech_lefs=("$R/libs/$CELL_LIB/techlef/"*.tlef)
-TECH_LEF="${tech_lefs[0]#"$SCRATCH"/}"
-CELL_LEF="pdk/libs/$CELL_LIB/lef/$CELL_LIB.lef"
 cat >"$SCRATCH/extract.tcl" <<TCL
 read_lef $TECH_LEF
 read_lef $CELL_LEF

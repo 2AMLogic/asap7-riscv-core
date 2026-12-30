@@ -19,13 +19,12 @@ CELLS="$FA/asap7sc7p5t_28"; PDK="$FA/asap7_pdk_r1p7"
 SEQ=LIB/NLDM/asap7sc7p5t_SEQ_RVT
 TECH_LEF=techlef_misc/asap7_tech_1x_201209.lef
 CELL_LEF=LEF/asap7sc7p5t_28_R_1x_220121a.lef
-MAP=cdslib/asap7_TechLib_10/asap7_fromAPR.layermap
-mkdir -p "$CELLS"/{LIB/NLDM,LEF,GDS,techlef_misc} "$PDK/$(dirname "$MAP")"
+# No GDS, layer map or KLayout descriptor: the timing run must not need them.
+mkdir -p "$CELLS"/{LIB/NLDM,LEF,techlef_misc} "$PDK"
 for c in SS TT FF; do printf '%s deck\n' "$c" >"${CELLS}/${SEQ}_${c}_nldm_stub.lib.7z"; done
 printf 'pinned cell LEF\n' >"$CELLS/$CELL_LEF"
 printf 'pinned tech LEF\n' >"$CELLS/$TECH_LEF"
-touch "$CELLS/GDS/asap7sc7p5t_28_R_220121a.gds" "$PDK/$MAP.target"
-ln -s "${MAP##*/}.target" "$PDK/$MAP"
+printf 'fixture PDK\n' >"$PDK/README.md"
 for sub in "$CELLS" "$PDK"; do
   git -C "$sub" add -A
   git -C "$sub" -c user.name=test -c user.email=t@t commit -qm 'pin PDK inputs'
