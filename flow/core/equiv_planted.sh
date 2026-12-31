@@ -16,11 +16,12 @@ set -euo pipefail
 usage() { echo "usage: equiv_planted.sh <netlist.v> <asap7-checkout> [--module <name>] [--map-dir <dir>] [--out <dir>]" >&2; exit 2; }
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 [[ $# -ge 2 ]] || usage
-NETLIST="$1" ASAP7="$2" MODULE=cve2_decoder PASS=(); shift 2
+NETLIST="$1" ASAP7="$2" MODULE=cve2_decoder OUT="" PASS=(); shift 2
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --module) MODULE="${2:?--module takes a value}" ;;
-    --map-dir|--out) PASS+=("$1" "${2:?$1 takes a value}") ;;
+    --out) OUT="${2:?--out takes a directory}"; PASS+=("--out" "$OUT") ;;
+    --map-dir) PASS+=("$1" "${2:?$1 takes a value}") ;;
     *) usage ;;
   esac
   shift 2
@@ -28,15 +29,28 @@ done
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-awk -v module="$MODULE" '/^module / && $0 ~ ("[\\\\ ]" module " *\\(") { inside = 1 }
-     inside && !done && sub(/AND2x2_ASAP7_75t_R/, "OR2x2_ASAP7_75t_R") { done = 1 }
-     /^endmodule/ { inside = 0 }
-     { print }
-     END { exit !done }' "$NETLIST" >"$TMP/netlist.v" \
-  || { echo "equiv_planted.sh: no AND2x2 found in $MODULE" >&2; exit 1; }
+python3 -I "$REPO/flow/core/equiv_lib.py" plant "$NETLIST" "$MODULE" >"$TMP/netlist.v"
 
+# Read only the summary emitted by this invocation, after any requested records
+# were published. A setup or publication failure can also return exit 1.
 rc=0
-"$REPO/flow/core/equiv.sh" "$TMP/netlist.v" "$ASAP7" --module "$MODULE" \
-  --tool-versions "$(dirname "$NETLIST")/tool-versions.txt" ${PASS[@]+"${PASS[@]}"} || rc=$?
+"$REPO/flow/core/equiv.sh" "$TMP/netlist.v" "$ASAP7" --module "$MODULE" --print-summary \
+  --tool-versions "$(dirname "$NETLIST")/tool-versions.txt" ${PASS[@]+"${PASS[@]}"} >"$TMP/summary.json" || rc=$?
+[[ -n "$OUT" ]] || cat "$TMP/summary.json"
 [[ $rc == 1 ]] || { echo "equiv_planted.sh: FAIL: expected exit 1 (not equivalent), got $rc" >&2; exit 1; }
-echo "equiv_planted.sh: ok: the planted gate change in $MODULE is reported not equivalent" >&2
+python3 -I - "$TMP/summary.json" "$MODULE" <<'CHECK'
+import json, sys
+
+path, module = sys.argv[1:]
+try:
+    with open(path) as src:
+        summary = json.load(src)
+    result = summary["modules"][module]
+    confirmed = (summary["exit_status"] == 1 and result["verdict"] == "not_equivalent"
+                 and result["replay_confirmed"] is True)
+except (OSError, ValueError, KeyError, TypeError):
+    confirmed = False
+if not confirmed:
+    sys.exit(f"equiv_planted.sh: FAIL: no replay-confirmed mismatch for {module} in this run")
+CHECK
+echo "equiv_planted.sh: ok: replay confirmed the planted gate change in $MODULE" >&2

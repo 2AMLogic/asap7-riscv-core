@@ -8,11 +8,12 @@
 #
 # usage: flow/core/equiv.sh <netlist.v> <asap7-checkout> [--out <dir>]
 #          [--module <name>]... [--tool-versions <file>] [--timeout-s <N>]
-#          [--map-dir <dir>]
+#          [--map-dir <dir>] [--print-summary]
 #
 #   --out            write the reports, summary.json and tool-versions.txt
 #                    there (refused if it already holds records); default:
 #                    scratch only, summary on stdout
+#   --print-summary  also emit the summary on stdout after publishing --out
 #   --module         prove only these (default: decoder, ALU, register file,
 #                    load-store unit, controller, clock gate)
 #   --tool-versions  the netlist's provenance file (default: the
@@ -25,7 +26,7 @@
 # pin takes no register map and mis-imports the flip-flop's Liberty; the spec
 # pin is unchanged.
 #
-# Exit status: 0 every requested module equivalent; 1 a counterexample; 2
+# Exit status: 0 every requested module equivalent; 1 a replay-confirmed counterexample; 2
 # refused invocation; 3 inconclusive (never a pass).
 set -euo pipefail
 
@@ -36,9 +37,10 @@ EQUIV_KLT=klayout-tools@git+https://github.com/2AMLogic/klayout-tools@b37cfc81f0
 TOP=cve2_rv32imc_wrapper
 CELL_LIB=asap7sc7p5t_28_R
 
-OUT="" TOOL_VERSIONS="" ARGS=() PASS=()
+OUT="" TOOL_VERSIONS="" PRINT_SUMMARY=0 ARGS=() PASS=()
 while [[ $# -gt 0 ]]; do
   case "$1" in
+    --print-summary) PRINT_SUMMARY=1 ;;
     --out) OUT="${2:?--out takes a directory}"; shift ;;
     --tool-versions) TOOL_VERSIONS="${2:?--tool-versions takes a file}"; shift ;;
     --module|--timeout-s) PASS+=("$1" "${2:?$1 takes a value}"); shift ;;
@@ -100,5 +102,8 @@ done
   echo "netlist:      sha256:$(sha "$NETLIST")"
 } >"$OUT/tool-versions.txt"
 record_leak_guard "$OUT"
+if [[ $PRINT_SUMMARY == 1 ]]; then
+  cat "$SCRATCH/out/summary.json"
+fi
 echo "equiv.sh: records -> $OUT (exit $rc)" >&2
 exit "$rc"

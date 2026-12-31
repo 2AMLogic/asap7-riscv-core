@@ -7,12 +7,14 @@ nothing here is fabricated or measured, and no timing is claimed.
 usage: equiv_lib.py --netlist <v> --gold <converted.v> --liberty <lib>
                     --tool-versions <txt> --klt <cmd> --work <dir> --out <dir>
                     [--module <base>]... [--timeout-s N] [--map-dir <dir>]
+       equiv_lib.py plant <netlist.v> <base>  (write the negative control to stdout)
 
 Writes <out>/<module>.json (the klt equiv report), <out>/summary.json and, per
 module, <out>/<module>.request.json (what klt was asked) and, for a module
 with flip-flops, <out>/<module>.map.json (the register map, derived by
 flow/core/equiv_map.py, or read from --map-dir).
-Exit: 0 every requested module equivalent; 1 a counterexample; 3 inconclusive
+Exit: 0 every requested module equivalent; 1 a replay-confirmed counterexample;
+3 inconclusive
 (missing module boundary, hash mismatch, timeout, tool error, unsupported, or a
 failed or unconfirmed cell-model check).
 """
@@ -88,24 +90,48 @@ def netlist_modules(text):
     return {m.group(1).lstrip("\\"): m.group(0) for m in MODULE_RE.finditer(text)}
 
 
-def extract(mods, base):
-    """(netlist name, module text renamed to <base>) or (None, reason)."""
+def leaf_module(mods, base):
+    """Select the unique netlist leaf with the requested base name."""
     names = [n for n in mods if base_name(n) == base]
     if len(names) != 1:
-        return None, f"netlist has {len(names)} module boundaries for {base} (need exactly 1)"
+        raise ValueError(f"netlist has {len(names)} module boundaries for {base} (need exactly 1)")
     body = mods[names[0]]
     for other in mods:
         if other != names[0] and re.search(r"^\s*\\?%s\s" % re.escape(other), body, re.M):
-            return None, f"{base} instantiates netlist module {other}; not handled"
-    return names[0], MODULE_RE.sub(
+            raise ValueError(f"{base} instantiates netlist module {other}; not handled")
+    return names[0], body
+
+
+def extract(mods, base):
+    """(netlist name, module text renamed to <base>) or (None, reason)."""
+    try:
+        name, body = leaf_module(mods, base)
+    except ValueError as exc:
+        return None, str(exc)
+    return name, MODULE_RE.sub(
         lambda m: m.group(0).replace("module " + m.group(1), "module " + base, 1), body) + "\n"
+
+
+def plant(netlist, base):
+    """Change the first AND2x2 instance in the same leaf module a proof would select."""
+    _, body = leaf_module(netlist_modules(netlist), base)
+    changed, count = re.subn(r"^([ \t]*)AND2x2_ASAP7_75t_R(?=[ \t]+\S+\s*\()",
+                             r"\g<1>OR2x2_ASAP7_75t_R", body, count=1, flags=re.MULTILINE)
+    if not count:
+        raise ValueError(f"no AND2x2 instance found in {base}")
+    return netlist.replace(body, changed, 1)
+
+
+def replay_confirmed(report):
+    trace = report.get("counterexample")
+    return isinstance(trace, dict) and trace.get("confirmed_by_simulation") is True
 
 
 def verdict(returncode, report):
     status = report.get("status") if isinstance(report, dict) else None
     if returncode == 0 and status == "equivalent":
         return "equivalent"
-    if returncode == 3 and status == "counterexample":
+    if returncode == 3 and status == "counterexample" and replay_confirmed(report):
         return "not_equivalent"
     return "inconclusive"
 
@@ -156,23 +182,28 @@ def run_klt(klt, d, timeout_s):
     try:
         report = json.loads(stdout)
     except ValueError:
-        report = {"error": "klt equiv produced no JSON report", "exit": rc, "stderr": stderr[-2000:]}
+        report = None
+    if not isinstance(report, dict):
+        report = {"error": "klt equiv produced no JSON report object", "exit": rc, "stderr": stderr[-2000:]}
     return rc, report
 
 
-def proof_import(d):
-    """The Liberty reads klt wrote into the proof script under d, or None."""
+def proof_import(d, report):
+    """The resolved Yosys executable and its stage-1 Liberty reads, if both are known."""
+    yosys = report.get("yosys_binary")
+    if not isinstance(yosys, str) or not os.path.isabs(yosys):
+        return None
     try:
         with open(os.path.join(d, ".klt", "equiv", "equiv_seq_stage1.ys")) as fh:
             m = IMPORT_RE.search(fh.read())
     except OSError:
         return None
-    return m.group(1) if m else None
+    return (yosys, m.group(1)) if m else None
 
 
 def probe_import(klt, liberty, work):
     """Ask klt to prove a two-cell netlist against itself and return the
-    Liberty reads it put in the proof script (None if it wrote none)."""
+    Yosys executable and Liberty reads used in that proof."""
     d = os.path.join(work, "cell_probe")
     os.makedirs(d, exist_ok=True)
     with open(os.path.join(d, "probe.v"), "w") as fh:
@@ -182,11 +213,11 @@ def probe_import(klt, liberty, work):
     side = {"sources": ["probe.v"], "top": "probe", "liberty": liberty}
     with open(os.path.join(d, "request.json"), "w") as fh:
         json.dump({"gold": side, "gate": side, "engine": "yosys-sequential"}, fh)
-    run_klt(klt, d, 120)
-    return proof_import(d)
+    _, report = run_klt(klt, d, 120)
+    return proof_import(d, report)
 
 
-def check_cell_models(reads, work, label):
+def check_cell_models(yosys, reads, work, label):
     """Truth-table mismatches of the sequential cells imported by the Yosys
     commands `reads`, per cell and in total (BAD); 0 total means they simulate
     as their Liberty groups state."""
@@ -194,7 +225,7 @@ def check_cell_models(reads, work, label):
     script = os.path.join(work, f"cells_{label}.ys")
     with open(script, "w") as fh:
         fh.write(f'{reads.rstrip()}\nwrite_verilog -noattr "{cells}"\n')
-    subprocess.run(["yosys", "-q", "-s", script], check=True, capture_output=True)
+    subprocess.run([yosys, "-q", "-s", script], check=True, capture_output=True)
     with open(cells) as fh:
         mods = netlist_modules(fh.read())
     tb = os.path.join(work, f"cell_tb_{label}.v")
@@ -208,21 +239,44 @@ def check_cell_models(reads, work, label):
     return counts
 
 
+def validate_map(doc):
+    """Validate the fields consumed by the proof request and its summary."""
+    def name(value):
+        return isinstance(value, str) and bool(value.strip())
+
+    def names(value):
+        return isinstance(value, list) and all(name(item) for item in value)
+
+    if not isinstance(doc, dict) or "register_map" not in doc:
+        raise ValueError("expected a JSON object with a register_map field")
+    for key in ("gold_bits", "gate_flip_flops"):
+        count = doc.get(key)
+        if type(count) is not int or count < 0:
+            raise ValueError(f"{key} must be a nonnegative integer")
+    for key, valid_value in (("register_map", name), ("unresolved_gate", names)):
+        entries = doc.get(key)
+        if not isinstance(entries, dict) or not all(name(k) and valid_value(v) for k, v in entries.items()):
+            raise ValueError(f"missing or invalid {key} entries")
+    if not names(doc.get("unpaired_gold")):
+        raise ValueError("unpaired_gold must list register names")
+
+
 def register_map(base, params, d, args):
     """The map document for the module in d: read from --map-dir, else derived."""
-    out = os.path.join(d, "map.json")
     if args.map_dir:
-        with open(os.path.join(args.map_dir, base + ".map.json")) as src, open(out, "w") as fh:
-            fh.write(src.read())
+        path = os.path.join(args.map_dir, base + ".map.json")
     else:
+        path = os.path.join(d, "map.json")
         cmd = [sys.executable, "-I", MAPPER, "--gold", os.path.join(d, "gold.v"), "--top", base,
                "--gate", os.path.join(d, "gate.v"), "--liberty", args.liberty,
-               "--work", os.path.join(d, "map"), "--out", out]
+               "--work", os.path.join(d, "map"), "--out", path]
         for k, v in sorted(params.items()):
             cmd += ["--param", f"{k}={v}"]
         subprocess.run(cmd, check=True, capture_output=True, text=True)
-    with open(out) as fh:
-        return json.load(fh)
+    with open(path) as fh:
+        doc = json.load(fh)
+    validate_map(doc)
+    return doc
 
 
 def pairing(report, sent):
@@ -402,13 +456,18 @@ def main(argv):
         args.map_dir = os.path.abspath(args.map_dir)
     args.work = os.path.abspath(args.work)
     summary["liberty_sha256"] = sha(args.liberty)
-    reads = probe_import(args.klt, args.liberty, args.work)
-    if reads is None:
-        return finish(3, "cannot read klt's Liberty import from a probe proof script")
+    model = probe_import(args.klt, args.liberty, args.work)
+    if model is None:
+        return finish(3, "cannot identify the probe proof's Yosys executable and Liberty import")
+    yosys, reads = model
+    summary["cell_model_yosys_binary"] = yosys
     # The Liberty file is passed to klt as shipped; the plain import is recorded
     # to show what klt's import changes.
-    plain = check_cell_models(f'read_liberty -ignore_miss_func "{args.liberty}"', args.work, "plain")
-    proof = check_cell_models(reads, args.work, "proof")
+    try:
+        plain = check_cell_models(yosys, f'read_liberty -ignore_miss_func "{args.liberty}"', args.work, "plain")
+        proof = check_cell_models(yosys, reads, args.work, "proof")
+    except (OSError, KeyError, ValueError, subprocess.CalledProcessError) as exc:
+        return finish(3, f"cannot check sequential cell models with {yosys}: {exc}")
     summary["cell_model_mismatches"] = {"plain_read_liberty": plain, "proof_import": proof}
     summary["plain_read_liberty_model_matches"] = plain.get("BAD") == 0
     models_ok = proof.get("BAD") == 0
@@ -440,11 +499,11 @@ def main(argv):
                 continue
             v = verdict(rc, report)
             # A verdict counts only if this proof imported the cells as checked.
-            checked = proof_import(os.path.join(args.work, base)) == reads
+            checked = proof_import(os.path.join(args.work, base), report) == model
             if not checked:
                 v = "inconclusive"
             coverage = report.get("coverage") or {}
-            summary["modules"][base] = {
+            result = {
                 "verdict": v,
                 "klt_status": report.get("status"),
                 "netlist_module": name,
@@ -456,8 +515,15 @@ def main(argv):
                 "diagnostics": [d.get("code") for d in report.get("diagnostics") or []],
                 "proof_used_checked_cell_import": checked,
             }
+            summary["modules"][base] = result
+            if report.get("status") == "counterexample":
+                result["replay_confirmed"] = replay_confirmed(report)
+                if not result["replay_confirmed"]:
+                    result["reason"] = "simulation did not confirm the counterexample"
+            if not checked:
+                result["reason"] = "cannot match the module proof's Yosys executable and Liberty import to the cell check"
             if mapped:
-                summary["modules"][base]["register_map"] = {
+                result["register_map"] = {
                     "source": "--map-dir" if args.map_dir else "derived by flow/core/equiv_map.py",
                     "gold_bits": mapped["gold_bits"],
                     "gate_flip_flops": mapped["gate_flip_flops"],
@@ -468,9 +534,9 @@ def main(argv):
                 }
                 if v == "inconclusive":
                     try:
-                        summary["modules"][base]["tie_diagnostic"] = tie_diagnostic(base, request, args)
+                        result["tie_diagnostic"] = tie_diagnostic(base, request, args)
                     except (OSError, ValueError) as exc:
-                        summary["modules"][base]["tie_diagnostic"] = {"not_run": str(exc)}
+                        result["tie_diagnostic"] = {"not_run": str(exc)}
             with open(os.path.join(args.out, base + ".json"), "w") as fh:
                 json.dump(report, fh)
         m = summary["modules"][base]
@@ -484,4 +550,13 @@ def main(argv):
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    if sys.argv[1:2] == ["plant"]:
+        if len(sys.argv) != 4:
+            sys.exit("usage: equiv_lib.py plant <netlist.v> <module>")
+        try:
+            with open(sys.argv[2]) as src:
+                sys.stdout.write(plant(src.read(), sys.argv[3]))
+        except (OSError, ValueError) as exc:
+            sys.exit(f"equiv: {exc}")
+    else:
+        sys.exit(main(sys.argv[1:]))

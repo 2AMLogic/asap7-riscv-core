@@ -5,7 +5,8 @@
 # map each module's request carries, the check that each proof imported the
 # cells as tested, the tie-off diagnostic's rewrite, and the pairing rules of
 # flow/core/equiv_map.py. Stand-in tools replace klt, yosys, iverilog and vvp,
-# so it needs no PDK or network; the live negative control is
+# so it needs no PDK or network. The planted wrapper is also exercised with
+# a stand-in proof driver. The live negative control is
 # flow/core/equiv_planted.sh.
 set -euo pipefail
 
@@ -27,8 +28,12 @@ print("header", body.splitlines()[0])
 print("alu", m["extract"](mods, "alu")[0])
 print("missing", m["extract"](mods, "lsu")[0])
 v = m["verdict"]
-print("verdicts", v(0, {"status": "equivalent"}), v(3, {"status": "counterexample"}),
+confirmed = {"status": "counterexample", "counterexample": {"confirmed_by_simulation": True}}
+print("verdicts", v(0, {"status": "equivalent"}), v(3, confirmed),
       v(4, {"status": "inconclusive"}), v(1, {"error": "x"}), v(None, {}), v(1, {"status": "equivalent"}))
+unconfirmed = [None, {}, {"confirmed_by_simulation": None}, {"confirmed_by_simulation": False},
+               {"confirmed_by_simulation": 1}, {"confirmed_by_simulation": "true"}]
+print("unconfirmed", all(v(3, dict(confirmed, counterexample=c)) == "inconclusive" for c in unconfirmed))
 o = m["overall"]
 print("exits", o(["equivalent"]), o(["equivalent", "inconclusive"]), o(["inconclusive", "not_equivalent"]), o([]))
 r = m["register_count"]
@@ -42,6 +47,7 @@ eq "name-encoded parameters" '$paramod\alu\P=1' "$(got alu)"
 eq "missing boundary" None "$(got missing)"
 eq "only exit 0 + equivalent passes" \
   "equivalent not_equivalent inconclusive inconclusive inconclusive inconclusive" "$(got verdicts)"
+eq "a mismatch needs an explicitly confirmed replay" True "$(got unconfirmed)"
 eq "exit mapping" "0 3 1 3" "$(got exits)"
 eq "register count never invented" "not reported | not applicable (no registers)" "$(got regs)"
 
@@ -109,10 +115,9 @@ eq "only the tied control is removed" "{'SETN': 1} True False True" "$(got tied)
 eq "derived cell keeps the live control" "False False True False" "$(got derived)"
 eq "an untied flip-flop is not rewritten" "refused" "$(got untied)"
 
-# The proof path, with stand-ins for yosys, iverilog, vvp and a klt that always
-# proves equivalence and writes the Liberty reads of its proof script.
-# FAKE_BAD=1 makes the cell-model check fail for the proof's import;
-# FAKE_DRIFT=1 makes the module proofs import something else than the probe did.
+# The proof path with stand-in tools. klt reports the chosen Yosys executable
+# and writes the Liberty reads for each proof. Only the decoder can return a
+# planted counterexample, so the other modules exercise verdict precedence.
 mkdir "$TMP/bin"
 cat >"$TMP/bin/yosys" <<'SH'
 #!/usr/bin/env bash
@@ -123,19 +128,46 @@ case "$out" in
   *) printf 'module %s (a);\nendmodule\n' DFFASRHQNx1_ASAP7_75t_R DLLx1_ASAP7_75t_R >"$out" ;;
 esac
 SH
+cat >"$TMP/bin/proof-yosys" <<'SH'
+#!/usr/bin/env bash
+echo "$3" >>"$YOSYS_CALLS"
+exec yosys "$@"
+SH
 printf '#!/bin/sh\n' >"$TMP/bin/iverilog"
 cat >"$TMP/bin/vvp" <<'SH'
 #!/bin/sh
 case "$1" in *proof*) echo "BAD=${FAKE_BAD:-0}" ;; *) echo "BAD=2" ;; esac
 SH
-cat >"$TMP/bin/klt" <<'SH'
-#!/usr/bin/env bash
-read=faithful
-[[ "${FAKE_DRIFT:-0}" == 1 && "$PWD" != *cell_probe ]] && read=other
-mkdir -p .klt/equiv
-printf 'design -stash gold_design\nread_liberty %s\nread_verilog gate.v\n' "$read" >.klt/equiv/equiv_seq_stage1.ys
-echo '{"status": "equivalent"}'
-SH
+cat >"$TMP/bin/klt" <<'PY'
+#!/usr/bin/env python3
+import json
+import os
+from pathlib import Path
+
+work = Path.cwd()
+reads, binary = "faithful", os.environ["KLT_YOSYS_BINARY"]
+drift = os.environ.get("FAKE_DRIFT")
+if work.name == "cell_probe" and drift == "unknown":
+    binary = None
+if work.name != "cell_probe":
+    if drift == "import":
+        reads = "different"
+    if drift == "binary":
+        binary = "/other/yosys"
+artifacts = work / ".klt" / "equiv"
+artifacts.mkdir(parents=True, exist_ok=True)
+(artifacts / "equiv_seq_stage1.ys").write_text(
+    f"design -stash gold_design\nread_liberty {reads}\nread_verilog gate.v\n")
+report = {"status": "equivalent", "yosys_binary": binary}
+if work.name == "cve2_decoder" and "FAKE_REPLAY" in os.environ:
+    replay = json.loads(os.environ["FAKE_REPLAY"])
+    report.update(status="counterexample", counterexample={"confirmed_by_simulation": replay})
+    if replay is None:
+        report["diagnostics"] = [{"code": "simulation_unavailable"}]
+    print(json.dumps(report))
+    raise SystemExit(3)
+print(json.dumps(report))
+PY
 chmod +x "$TMP"/bin/*
 printf 'module cve2_decoder(a);\nendmodule\nmodule cve2_alu(a);\nendmodule\n' >"$TMP/hier.v"
 printf 'module cve2_controller(a);\n  input rst_ni;\n  DFFASRHQNx1_ASAP7_75t_R _7_ (\n  );\nendmodule\n' >>"$TMP/hier.v"
@@ -146,7 +178,8 @@ echo '{"gold_bits": 1, "gate_flip_flops": 1, "unresolved_gate": {}, "unpaired_go
 echo "converted_verilog: sha256:$(sha256sum "$TMP/gold.v" | cut -d' ' -f1)" >"$TMP/tv.txt"
 prove() {  # name FAKE_BAD [FAKE_DRIFT] -> exit status; records in $TMP/<name>
   local rc=0
-  PATH="$TMP/bin:$PATH" FAKE_BAD="$2" FAKE_DRIFT="${3:-0}" python3 -I "$HERE/equiv_lib.py" --netlist "$TMP/hier.v" \
+  KLT_YOSYS_BINARY="$TMP/bin/proof-yosys" YOSYS_CALLS="$TMP/$1.yosys.log" \
+    PATH="$TMP/bin:$PATH" FAKE_BAD="$2" FAKE_DRIFT="${3:-0}" python3 -I "$HERE/equiv_lib.py" --netlist "$TMP/hier.v" \
     --gold "$TMP/gold.v" --liberty "$TMP/raw.lib" --tool-versions "$TMP/tv.txt" --klt klt --map-dir "$TMP/maps" \
     --module cve2_decoder --module cve2_alu --module cve2_controller \
     --work "$TMP/$1/w" --out "$TMP/$1" 2>/dev/null || rc=$?
@@ -169,7 +202,108 @@ eq "the failing plain import is recorded" "False True" "$(field fixed/summary.js
   '"%s %s" % (s["plain_read_liberty_model_matches"], s["sequential_cell_models_match_liberty"])')"
 eq "a failed model check is not a pass" 3 "$(prove refused 1)"
 ok_if "and proves nothing" test ! -e "$TMP/refused/cve2_decoder.json" -a ! -e "$TMP/refused/cve2_controller.json"
-eq "a proof with another cell import is not a pass" 3 "$(prove drift 0 1)"
+eq "a proof with another cell import is not a pass" 3 "$(prove drift 0 import)"
 eq "drift verdicts" "inconclusive inconclusive inconclusive" "$(field drift/summary.json "$verdicts")"
+
+eq "both cell checks use the Yosys selected by klt" \
+  "$(printf '%s\n' "$TMP/fixed/w/cells_plain.ys" "$TMP/fixed/w/cells_proof.ys")" "$(cat "$TMP/fixed.yosys.log")"
+eq "identical imports with a different proof executable give no verdict" 3 "$(prove other-yosys 0 binary)"
+eq "the executable mismatch is recorded" False "$(field other-yosys/summary.json \
+  's["modules"]["cve2_decoder"]["proof_used_checked_cell_import"]')"
+eq "a probe without a resolved Yosys gives no verdict" 3 "$(prove missing-yosys 0 unknown)"
+ok_if "no module runs with an unidentified probe executable" test ! -e "$TMP/missing-yosys/cve2_decoder.request.json"
+eq "unavailable replay makes the run inconclusive" 3 "$(FAKE_REPLAY=null prove no-replay 0)"
+eq "unavailable replay keeps its diagnostic" simulation_unavailable \
+  "$(field no-replay/cve2_decoder.json 's["diagnostics"][0]["code"]')"
+
+ok_if "map fields are checked before making a proof request" \
+  python3 -I - "$HERE/equiv_lib.py" "$TMP/maps/cve2_controller.map.json" <<'PY'
+import json, runpy, sys
+
+validate = runpy.run_path(sys.argv[1])["validate_map"]
+with open(sys.argv[2]) as src:
+    valid = json.load(src)
+cases = [None, [], {}]
+for field in valid:
+    missing_field = valid.copy()
+    del missing_field[field]
+    cases.append(missing_field)
+for field, bad_values in {
+    "gold_bits": [-1, True], "gate_flip_flops": [None, "1"],
+    "register_map": [[], {"_7_": ""}, {"_7_": 7}],
+    "unresolved_gate": [[], {"_7_": "q"}, {"_7_": [False]}], "unpaired_gold": ["q", [1]],
+}.items():
+    cases.extend(dict(valid, **{field: bad}) for bad in bad_values)
+for case in cases:
+    try:
+        validate(case)
+    except ValueError:
+        continue
+    sys.exit(f"accepted invalid map: {case}")
+PY
+echo '{}' >"$TMP/maps/cve2_controller.map.json"
+eq "a bad map preserves an earlier confirmed mismatch" 1 "$(FAKE_REPLAY=true prove bad-map 0)"
+eq "each module keeps its own verdict" "not_equivalent equivalent inconclusive" "$(field bad-map/summary.json "$verdicts")"
+eq "the earlier counterexample report survives" True \
+  "$(field bad-map/cve2_decoder.json 's["counterexample"]["confirmed_by_simulation"]')"
+eq "the bad map is identified against its module" True \
+  "$(field bad-map/summary.json '"register_map" in s["modules"]["cve2_controller"]["reason"]')"
+ok_if "no proof runs with the bad map" test ! -e "$TMP/bad-map/cve2_controller.request.json"
+
+# Exercise the planted-control entry point with parameterized module names
+# and an equiv.sh stand-in replaying (or failing to emit) a summary.
+fixture="$TMP/fixture/flow/core"
+mkdir -p "$fixture"
+cp "$HERE"/{equiv_lib.py,equiv_planted.sh} "$fixture/"
+cat >"$fixture/equiv.sh" <<'SH'
+#!/usr/bin/env bash
+cp "$1" "$CAPTURE_NETLIST"
+print_summary=0
+has_out=0
+for arg; do
+  case "$arg" in --out) has_out=1 ;; --print-summary) print_summary=1 ;; esac
+done
+if [[ -n "${FAKE_SUMMARY:-}" && ( $has_out == 0 || $print_summary == 1 ) ]]; then
+  cat "$FAKE_SUMMARY"
+fi
+exit "${FAKE_EXIT:-1}"
+SH
+chmod +x "$fixture/equiv.sh"
+cat >"$TMP/planted.v" <<'V'
+module \$paramod$ab\cve2_decoder (a);
+  NAND2x2_ASAP7_75t_R nand_cell (a);
+  AND2x2_ASAP7_75t_R d1 (a);
+  AND2x2_ASAP7_75t_R d2 (a);
+endmodule
+module \$paramod\cve2_alu\P=1 (a);
+  // AND2x2_ASAP7_75t_R comment (a);
+  AND2x2_ASAP7_75t_R_extra other (a);
+  AND2x2_ASAP7_75t_R a1 (a);
+endmodule
+V
+control() {
+  local rc=0
+  CAPTURE_NETLIST="$TMP/planted-copy.v" "$fixture/equiv_planted.sh" "$TMP/planted.v" "$TMP" "$@" \
+    >"$TMP/control.stdout" 2>"$TMP/control.stderr" || rc=$?
+  echo "$rc"
+}
+eq "fresh confirmed decoder evidence passes without --out" 0 \
+  "$(FAKE_SUMMARY="$TMP/bad-map/summary.json" control)"
+ok_if "the default control still emits its summary" cmp -s "$TMP/bad-map/summary.json" "$TMP/control.stdout"
+sed 's/AND2x2_ASAP7_75t_R d1/OR2x2_ASAP7_75t_R d1/' "$TMP/planted.v" >"$TMP/expected.v"
+ok_if "only the first exact decoder cell is mutated" cmp -s "$TMP/expected.v" "$TMP/planted-copy.v"
+eq "another module's mismatch cannot pass the ALU control" 1 \
+  "$(FAKE_SUMMARY="$TMP/bad-map/summary.json" control --module cve2_alu)"
+sed 's/AND2x2_ASAP7_75t_R a1/OR2x2_ASAP7_75t_R a1/' "$TMP/planted.v" >"$TMP/expected.v"
+ok_if "the ALU parameter suffix resolves to the exact cell" cmp -s "$TMP/expected.v" "$TMP/planted-copy.v"
+eq "a setup failure with no summary fails the control" 1 "$(control)"
+eq "old records in --out cannot pass the control" 1 "$(control --out "$TMP/bad-map")"
+eq "a current confirmed replay also passes with --out" 0 \
+  "$(FAKE_SUMMARY="$TMP/bad-map/summary.json" control --out "$TMP/current")"
+eq "the control also requires the proof's mismatch exit" 1 \
+  "$(FAKE_SUMMARY="$TMP/bad-map/summary.json" FAKE_EXIT=3 control)"
+# Even if a broken wrapper claims a mismatch, the planted check requires replay.
+sed 's/"replay_confirmed": true/"replay_confirmed": false/' "$TMP/bad-map/summary.json" >"$TMP/unconfirmed.json"
+eq "a claimed mismatch without replay fails the control" 1 "$(FAKE_SUMMARY="$TMP/unconfirmed.json" control)"
 
 test_summary equiv_test
