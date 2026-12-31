@@ -1,0 +1,91 @@
+{
+  "cell_model_mismatches": {
+    "plain_read_liberty": {
+      "BAD": 3,
+      "DFFASRHQNx1_ASAP7_75t_R": 3,
+      "DLLx1_ASAP7_75t_R": 0
+    },
+    "proof_import": {
+      "BAD": 0,
+      "DFFASRHQNx1_ASAP7_75t_R": 0,
+      "DLLx1_ASAP7_75t_R": 0
+    }
+  },
+  "converted_verilog_sha256": "442c836867cbab82ca113c008655a9fcef4775e7baffc2ad50640c774d7a28e4",
+  "exit_status": 1,
+  "liberty_sha256": "cf540ef4cd2ac6a3e91167127f755b9bb0c32f4d2e3f3e0d736ea24512cfbb56",
+  "method": "klt equiv, engine yosys-sequential, per module: RTL (sv2v-converted, unmodified) as gold, the netlist module's own text (module header renamed) plus the cell Liberty as gate",
+  "modules": {
+    "cve2_decoder": {
+      "diagnostics": [
+        "equiv_cutpoint_refinement",
+        "equiv_transition_not_proven"
+      ],
+      "equiv_cells": {
+        "proven": 355,
+        "total": 367,
+        "unproven": 12
+      },
+      "klt_status": "counterexample",
+      "matched_registers": "not applicable (no registers)",
+      "netlist_module": "$paramod$2806d0a77015858ba718eaa88cae9d86203633c6\\cve2_decoder",
+      "parameters": {
+        "RV32B": 0,
+        "RV32E": 0,
+        "RV32M": 2,
+        "XInterface": 0
+      },
+      "proof_used_checked_cell_import": true,
+      "reset_constraint": {
+        "active_level": 0,
+        "input": "rst_ni"
+      },
+      "run_time_s": 16.4,
+      "verdict": "not_equivalent"
+    }
+  },
+  "netlist_sha256": "deb50cfa89fb0cfccaf814fdb7eaa2339e01defd6fe47e5bc41b098cb7752239",
+  "not_covered": {
+    "netlist_modules_without_a_proof_request": [
+      "$paramod$0cf35f836c805cd8a66825f2e6c87ea0b457a689\\cve2_top",
+      "$paramod$111119ef5a428caa245547188c3e400466f91e57\\cve2_counter",
+      "$paramod$1890c80daa3faad04a142d47046eec2a99941f8c\\cve2_csr",
+      "$paramod$2806d0a77015858ba718eaa88cae9d86203633c6\\cve2_id_stage",
+      "$paramod$2ec495920c7df3181eda4d23cc89fb06635d320f\\cve2_register_file_ff",
+      "$paramod$34601000fe8707ce2501f5ed778e152043201712\\cve2_csr",
+      "$paramod$8518f471a2788739793c031051d6204ba3212c43\\cve2_core",
+      "$paramod$85ba01ab5a28334786aba5877c1fe04472f39fba\\cve2_csr",
+      "$paramod$88debaac255ab620858ca3ec5c7de2ee677de10e\\cve2_csr",
+      "$paramod$9a435d8f6db004a67362aa9a56f32ea481a74dbe\\cve2_csr",
+      "$paramod$b3df05b882b2e48a4f353d2956e89700c28f4d2a\\cve2_ex_block",
+      "$paramod$bc034ef4e1b4bac0b496e4b04aec5350c1a23f8c\\cve2_csr",
+      "$paramod$c16eccae153ba9fb8fce8498c4f7e85e78010c3f\\cve2_counter",
+      "$paramod$dbbd118b818d30c5c8968fe1ac415381d40b2ee2\\cve2_csr",
+      "$paramod$e299d0c0d3102fa9c912000e14eb31cfddb1d765\\cve2_csr",
+      "$paramod$eaa9894ddb8308fab98cda78b50cc933c72255b5\\cve2_cs_registers",
+      "$paramod$eccb28a0d9c7c379466a9299a8885e9ec9033585\\cve2_csr",
+      "$paramod$f6f02fd34e9f29858b48f8801716484228d8e50a\\cve2_counter",
+      "$paramod\\cve2_alu\\RV32B=s32'00000000000000000000000000000000",
+      "$paramod\\cve2_counter\\CounterWidth=s32'00000000000000000000000001000000",
+      "$paramod\\cve2_fetch_fifo\\NUM_REQS=32'00000000000000000000000000000010",
+      "$paramod\\cve2_multdiv_fast\\RV32M=s32'00000000000000000000000000000010",
+      "cve2_clock_gate",
+      "cve2_compressed_decoder",
+      "cve2_controller",
+      "cve2_if_stage",
+      "cve2_load_store_unit",
+      "cve2_prefetch_buffer",
+      "cve2_rv32imc_wrapper",
+      "cve2_wb"
+    ],
+    "other": [
+      "top-level and intermediate-level wiring between modules",
+      "timing",
+      "the routed netlist"
+    ]
+  },
+  "plain_read_liberty_model_matches": false,
+  "predicted": true,
+  "recorded_converted_verilog_sha256": "442c836867cbab82ca113c008655a9fcef4775e7baffc2ad50640c774d7a28e4",
+  "sequential_cell_models_match_liberty": true
+}

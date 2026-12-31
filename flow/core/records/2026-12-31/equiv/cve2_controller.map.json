@@ -1,0 +1,49 @@
+{
+  "complemented": 8,
+  "cycles": 256,
+  "gate_flip_flops": 18,
+  "gold_bits": 12,
+  "lanes": 512,
+  "mapped": 8,
+  "one_hot_decode": {
+    "_699_": "ctrl_fsm_cs==0",
+    "_700_": "ctrl_fsm_cs==8",
+    "_701_": "ctrl_fsm_cs==4",
+    "_702_": "ctrl_fsm_cs==2",
+    "_703_": "ctrl_fsm_cs==6",
+    "_704_": "ctrl_fsm_cs==1",
+    "_705_": "ctrl_fsm_cs==9",
+    "_706_": "ctrl_fsm_cs==5",
+    "_707_": "ctrl_fsm_cs==3",
+    "_708_": "ctrl_fsm_cs==7"
+  },
+  "register_map": {
+    "_697_": "nmi_mode_o",
+    "_698_": "debug_mode_o",
+    "_709_": "load_err_q",
+    "_710_": "store_err_q",
+    "_711_": "exc_req_q",
+    "_712_": "illegal_insn_q",
+    "_713_": "do_single_step_q",
+    "_714_": "enter_debug_mode_prio_q"
+  },
+  "seed": 478,
+  "unpaired_gold": [
+    "ctrl_fsm_cs[0]",
+    "ctrl_fsm_cs[1]",
+    "ctrl_fsm_cs[2]",
+    "ctrl_fsm_cs[3]"
+  ],
+  "unresolved_gate": {
+    "_699_": [],
+    "_700_": [],
+    "_701_": [],
+    "_702_": [],
+    "_703_": [],
+    "_704_": [],
+    "_705_": [],
+    "_706_": [],
+    "_707_": [],
+    "_708_": []
+  }
+}

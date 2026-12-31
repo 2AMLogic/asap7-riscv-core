@@ -1,0 +1,278 @@
+{
+  "artifacts": {
+    "attempt_dir": "<scratch>/work/cve2_decoder/.klt/equiv/runs/run-ax2ekvnb",
+    "log_path": "<scratch>/work/cve2_decoder/.klt/equiv/equiv_seq_stage1.log",
+    "netlist_path": "<scratch>/work/cve2_decoder/.klt/equiv/equiv_seq_netlist.v",
+    "script_path": "<scratch>/work/cve2_decoder/.klt/equiv/equiv_seq_stage1.ys",
+    "stage1_blacklist_path": null,
+    "stage2_log_path": null,
+    "stage2_script_path": null,
+    "transition_log_path": null,
+    "transition_miter_path": null,
+    "transition_script_path": null
+  },
+  "counterexample": null,
+  "coverage": {
+    "equiv_cells": {
+      "proven": 369,
+      "total": 369,
+      "unproven": 0
+    },
+    "output_bits": {
+      "count": 257,
+      "ports": [
+        {
+          "name": "alu_multicycle_o",
+          "width": 1
+        },
+        {
+          "name": "alu_op_a_mux_sel_o",
+          "width": 2
+        },
+        {
+          "name": "alu_op_b_mux_sel_o",
+          "width": 1
+        },
+        {
+          "name": "alu_operator_o",
+          "width": 7
+        },
+        {
+          "name": "branch_in_dec_o",
+          "width": 1
+        },
+        {
+          "name": "csr_access_o",
+          "width": 1
+        },
+        {
+          "name": "csr_op_o",
+          "width": 2
+        },
+        {
+          "name": "data_req_o",
+          "width": 1
+        },
+        {
+          "name": "data_sign_extension_o",
+          "width": 1
+        },
+        {
+          "name": "data_type_o",
+          "width": 2
+        },
+        {
+          "name": "data_we_o",
+          "width": 1
+        },
+        {
+          "name": "div_en_o",
+          "width": 1
+        },
+        {
+          "name": "div_sel_o",
+          "width": 1
+        },
+        {
+          "name": "dret_insn_o",
+          "width": 1
+        },
+        {
+          "name": "ebrk_insn_o",
+          "width": 1
+        },
+        {
+          "name": "ecall_insn_o",
+          "width": 1
+        },
+        {
+          "name": "illegal_insn_o",
+          "width": 1
+        },
+        {
+          "name": "imm_a_mux_sel_o",
+          "width": 1
+        },
+        {
+          "name": "imm_b_mux_sel_o",
+          "width": 3
+        },
+        {
+          "name": "imm_b_type_o",
+          "width": 32
+        },
+        {
+          "name": "imm_i_type_o",
+          "width": 32
+        },
+        {
+          "name": "imm_j_type_o",
+          "width": 32
+        },
+        {
+          "name": "imm_s_type_o",
+          "width": 32
+        },
+        {
+          "name": "imm_u_type_o",
+          "width": 32
+        },
+        {
+          "name": "jump_in_dec_o",
+          "width": 1
+        },
+        {
+          "name": "jump_set_o",
+          "width": 1
+        },
+        {
+          "name": "mret_insn_o",
+          "width": 1
+        },
+        {
+          "name": "mult_en_o",
+          "width": 1
+        },
+        {
+          "name": "mult_sel_o",
+          "width": 1
+        },
+        {
+          "name": "multdiv_operator_o",
+          "width": 2
+        },
+        {
+          "name": "multdiv_signed_mode_o",
+          "width": 2
+        },
+        {
+          "name": "rf_raddr_a_o",
+          "width": 5
+        },
+        {
+          "name": "rf_raddr_b_o",
+          "width": 5
+        },
+        {
+          "name": "rf_raddr_c_o",
+          "width": 5
+        },
+        {
+          "name": "rf_ren_a_o",
+          "width": 1
+        },
+        {
+          "name": "rf_ren_b_o",
+          "width": 1
+        },
+        {
+          "name": "rf_ren_c_o",
+          "width": 1
+        },
+        {
+          "name": "rf_waddr_o",
+          "width": 5
+        },
+        {
+          "name": "rf_wdata_sel_o",
+          "width": 1
+        },
+        {
+          "name": "rf_we_o",
+          "width": 1
+        },
+        {
+          "name": "wfi_insn_o",
+          "width": 1
+        },
+        {
+          "name": "zimm_rs1_type_o",
+          "width": 32
+        }
+      ]
+    },
+    "registers": {
+      "compared": 0,
+      "gate": 0,
+      "gold": 0,
+      "names": []
+    }
+  },
+  "diagnostics": [],
+  "elapsed_s": 0.727,
+  "engine": "yosys-sequential",
+  "engine_version": "0.67+post",
+  "gate": {
+    "defines": {},
+    "liberty": "<scratch>/pdk/lib/asap7sc7p5t_28_R_SS.lib",
+    "parameters": {},
+    "sources": [
+      "<scratch>/work/cve2_decoder/gate.v"
+    ],
+    "top": "cve2_decoder"
+  },
+  "gold": {
+    "defines": {},
+    "liberty": null,
+    "parameters": {
+      "RV32B": 0,
+      "RV32E": 0,
+      "RV32M": 2,
+      "XInterface": 0
+    },
+    "sources": [
+      "<scratch>/work/cve2_decoder/gold.v"
+    ],
+    "top": "cve2_decoder"
+  },
+  "induction_depth": 4,
+  "port_map": null,
+  "provenance": {
+    "deck": null,
+    "input": {
+      "aux_content_hash": "sha256:cf540ef4cd2ac6a3e91167127f755b9bb0c32f4d2e3f3e0d736ea24512cfbb56",
+      "aux_hashes": {
+        "gate": [
+          {
+            "path": "<scratch>/pdk/lib/asap7sc7p5t_28_R_SS.lib",
+            "role": "liberty",
+            "sha256": "cf540ef4cd2ac6a3e91167127f755b9bb0c32f4d2e3f3e0d736ea24512cfbb56"
+          }
+        ],
+        "gold": [],
+        "request": []
+      },
+      "content_hash": "sha256:70379f2835e1782300045c821c81d28d7f77759253392553ec88922f68c5674c",
+      "role": "source",
+      "source_hashes": {
+        "gate": [
+          {
+            "path": "<scratch>/work/cve2_decoder/gate.v",
+            "sha256": "68f86c9155bba0e25b8320f294e76ac21ccc30a42c8abd7d7fdeb8771aa0f9f7"
+          }
+        ],
+        "gold": [
+          {
+            "path": "<scratch>/work/cve2_decoder/gold.v",
+            "sha256": "442c836867cbab82ca113c008655a9fcef4775e7baffc2ad50640c774d7a28e4"
+          }
+        ]
+      }
+    },
+    "klayout_version": "0.30.14",
+    "klt_git_commit": "b37cfc81f05a7577295bb6e6c07c97884b33c9d0",
+    "klt_reinstall_spec": "klayout-tools==0.10.17",
+    "klt_version": "0.10.17",
+    "pdk": null
+  },
+  "reset": {
+    "active_level": 0,
+    "input": "rst_ni"
+  },
+  "schema_version": 1,
+  "sim_backend": "iverilog",
+  "status": "equivalent",
+  "timeout_s": 600,
+  "transition_check": null,
+  "yosys_binary": "<home>/.local/bin/yosys"
+}

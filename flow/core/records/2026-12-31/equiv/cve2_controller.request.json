@@ -1,0 +1,31 @@
+{
+  "engine": "yosys-sequential",
+  "gate": {
+    "liberty": "<scratch>/pdk/lib/asap7sc7p5t_28_R_SS.lib",
+    "sources": [
+      "gate.v"
+    ],
+    "top": "cve2_controller"
+  },
+  "gold": {
+    "sources": [
+      "gold.v"
+    ],
+    "top": "cve2_controller"
+  },
+  "register_map": {
+    "_697_": "nmi_mode_o",
+    "_698_": "debug_mode_o",
+    "_709_": "load_err_q",
+    "_710_": "store_err_q",
+    "_711_": "exc_req_q",
+    "_712_": "illegal_insn_q",
+    "_713_": "do_single_step_q",
+    "_714_": "enter_debug_mode_prio_q"
+  },
+  "reset": {
+    "active_level": 0,
+    "input": "rst_ni"
+  },
+  "timeout_s": 600
+}

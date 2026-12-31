@@ -1,0 +1,266 @@
+{
+  "artifacts": {
+    "attempt_dir": "<scratch>/work/cve2_load_store_unit/.klt/equiv/runs/run-9cobqrzc",
+    "log_path": "<scratch>/work/cve2_load_store_unit/.klt/equiv/equiv_seq_stage1.log",
+    "netlist_path": "<scratch>/work/cve2_load_store_unit/.klt/equiv/equiv_seq_netlist.v",
+    "script_path": "<scratch>/work/cve2_load_store_unit/.klt/equiv/equiv_seq_stage1.ys",
+    "stage1_blacklist_path": "<scratch>/work/cve2_load_store_unit/.klt/equiv/equiv_seq_blacklist.txt",
+    "stage2_log_path": "<scratch>/work/cve2_load_store_unit/.klt/equiv/equiv_seq_stage2.log",
+    "stage2_script_path": "<scratch>/work/cve2_load_store_unit/.klt/equiv/equiv_seq_stage2.ys",
+    "transition_log_path": null,
+    "transition_miter_path": null,
+    "transition_script_path": null
+  },
+  "counterexample": null,
+  "coverage": {
+    "equiv_cells": {
+      "proven": 191,
+      "total": 268,
+      "unproven": 77
+    },
+    "output_bits": {
+      "count": 142,
+      "ports": [
+        {
+          "name": "addr_incr_req_o",
+          "width": 1
+        },
+        {
+          "name": "addr_last_o",
+          "width": 32
+        },
+        {
+          "name": "busy_o",
+          "width": 1
+        },
+        {
+          "name": "data_addr_o",
+          "width": 32
+        },
+        {
+          "name": "data_be_o",
+          "width": 4
+        },
+        {
+          "name": "data_req_o",
+          "width": 1
+        },
+        {
+          "name": "data_wdata_o",
+          "width": 32
+        },
+        {
+          "name": "data_we_o",
+          "width": 1
+        },
+        {
+          "name": "load_err_o",
+          "width": 1
+        },
+        {
+          "name": "lsu_rdata_o",
+          "width": 32
+        },
+        {
+          "name": "lsu_rdata_valid_o",
+          "width": 1
+        },
+        {
+          "name": "lsu_resp_valid_o",
+          "width": 1
+        },
+        {
+          "name": "perf_load_o",
+          "width": 1
+        },
+        {
+          "name": "perf_store_o",
+          "width": 1
+        },
+        {
+          "name": "store_err_o",
+          "width": 1
+        }
+      ]
+    },
+    "registers": {
+      "compared": 1,
+      "gate": 68,
+      "gold": 10,
+      "names": [
+        "addr_last_q"
+      ]
+    }
+  },
+  "diagnostics": [
+    {
+      "code": "equiv_cutpoint_refinement",
+      "message": "stage 1 re-ran equiv_make 1x with 3 internal wire(s) blacklisted -- same-named gold/gate wires that could not be proven equivalent and so were dropped as cut points (no top-level port is ever dropped; see artifacts.stage1_blacklist_path for the exact list)",
+      "severity": "info"
+    },
+    {
+      "code": "equiv_transition_unsupported",
+      "message": "register-transition check unsupported: register addr_last_o[0] is $_DFF_PN0_ in gold but $_DFFSR_PPP_ in gate -- not a mismatch verdict by itself; the bounded counterexample search (stage 2) decides",
+      "severity": "info"
+    },
+    {
+      "code": "unproven_by_induction",
+      "message": "register-correspondence induction (equiv_induct) could not prove full equivalence within 4 induction cycles, and a bounded confirmation search (from the state request.reset produces) found no counterexample either -- treating as inconclusive rather than silently upgrading to 'equivalent'",
+      "severity": "warning"
+    }
+  ],
+  "elapsed_s": 7.487,
+  "engine": "yosys-sequential",
+  "engine_version": "0.67+post",
+  "gate": {
+    "defines": {},
+    "liberty": "<scratch>/pdk/lib/asap7sc7p5t_28_R_SS.lib",
+    "parameters": {},
+    "sources": [
+      "<scratch>/work/cve2_load_store_unit/gate.v"
+    ],
+    "top": "cve2_load_store_unit"
+  },
+  "gold": {
+    "defines": {},
+    "liberty": null,
+    "parameters": {},
+    "sources": [
+      "<scratch>/work/cve2_load_store_unit/gold.v"
+    ],
+    "top": "cve2_load_store_unit"
+  },
+  "induction_depth": 4,
+  "port_map": null,
+  "provenance": {
+    "deck": null,
+    "input": {
+      "aux_content_hash": "sha256:cf540ef4cd2ac6a3e91167127f755b9bb0c32f4d2e3f3e0d736ea24512cfbb56",
+      "aux_hashes": {
+        "gate": [
+          {
+            "path": "<scratch>/pdk/lib/asap7sc7p5t_28_R_SS.lib",
+            "role": "liberty",
+            "sha256": "cf540ef4cd2ac6a3e91167127f755b9bb0c32f4d2e3f3e0d736ea24512cfbb56"
+          }
+        ],
+        "gold": [],
+        "request": []
+      },
+      "content_hash": "sha256:de998bac85b294f5baea88cfd87ecf4b5ee4399bf4468b3ee00dc78da757b2c2",
+      "role": "source",
+      "source_hashes": {
+        "gate": [
+          {
+            "path": "<scratch>/work/cve2_load_store_unit/gate.v",
+            "sha256": "02cdbaf0d06d9414daa549991bad6130750f33096d58c8d4141d25ba74e80868"
+          }
+        ],
+        "gold": [
+          {
+            "path": "<scratch>/work/cve2_load_store_unit/gold.v",
+            "sha256": "442c836867cbab82ca113c008655a9fcef4775e7baffc2ad50640c774d7a28e4"
+          }
+        ]
+      }
+    },
+    "klayout_version": "0.30.14",
+    "klt_git_commit": "b37cfc81f05a7577295bb6e6c07c97884b33c9d0",
+    "klt_reinstall_spec": "klayout-tools==0.10.17",
+    "klt_version": "0.10.17",
+    "pdk": null
+  },
+  "register_map": {
+    "_1050_": "data_sign_ext_q",
+    "_1051_": "data_type_q[0]",
+    "_1052_": "data_type_q[1]",
+    "_1053_": "handle_misaligned_q",
+    "_1054_": "ls_fsm_cs[0]",
+    "_1055_": "ls_fsm_cs[1]",
+    "_1056_": "ls_fsm_cs[2]",
+    "_1057_": "rdata_offset_q[0]",
+    "_1058_": "rdata_offset_q[1]",
+    "_1059_": "pmp_err_q",
+    "_1060_": "addr_last_o[0]",
+    "_1061_": "addr_last_o[1]",
+    "_1062_": "addr_last_o[2]",
+    "_1063_": "addr_last_o[3]",
+    "_1064_": "addr_last_o[4]",
+    "_1065_": "addr_last_o[5]",
+    "_1066_": "addr_last_o[6]",
+    "_1067_": "addr_last_o[7]",
+    "_1068_": "addr_last_o[8]",
+    "_1069_": "addr_last_o[9]",
+    "_1070_": "addr_last_o[10]",
+    "_1071_": "addr_last_o[11]",
+    "_1072_": "addr_last_o[12]",
+    "_1073_": "addr_last_o[13]",
+    "_1074_": "addr_last_o[14]",
+    "_1075_": "addr_last_o[15]",
+    "_1076_": "addr_last_o[16]",
+    "_1077_": "addr_last_o[17]",
+    "_1078_": "addr_last_o[18]",
+    "_1079_": "addr_last_o[19]",
+    "_1080_": "addr_last_o[20]",
+    "_1081_": "addr_last_o[21]",
+    "_1082_": "addr_last_o[22]",
+    "_1083_": "addr_last_o[23]",
+    "_1084_": "addr_last_o[24]",
+    "_1085_": "addr_last_o[25]",
+    "_1086_": "addr_last_o[26]",
+    "_1087_": "addr_last_o[27]",
+    "_1088_": "addr_last_o[28]",
+    "_1089_": "addr_last_o[29]",
+    "_1090_": "addr_last_o[30]",
+    "_1091_": "addr_last_o[31]",
+    "_1092_": "data_we_q",
+    "_1093_": "lsu_err_q",
+    "_1094_": "rdata_q[0]",
+    "_1095_": "rdata_q[1]",
+    "_1096_": "rdata_q[2]",
+    "_1097_": "rdata_q[3]",
+    "_1098_": "rdata_q[4]",
+    "_1099_": "rdata_q[5]",
+    "_1100_": "rdata_q[6]",
+    "_1101_": "rdata_q[7]",
+    "_1102_": "rdata_q[8]",
+    "_1103_": "rdata_q[9]",
+    "_1104_": "rdata_q[10]",
+    "_1105_": "rdata_q[11]",
+    "_1106_": "rdata_q[12]",
+    "_1107_": "rdata_q[13]",
+    "_1108_": "rdata_q[14]",
+    "_1109_": "rdata_q[15]",
+    "_1110_": "rdata_q[16]",
+    "_1111_": "rdata_q[17]",
+    "_1112_": "rdata_q[18]",
+    "_1113_": "rdata_q[19]",
+    "_1114_": "rdata_q[20]",
+    "_1115_": "rdata_q[21]",
+    "_1116_": "rdata_q[22]",
+    "_1117_": "rdata_q[23]"
+  },
+  "reset": {
+    "active_level": 0,
+    "input": "rst_ni"
+  },
+  "schema_version": 1,
+  "sim_backend": "iverilog",
+  "status": "inconclusive",
+  "timeout_s": 600,
+  "transition_check": {
+    "compared": null,
+    "complemented_registers": null,
+    "elapsed_s": 0.874,
+    "hierarchy_separator_normalised": false,
+    "mapping": null,
+    "proven": null,
+    "reason": "register addr_last_o[0] is $_DFF_PN0_ in gold but $_DFFSR_PPP_ in gate",
+    "register_types": null,
+    "registers": null,
+    "status": "unsupported",
+    "unproven": null,
+    "violations": null
+  },
+  "yosys_binary": "<home>/.local/bin/yosys"
+}

@@ -1,0 +1,27 @@
+{
+  "engine": "yosys-sequential",
+  "gate": {
+    "liberty": "<scratch>/pdk/lib/asap7sc7p5t_28_R_SS.lib",
+    "sources": [
+      "gate.v"
+    ],
+    "top": "cve2_decoder"
+  },
+  "gold": {
+    "parameters": {
+      "RV32B": 0,
+      "RV32E": 0,
+      "RV32M": 2,
+      "XInterface": 0
+    },
+    "sources": [
+      "gold.v"
+    ],
+    "top": "cve2_decoder"
+  },
+  "reset": {
+    "active_level": 0,
+    "input": "rst_ni"
+  },
+  "timeout_s": 600
+}

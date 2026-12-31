@@ -1,0 +1,341 @@
+{
+  "cell_model_mismatches": {
+    "plain_read_liberty": {
+      "BAD": 3,
+      "DFFASRHQNx1_ASAP7_75t_R": 3,
+      "DLLx1_ASAP7_75t_R": 0
+    },
+    "proof_import": {
+      "BAD": 0,
+      "DFFASRHQNx1_ASAP7_75t_R": 0,
+      "DLLx1_ASAP7_75t_R": 0
+    }
+  },
+  "converted_verilog_sha256": "442c836867cbab82ca113c008655a9fcef4775e7baffc2ad50640c774d7a28e4",
+  "exit_status": 3,
+  "liberty_sha256": "cf540ef4cd2ac6a3e91167127f755b9bb0c32f4d2e3f3e0d736ea24512cfbb56",
+  "method": "klt equiv, engine yosys-sequential, per module: RTL (sv2v-converted, unmodified) as gold, the netlist module's own text (module header renamed) plus the cell Liberty as gate",
+  "modules": {
+    "cve2_alu": {
+      "diagnostics": [
+        "equiv_cutpoint_refinement",
+        "equiv_transition_proven"
+      ],
+      "equiv_cells": {
+        "proven": 231,
+        "total": 299,
+        "unproven": 68
+      },
+      "klt_status": "equivalent",
+      "matched_registers": "not applicable (no registers)",
+      "netlist_module": "$paramod\\cve2_alu\\RV32B=s32'00000000000000000000000000000000",
+      "parameters": {
+        "RV32B": 0
+      },
+      "proof_used_checked_cell_import": true,
+      "reset_constraint": null,
+      "run_time_s": 9.0,
+      "verdict": "equivalent"
+    },
+    "cve2_clock_gate": {
+      "diagnostics": [],
+      "equiv_cells": {
+        "proven": 2,
+        "total": 2,
+        "unproven": 0
+      },
+      "klt_status": "equivalent",
+      "matched_registers": {
+        "compared": 0,
+        "gate": 1,
+        "gold": 0
+      },
+      "netlist_module": "cve2_clock_gate",
+      "parameters": {},
+      "proof_used_checked_cell_import": true,
+      "reset_constraint": null,
+      "run_time_s": 3.4,
+      "verdict": "equivalent"
+    },
+    "cve2_controller": {
+      "diagnostics": [
+        "equiv_cutpoint_refinement",
+        "equiv_transition_unsupported",
+        "unproven_by_induction"
+      ],
+      "equiv_cells": {
+        "proven": 8,
+        "total": 68,
+        "unproven": 60
+      },
+      "klt_status": "inconclusive",
+      "matched_registers": {
+        "compared": 2,
+        "gate": 18,
+        "gold": 9
+      },
+      "netlist_module": "cve2_controller",
+      "parameters": {},
+      "proof_used_checked_cell_import": true,
+      "register_map": {
+        "entries_in_request": 8,
+        "gate_flip_flops": 18,
+        "gold_bits": 12,
+        "klt_pairing": {
+          "complemented": 0,
+          "pairs_as_requested": 0,
+          "pairs_listed": 0,
+          "proven": null,
+          "reason": "incomplete register map: 8 of 12 gold and 18 gate registers are paired by a shared stable RTL name or request.register_map (10 carry no stable name at all); the gate has more registers than gold -- possible causes include synthesis merging an address register into an inferred ROM's read port (klt synthesize's request.synthesis.memory_nordff prevents this) and FSM re-encoding; unpaired gold: ctrl_fsm_cs[0], ctrl_fsm_cs[1], ctrl_fsm_cs[2], ctrl_fsm_cs[3]; unpaired gate: _699_, _700_, _701_, _702_, _703_, _704_, _705_, _706_, _707_, _708_; pair them in request.register_map as {gate: gold}",
+          "registers": null,
+          "status": "unsupported"
+        },
+        "source": "derived by flow/core/equiv_map.py",
+        "unpaired_gold": [
+          "ctrl_fsm_cs[0]",
+          "ctrl_fsm_cs[1]",
+          "ctrl_fsm_cs[2]",
+          "ctrl_fsm_cs[3]"
+        ],
+        "unresolved_gate": [
+          "_699_",
+          "_700_",
+          "_701_",
+          "_702_",
+          "_703_",
+          "_704_",
+          "_705_",
+          "_706_",
+          "_707_",
+          "_708_"
+        ]
+      },
+      "reset_constraint": {
+        "active_level": 0,
+        "input": "rst_ni"
+      },
+      "run_time_s": 32.7,
+      "tie_diagnostic": {
+        "klt_pairing": {
+          "complemented": 0,
+          "pairs_as_requested": 0,
+          "pairs_listed": 0,
+          "proven": null,
+          "reason": "incomplete register map: 8 of 12 gold and 18 gate registers are paired by a shared stable RTL name or request.register_map (10 carry no stable name at all); the gate has more registers than gold -- possible causes include synthesis merging an address register into an inferred ROM's read port (klt synthesize's request.synthesis.memory_nordff prevents this) and FSM re-encoding; a possible cause is inverted storage (a register that resets to 1 mapped onto a reset-to-0 flip-flop, or the reverse), which can leave no stable name on the flip-flop's Q; unpaired gold: ctrl_fsm_cs[0], ctrl_fsm_cs[1], ct",
+          "registers": null,
+          "status": "unsupported"
+        },
+        "klt_status": "inconclusive",
+        "note": "diagnostic only, not a verdict: netlist copy and Liberty copy are both modified",
+        "tied_controls_removed": {
+          "RESETN": 1,
+          "SETN": 17
+        }
+      },
+      "verdict": "inconclusive"
+    },
+    "cve2_decoder": {
+      "diagnostics": [],
+      "equiv_cells": {
+        "proven": 369,
+        "total": 369,
+        "unproven": 0
+      },
+      "klt_status": "equivalent",
+      "matched_registers": "not applicable (no registers)",
+      "netlist_module": "$paramod$2806d0a77015858ba718eaa88cae9d86203633c6\\cve2_decoder",
+      "parameters": {
+        "RV32B": 0,
+        "RV32E": 0,
+        "RV32M": 2,
+        "XInterface": 0
+      },
+      "proof_used_checked_cell_import": true,
+      "reset_constraint": {
+        "active_level": 0,
+        "input": "rst_ni"
+      },
+      "run_time_s": 3.5,
+      "verdict": "equivalent"
+    },
+    "cve2_load_store_unit": {
+      "diagnostics": [
+        "equiv_cutpoint_refinement",
+        "equiv_transition_unsupported",
+        "unproven_by_induction"
+      ],
+      "equiv_cells": {
+        "proven": 191,
+        "total": 268,
+        "unproven": 77
+      },
+      "klt_status": "inconclusive",
+      "matched_registers": {
+        "compared": 1,
+        "gate": 68,
+        "gold": 10
+      },
+      "netlist_module": "cve2_load_store_unit",
+      "parameters": {},
+      "proof_used_checked_cell_import": true,
+      "register_map": {
+        "entries_in_request": 68,
+        "gate_flip_flops": 68,
+        "gold_bits": 68,
+        "klt_pairing": {
+          "complemented": 0,
+          "pairs_as_requested": 0,
+          "pairs_listed": 0,
+          "proven": null,
+          "reason": "register addr_last_o[0] is $_DFF_PN0_ in gold but $_DFFSR_PPP_ in gate",
+          "registers": null,
+          "status": "unsupported"
+        },
+        "source": "derived by flow/core/equiv_map.py",
+        "unpaired_gold": [],
+        "unresolved_gate": []
+      },
+      "reset_constraint": {
+        "active_level": 0,
+        "input": "rst_ni"
+      },
+      "run_time_s": 32.6,
+      "tie_diagnostic": {
+        "klt_pairing": {
+          "complemented": 68,
+          "pairs_as_requested": 68,
+          "pairs_listed": 68,
+          "proven": {
+            "output_bits": 142,
+            "register_input_bits": 204,
+            "registers": 68
+          },
+          "reason": null,
+          "registers": {
+            "gate": 68,
+            "gold": 68,
+            "mapped": 68
+          },
+          "status": "proven"
+        },
+        "klt_status": "equivalent",
+        "note": "diagnostic only, not a verdict: netlist copy and Liberty copy are both modified",
+        "tied_controls_removed": {
+          "SETN": 68
+        }
+      },
+      "verdict": "inconclusive"
+    },
+    "cve2_register_file_ff": {
+      "diagnostics": [
+        "equiv_transition_unsupported",
+        "unproven_by_induction"
+      ],
+      "equiv_cells": {
+        "proven": 33,
+        "total": 97,
+        "unproven": 64
+      },
+      "klt_status": "inconclusive",
+      "matched_registers": {
+        "compared": 0,
+        "gate": 992,
+        "gold": 1
+      },
+      "netlist_module": "$paramod$2ec495920c7df3181eda4d23cc89fb06635d320f\\cve2_register_file_ff",
+      "parameters": {
+        "DataWidth": 32,
+        "RV32E": 0,
+        "WordZeroVal": 0,
+        "XInterface": 0
+      },
+      "proof_used_checked_cell_import": true,
+      "register_map": {
+        "entries_in_request": 992,
+        "gate_flip_flops": 992,
+        "gold_bits": 992,
+        "klt_pairing": {
+          "complemented": 0,
+          "pairs_as_requested": 0,
+          "pairs_listed": 0,
+          "proven": null,
+          "reason": "register rf_reg[1000] is $_DFF_PN0_ in gold but $_DFFSR_PPP_ in gate",
+          "registers": null,
+          "status": "unsupported"
+        },
+        "source": "derived by flow/core/equiv_map.py",
+        "unpaired_gold": [],
+        "unresolved_gate": []
+      },
+      "reset_constraint": {
+        "active_level": 0,
+        "input": "rst_ni"
+      },
+      "run_time_s": 254.6,
+      "tie_diagnostic": {
+        "klt_pairing": {
+          "complemented": 992,
+          "pairs_as_requested": 992,
+          "pairs_listed": 992,
+          "proven": {
+            "output_bits": 96,
+            "register_input_bits": 2976,
+            "registers": 992
+          },
+          "reason": null,
+          "registers": {
+            "gate": 992,
+            "gold": 992,
+            "mapped": 992
+          },
+          "status": "proven"
+        },
+        "klt_status": "equivalent",
+        "note": "diagnostic only, not a verdict: netlist copy and Liberty copy are both modified",
+        "tied_controls_removed": {
+          "SETN": 992
+        }
+      },
+      "verdict": "inconclusive"
+    }
+  },
+  "netlist_sha256": "126ea30db50456f07f7c138490167bcc3334c760dd15b4a6f53ae56233822793",
+  "not_covered": {
+    "netlist_modules_without_a_proof_request": [
+      "$paramod$0cf35f836c805cd8a66825f2e6c87ea0b457a689\\cve2_top",
+      "$paramod$111119ef5a428caa245547188c3e400466f91e57\\cve2_counter",
+      "$paramod$1890c80daa3faad04a142d47046eec2a99941f8c\\cve2_csr",
+      "$paramod$2806d0a77015858ba718eaa88cae9d86203633c6\\cve2_id_stage",
+      "$paramod$34601000fe8707ce2501f5ed778e152043201712\\cve2_csr",
+      "$paramod$8518f471a2788739793c031051d6204ba3212c43\\cve2_core",
+      "$paramod$85ba01ab5a28334786aba5877c1fe04472f39fba\\cve2_csr",
+      "$paramod$88debaac255ab620858ca3ec5c7de2ee677de10e\\cve2_csr",
+      "$paramod$9a435d8f6db004a67362aa9a56f32ea481a74dbe\\cve2_csr",
+      "$paramod$b3df05b882b2e48a4f353d2956e89700c28f4d2a\\cve2_ex_block",
+      "$paramod$bc034ef4e1b4bac0b496e4b04aec5350c1a23f8c\\cve2_csr",
+      "$paramod$c16eccae153ba9fb8fce8498c4f7e85e78010c3f\\cve2_counter",
+      "$paramod$dbbd118b818d30c5c8968fe1ac415381d40b2ee2\\cve2_csr",
+      "$paramod$e299d0c0d3102fa9c912000e14eb31cfddb1d765\\cve2_csr",
+      "$paramod$eaa9894ddb8308fab98cda78b50cc933c72255b5\\cve2_cs_registers",
+      "$paramod$eccb28a0d9c7c379466a9299a8885e9ec9033585\\cve2_csr",
+      "$paramod$f6f02fd34e9f29858b48f8801716484228d8e50a\\cve2_counter",
+      "$paramod\\cve2_counter\\CounterWidth=s32'00000000000000000000000001000000",
+      "$paramod\\cve2_fetch_fifo\\NUM_REQS=32'00000000000000000000000000000010",
+      "$paramod\\cve2_multdiv_fast\\RV32M=s32'00000000000000000000000000000010",
+      "cve2_compressed_decoder",
+      "cve2_if_stage",
+      "cve2_prefetch_buffer",
+      "cve2_rv32imc_wrapper",
+      "cve2_wb"
+    ],
+    "other": [
+      "top-level and intermediate-level wiring between modules",
+      "timing",
+      "the routed netlist"
+    ]
+  },
+  "plain_read_liberty_model_matches": false,
+  "predicted": true,
+  "recorded_converted_verilog_sha256": "442c836867cbab82ca113c008655a9fcef4775e7baffc2ad50640c774d7a28e4",
+  "sequential_cell_models_match_liberty": true
+}
