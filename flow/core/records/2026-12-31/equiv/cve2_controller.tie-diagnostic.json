@@ -1,0 +1,235 @@
+{
+  "artifacts": {
+    "attempt_dir": "<scratch>/work/cve2_controller/tie/.klt/equiv/runs/run-8hjvykzo",
+    "log_path": "<scratch>/work/cve2_controller/tie/.klt/equiv/equiv_seq_stage1.log",
+    "netlist_path": "<scratch>/work/cve2_controller/tie/.klt/equiv/equiv_seq_netlist.v",
+    "script_path": "<scratch>/work/cve2_controller/tie/.klt/equiv/equiv_seq_stage1.ys",
+    "stage1_blacklist_path": "<scratch>/work/cve2_controller/tie/.klt/equiv/equiv_seq_blacklist.txt",
+    "stage2_log_path": "<scratch>/work/cve2_controller/tie/.klt/equiv/equiv_seq_stage2.log",
+    "stage2_script_path": "<scratch>/work/cve2_controller/tie/.klt/equiv/equiv_seq_stage2.ys",
+    "transition_log_path": null,
+    "transition_miter_path": null,
+    "transition_script_path": null
+  },
+  "counterexample": null,
+  "coverage": {
+    "equiv_cells": {
+      "proven": 8,
+      "total": 68,
+      "unproven": 60
+    },
+    "output_bits": {
+      "count": 64,
+      "ports": [
+        {
+          "name": "controller_run_o",
+          "width": 1
+        },
+        {
+          "name": "csr_mtval_o",
+          "width": 32
+        },
+        {
+          "name": "csr_restore_dret_id_o",
+          "width": 1
+        },
+        {
+          "name": "csr_restore_mret_id_o",
+          "width": 1
+        },
+        {
+          "name": "csr_save_cause_o",
+          "width": 1
+        },
+        {
+          "name": "csr_save_id_o",
+          "width": 1
+        },
+        {
+          "name": "csr_save_if_o",
+          "width": 1
+        },
+        {
+          "name": "ctrl_busy_o",
+          "width": 1
+        },
+        {
+          "name": "debug_cause_o",
+          "width": 3
+        },
+        {
+          "name": "debug_csr_save_o",
+          "width": 1
+        },
+        {
+          "name": "debug_mode_o",
+          "width": 1
+        },
+        {
+          "name": "exc_cause_o",
+          "width": 7
+        },
+        {
+          "name": "exc_pc_mux_o",
+          "width": 2
+        },
+        {
+          "name": "flush_id_o",
+          "width": 1
+        },
+        {
+          "name": "id_in_ready_o",
+          "width": 1
+        },
+        {
+          "name": "instr_req_o",
+          "width": 1
+        },
+        {
+          "name": "instr_valid_clear_o",
+          "width": 1
+        },
+        {
+          "name": "nmi_mode_o",
+          "width": 1
+        },
+        {
+          "name": "pc_mux_o",
+          "width": 3
+        },
+        {
+          "name": "pc_set_o",
+          "width": 1
+        },
+        {
+          "name": "perf_jump_o",
+          "width": 1
+        },
+        {
+          "name": "perf_tbranch_o",
+          "width": 1
+        }
+      ]
+    },
+    "registers": {
+      "compared": 2,
+      "gate": 18,
+      "gold": 9,
+      "names": [
+        "debug_mode_q",
+        "nmi_mode_q"
+      ]
+    }
+  },
+  "diagnostics": [
+    {
+      "code": "equiv_cutpoint_refinement",
+      "message": "stage 1 re-ran equiv_make 1x with 7 internal wire(s) blacklisted -- same-named gold/gate wires that could not be proven equivalent and so were dropped as cut points (no top-level port is ever dropped; see artifacts.stage1_blacklist_path for the exact list)",
+      "severity": "info"
+    },
+    {
+      "code": "equiv_transition_unsupported",
+      "message": "register-transition check unsupported: incomplete register map: 8 of 12 gold and 18 gate registers are paired by a shared stable RTL name or request.register_map (10 carry no stable name at all); the gate has more registers than gold -- possible causes include synthesis merging an address register into an inferred ROM's read port (klt synthesize's request.synthesis.memory_nordff prevents this) and FSM re-encoding; a possible cause is inverted storage (a register that resets to 1 mapped onto a reset-to-0 flip-flop, or the reverse), which can leave no stable name on the flip-flop's Q; unpaired gold: ctrl_fsm_cs[0], ctrl_fsm_cs[1], ctrl_fsm_cs[2], ctrl_fsm_cs[3]; unpaired gate: _699_, _700_, _701_, _702_, _703_, _704_, _705_, _706_, _707_, _708_; pair them in request.register_map as {gate: gold} -- not a mismatch verdict by itself; the bounded counterexample search (stage 2) decides",
+      "severity": "info"
+    },
+    {
+      "code": "unproven_by_induction",
+      "message": "register-correspondence induction (equiv_induct) could not prove full equivalence within 4 induction cycles, and a bounded confirmation search (from the state request.reset produces) found no counterexample either -- treating as inconclusive rather than silently upgrading to 'equivalent'",
+      "severity": "warning"
+    }
+  ],
+  "elapsed_s": 4.604,
+  "engine": "yosys-sequential",
+  "engine_version": "0.67+post",
+  "gate": {
+    "defines": {},
+    "liberty": "<scratch>/work/cve2_controller/tie/cells.lib",
+    "parameters": {},
+    "sources": [
+      "<scratch>/work/cve2_controller/tie/gate.v"
+    ],
+    "top": "cve2_controller"
+  },
+  "gold": {
+    "defines": {},
+    "liberty": null,
+    "parameters": {},
+    "sources": [
+      "<scratch>/work/cve2_controller/tie/gold.v"
+    ],
+    "top": "cve2_controller"
+  },
+  "induction_depth": 4,
+  "port_map": null,
+  "provenance": {
+    "deck": null,
+    "input": {
+      "aux_content_hash": "sha256:45415071e4944c80e745c3d2a8eadb9a0f76409ec9ccb71f4f078b825f5958c5",
+      "aux_hashes": {
+        "gate": [
+          {
+            "path": "<scratch>/work/cve2_controller/tie/cells.lib",
+            "role": "liberty",
+            "sha256": "45415071e4944c80e745c3d2a8eadb9a0f76409ec9ccb71f4f078b825f5958c5"
+          }
+        ],
+        "gold": [],
+        "request": []
+      },
+      "content_hash": "sha256:06baa9950bb9bcb76e4bc7e4069147ec653d00bb18f804bbb99604e5c800c456",
+      "role": "source",
+      "source_hashes": {
+        "gate": [
+          {
+            "path": "<scratch>/work/cve2_controller/tie/gate.v",
+            "sha256": "5f62b943fe3011258cf5a1cdbb39e1b6d2bbcbd6fb5a96e939da7e6f9d8728fc"
+          }
+        ],
+        "gold": [
+          {
+            "path": "<scratch>/work/cve2_controller/tie/gold.v",
+            "sha256": "442c836867cbab82ca113c008655a9fcef4775e7baffc2ad50640c774d7a28e4"
+          }
+        ]
+      }
+    },
+    "klayout_version": "0.30.14",
+    "klt_git_commit": "b37cfc81f05a7577295bb6e6c07c97884b33c9d0",
+    "klt_reinstall_spec": "klayout-tools==0.10.17",
+    "klt_version": "0.10.17",
+    "pdk": null
+  },
+  "register_map": {
+    "_697_": "nmi_mode_o",
+    "_698_": "debug_mode_o",
+    "_709_": "load_err_q",
+    "_710_": "store_err_q",
+    "_711_": "exc_req_q",
+    "_712_": "illegal_insn_q",
+    "_713_": "do_single_step_q",
+    "_714_": "enter_debug_mode_prio_q"
+  },
+  "reset": {
+    "active_level": 0,
+    "input": "rst_ni"
+  },
+  "schema_version": 1,
+  "sim_backend": "iverilog",
+  "status": "inconclusive",
+  "timeout_s": 600,
+  "transition_check": {
+    "compared": null,
+    "complemented_registers": null,
+    "elapsed_s": 0.798,
+    "hierarchy_separator_normalised": false,
+    "mapping": null,
+    "proven": null,
+    "reason": "incomplete register map: 8 of 12 gold and 18 gate registers are paired by a shared stable RTL name or request.register_map (10 carry no stable name at all); the gate has more registers than gold -- possible causes include synthesis merging an address register into an inferred ROM's read port (klt synthesize's request.synthesis.memory_nordff prevents this) and FSM re-encoding; a possible cause is inverted storage (a register that resets to 1 mapped onto a reset-to-0 flip-flop, or the reverse), which can leave no stable name on the flip-flop's Q; unpaired gold: ctrl_fsm_cs[0], ctrl_fsm_cs[1], ctrl_fsm_cs[2], ctrl_fsm_cs[3]; unpaired gate: _699_, _700_, _701_, _702_, _703_, _704_, _705_, _706_, _707_, _708_; pair them in request.register_map as {gate: gold}",
+    "register_types": null,
+    "registers": null,
+    "status": "unsupported",
+    "unproven": null,
+    "violations": null
+  },
+  "yosys_binary": "<home>/.local/bin/yosys"
+}

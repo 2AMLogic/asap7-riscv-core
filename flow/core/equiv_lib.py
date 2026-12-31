@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
-"""Per-module RTL-to-netlist equivalence for flow/core/equiv.sh (issue #461).
+"""Per-module RTL-to-netlist equivalence for flow/core/equiv.sh (issues #461, #478).
 
 Invoked by path (`python3 -I`), never imported. ASAP7 is a predictive PDK;
 nothing here is fabricated or measured, and no timing is claimed.
 
 usage: equiv_lib.py --netlist <v> --gold <converted.v> --liberty <lib>
                     --tool-versions <txt> --klt <cmd> --work <dir> --out <dir>
-                    [--module <base>]... [--timeout-s N] [--raw-liberty]
+                    [--module <base>]... [--timeout-s N] [--map-dir <dir>]
 
-Writes <out>/<module>.json (the klt equiv report) and <out>/summary.json.
+Writes <out>/<module>.json (the klt equiv report), <out>/summary.json and, per
+module, <out>/<module>.request.json (what klt was asked) and, for a module
+with flip-flops, <out>/<module>.map.json (the register map, derived by
+flow/core/equiv_map.py, or read from --map-dir).
 Exit: 0 every requested module equivalent; 1 a counterexample; 3 inconclusive
-(missing module boundary, hash mismatch, timeout, tool error, unsupported).
---raw-liberty is diagnostic: every verdict is inconclusive, so it never exits 0.
+(missing module boundary, hash mismatch, timeout, tool error, unsupported, or a
+failed or unconfirmed cell-model check).
 """
 import argparse
 import hashlib
@@ -34,11 +37,14 @@ MODULES = (
 )
 DFF = "DFFASRHQNx1_ASAP7_75t_R"
 LATCH = "DLLx1_ASAP7_75t_R"
+MAPPER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "equiv_map.py")
+# The gate side's Liberty reads in a klt stage-1 script: everything between
+# stashing the gold design and reading the gate netlist.
+IMPORT_RE = re.compile(r"^design -stash gold_design\n(.*?)^read_verilog ", re.M | re.S)
 
 # A module header in a Yosys netlist: an escaped identifier ends at whitespace,
 # a plain one may abut the port list.
 MODULE_RE = re.compile(r"^module (\\\S+|[A-Za-z_][\w$]*)\s*\(.*?^endmodule$", re.M | re.S)
-CLEAR_PRESET_RE = re.compile(r"^[ \t]*clear_preset_var[12][ \t]*:.*\n", re.M)
 
 # Truth table of the two sequential cells, from their Liberty ff/latch groups.
 # DFFASRHQNx1: next_state !D, clear !SETN (IQN=0), preset !RESETN (IQN=1),
@@ -57,6 +63,7 @@ CELL_TB = """module tb;
     R = 0; #1 want(QN, 1); R = 1; #1;
     S = 0; #1 want(QN, 0); D = 0; tick; want(QN, 0); R = 0; #1 want(QN, 0);
     S = 1; R = 1; #1; tick; want(QN, 1);
+    $display("%(dff)s=%%0d", bad);
     D = 1; #1 want(Q, 1); D = 0; #1 want(Q, 0); C = 1; D = 1; #1 want(Q, 0);
     C = 0; #1 want(Q, 1);
     $display("BAD=%%0d", bad);
@@ -137,20 +144,176 @@ def elaborated_parameters(gold, work):
             for n, m in design.items()}
 
 
-def check_cell_models(liberty, work):
-    """Fail closed unless Yosys reads the sequential cells as the Liberty states."""
-    cells = os.path.join(work, "cells.v")
-    subprocess.run(
-        ["yosys", "-q", "-p", f'read_liberty -ignore_miss_func "{liberty}"; write_verilog -noattr "{cells}"'],
-        check=True, capture_output=True)
+def run_klt(klt, d, timeout_s):
+    """(exit status, report) of `klt equiv request.json` run in d."""
+    try:
+        proc = subprocess.run(
+            shlex.split(klt) + ["equiv", "request.json", "--format", "json"],
+            cwd=d, capture_output=True, text=True, timeout=6 * timeout_s + 600)
+        rc, stdout, stderr = proc.returncode, proc.stdout, proc.stderr
+    except (subprocess.TimeoutExpired, OSError) as exc:
+        rc, stdout, stderr = None, "", str(exc)
+    try:
+        report = json.loads(stdout)
+    except ValueError:
+        report = {"error": "klt equiv produced no JSON report", "exit": rc, "stderr": stderr[-2000:]}
+    return rc, report
+
+
+def proof_import(d):
+    """The Liberty reads klt wrote into the proof script under d, or None."""
+    try:
+        with open(os.path.join(d, ".klt", "equiv", "equiv_seq_stage1.ys")) as fh:
+            m = IMPORT_RE.search(fh.read())
+    except OSError:
+        return None
+    return m.group(1) if m else None
+
+
+def probe_import(klt, liberty, work):
+    """Ask klt to prove a two-cell netlist against itself and return the
+    Liberty reads it put in the proof script (None if it wrote none)."""
+    d = os.path.join(work, "cell_probe")
+    os.makedirs(d, exist_ok=True)
+    with open(os.path.join(d, "probe.v"), "w") as fh:
+        fh.write("module probe(input c, input d, input r, input s, output qn, output q);\n"
+                 f"  {DFF} f(.CLK(c), .D(d), .QN(qn), .RESETN(r), .SETN(s));\n"
+                 f"  {LATCH} l(.CLK(c), .D(d), .Q(q));\nendmodule\n")
+    side = {"sources": ["probe.v"], "top": "probe", "liberty": liberty}
+    with open(os.path.join(d, "request.json"), "w") as fh:
+        json.dump({"gold": side, "gate": side, "engine": "yosys-sequential"}, fh)
+    run_klt(klt, d, 120)
+    return proof_import(d)
+
+
+def check_cell_models(reads, work, label):
+    """Truth-table mismatches of the sequential cells imported by the Yosys
+    commands `reads`, per cell and in total (BAD); 0 total means they simulate
+    as their Liberty groups state."""
+    cells = os.path.join(work, f"cells_{label}.v")
+    script = os.path.join(work, f"cells_{label}.ys")
+    with open(script, "w") as fh:
+        fh.write(f'{reads.rstrip()}\nwrite_verilog -noattr "{cells}"\n')
+    subprocess.run(["yosys", "-q", "-s", script], check=True, capture_output=True)
     with open(cells) as fh:
         mods = netlist_modules(fh.read())
-    tb = os.path.join(work, "cell_tb.v")
+    tb = os.path.join(work, f"cell_tb_{label}.v")
     with open(tb, "w") as fh:
         fh.write(CELL_TB + mods[DFF] + "\n" + mods[LATCH] + "\n")
     subprocess.run(["iverilog", "-g2012", "-s", "tb", "-o", tb + "vp", tb], check=True, capture_output=True)
     out = subprocess.run(["vvp", tb + "vp"], check=True, capture_output=True, text=True).stdout
-    return "BAD=0" in out.split()
+    counts = {k: int(v) for k, v in (w.split("=", 1) for w in out.split() if "=" in w)}
+    if DFF in counts:
+        counts[LATCH] = counts["BAD"] - counts[DFF]
+    return counts
+
+
+def register_map(base, params, d, args):
+    """The map document for the module in d: read from --map-dir, else derived."""
+    out = os.path.join(d, "map.json")
+    if args.map_dir:
+        with open(os.path.join(args.map_dir, base + ".map.json")) as src, open(out, "w") as fh:
+            fh.write(src.read())
+    else:
+        cmd = [sys.executable, "-I", MAPPER, "--gold", os.path.join(d, "gold.v"), "--top", base,
+               "--gate", os.path.join(d, "gate.v"), "--liberty", args.liberty,
+               "--work", os.path.join(d, "map"), "--out", out]
+        for k, v in sorted(params.items()):
+            cmd += ["--param", f"{k}={v}"]
+        subprocess.run(cmd, check=True, capture_output=True, text=True)
+    with open(out) as fh:
+        return json.load(fh)
+
+
+def pairing(report, sent):
+    """How klt's register-transition check paired the bits, and whether every
+    pair it lists for a mapped flip-flop is the one the request stated."""
+    check = report.get("transition_check") or {}
+    listed = {g[0]: e.get("names") or [] for e in check.get("mapping") or [] for g in e.get("gate") or []
+              if len(g) == 1}
+    return {
+        "status": check.get("status"),
+        "registers": check.get("registers"),
+        "proven": check.get("proven"),
+        "pairs_listed": len(check.get("mapping") or []),
+        "pairs_as_requested": sum(
+            1 for g, n in sent.items() if n in listed.get(g, []) or f"{n}[0]" in listed.get(g, [])),
+        "complemented": len(check.get("complemented_registers") or []),
+        "reason": (check.get("reason") or "")[:600] or None,
+    }
+
+
+TIE_RE = re.compile(r"TIEHIx1_ASAP7_75t_R\s+\S+\s*\(\s*\.H\((\S+?)\)")
+CONTROLS = {"SETN": "clear", "RESETN": "preset"}  # flip-flop pin: the Liberty attribute it drives
+
+
+def block(text, start):
+    """The brace-delimited Liberty group that begins at `start`, with its end."""
+    depth = 0
+    for i in range(text.index("{", start), len(text)):
+        depth += {"{": 1, "}": -1}.get(text[i], 0)
+        if depth == 0:
+            return text[start:i + 1], i + 1
+    raise ValueError("unbalanced Liberty group")
+
+
+def specialise_ties(gate_text, lib_text):
+    """Diagnostic only: (gate, Liberty, {pin: flip-flops}) with each flip-flop's
+    tied-high set or reset pin removed, by moving the instance to a derived
+    cell that has no such control. ValueError unless every flip-flop has
+    exactly one of the two pins driven by a tie-high cell."""
+    ties, count = set(TIE_RE.findall(gate_text)), {}
+
+    def instance(m):
+        pins = dict(re.findall(r"\.(\w+)\(\s*([^()]*?)\s*\)", m.group(0)))
+        tied = [p for p in CONTROLS if pins.get(p) in ties]
+        if len(tied) != 1:
+            raise ValueError(f"a flip-flop has {len(tied)} tied-high controls, not exactly 1")
+        count[tied[0]] = count.get(tied[0], 0) + 1
+        return re.sub(r",?\s*\.%s\([^()]*\)" % tied[0], "",
+                      m.group(0).replace(DFF, "DIAG_NO_" + tied[0]))
+
+    gate = re.sub(r"^\s*%s\s.*?\);" % DFF, instance, gate_text, flags=re.M | re.S)
+    cell, _ = block(lib_text, lib_text.index(f"cell ({DFF})"))
+    extra = []
+    for pin in sorted(count):
+        new, n = re.subn(r'\n[ \t]*%s : "!%s";' % (CONTROLS[pin], pin), "",
+                         cell.replace(f"cell ({DFF})", f"cell (DIAG_NO_{pin})"))
+        if n != 1:
+            raise ValueError(f"the Liberty cell has no {CONTROLS[pin]} on {pin}")
+        new = re.sub(r"\n[ \t]*clear_preset_var[12][ \t]*:.*", "", new)
+        start = new.index(f"pin ({pin})")
+        _, end = block(new, start)
+        extra.append(new[:start] + new[end:])
+    last = lib_text.rindex("}")
+    return gate, lib_text[:last] + "\n".join(extra) + "\n}\n", count
+
+
+def tie_diagnostic(base, request, args):
+    """Re-run one unproven module with its tied-off controls removed. It says
+    whether the tie-off is what blocks the proof; it is never a verdict."""
+    src = os.path.join(args.work, base)
+    d = os.path.join(src, "tie")
+    os.makedirs(d, exist_ok=True)
+    with open(os.path.join(src, "gate.v")) as fh, open(args.liberty) as lib:
+        gate, liberty, count = specialise_ties(fh.read(), lib.read())
+    for name, text in (("gate.v", gate), ("cells.lib", liberty)):
+        with open(os.path.join(d, name), "w") as fh:
+            fh.write(text)
+    with open(os.path.join(src, "gold.v"), "rb") as fh, open(os.path.join(d, "gold.v"), "wb") as out:
+        out.write(fh.read())
+    changed = dict(request, gate=dict(request["gate"], liberty="cells.lib"))
+    with open(os.path.join(d, "request.json"), "w") as fh:
+        json.dump(changed, fh)
+    _, report = run_klt(args.klt, d, args.timeout_s)
+    with open(os.path.join(args.out, base + ".tie-diagnostic.json"), "w") as fh:
+        json.dump(report, fh)
+    return {
+        "note": "diagnostic only, not a verdict: netlist copy and Liberty copy are both modified",
+        "tied_controls_removed": count,
+        "klt_status": report.get("status"),
+        "klt_pairing": pairing(report, request.get("register_map") or {}),
+    }
 
 
 def prove(base, gold, gate_text, params, args):
@@ -171,22 +334,19 @@ def prove(base, gold, gate_text, params, args):
         request["gold"]["parameters"] = params
     if re.search(r"^\s*input rst_ni;", gate_text, re.M):
         request["reset"] = {"input": "rst_ni", "active_level": 0}
-    with open(os.path.join(d, "request.json"), "w") as fh:
-        json.dump(request, fh)
+    mapped = None
+    if re.search(r"^\s*%s\s" % DFF, gate_text, re.M):
+        mapped = register_map(base, params, d, args)
+        if mapped["register_map"]:
+            request["register_map"] = mapped["register_map"]
+        with open(os.path.join(args.out, base + ".map.json"), "w") as fh:
+            json.dump(mapped, fh, indent=1)
+    for path in (os.path.join(d, "request.json"), os.path.join(args.out, base + ".request.json")):
+        with open(path, "w") as fh:
+            json.dump(request, fh)
     start = time.monotonic()
-    try:
-        proc = subprocess.run(
-            shlex.split(args.klt) + ["equiv", "request.json", "--format", "json"],
-            cwd=d, capture_output=True, text=True, timeout=6 * args.timeout_s + 600)
-        rc, stdout, stderr = proc.returncode, proc.stdout, proc.stderr
-    except (subprocess.TimeoutExpired, OSError) as exc:
-        rc, stdout, stderr = None, "", str(exc)
-    elapsed = round(time.monotonic() - start, 1)
-    try:
-        report = json.loads(stdout)
-    except ValueError:
-        report = {"error": "klt equiv produced no JSON report", "exit": rc, "stderr": stderr[-2000:]}
-    return rc, report, request, elapsed
+    rc, report = run_klt(args.klt, d, args.timeout_s)
+    return rc, report, request, mapped, round(time.monotonic() - start, 1)
 
 
 def main(argv):
@@ -195,7 +355,7 @@ def main(argv):
         ap.add_argument("--" + flag, required=True)
     ap.add_argument("--module", action="append")
     ap.add_argument("--timeout-s", type=int, default=600)
-    ap.add_argument("--raw-liberty", action="store_true")
+    ap.add_argument("--map-dir")
     args = ap.parse_args(argv)
     os.makedirs(args.work, exist_ok=True)
     os.makedirs(args.out, exist_ok=True)
@@ -237,19 +397,24 @@ def main(argv):
         return finish(3, f"no requested module boundary in the netlist ({len(mods)} module(s) in it); "
                          "per-module proof is not possible")
 
-    with open(args.liberty) as fh:
-        lib = fh.read()
-    if not args.raw_liberty:
-        lib, dropped = CLEAR_PRESET_RE.subn("", lib)
-        summary["liberty_clear_preset_var_lines_removed"] = dropped
-    args.liberty = os.path.abspath(os.path.join(args.work, "cells.lib"))
-    with open(args.liberty, "w") as fh:
-        fh.write(lib)
+    args.liberty = os.path.abspath(args.liberty)
+    if args.map_dir:
+        args.map_dir = os.path.abspath(args.map_dir)
+    args.work = os.path.abspath(args.work)
     summary["liberty_sha256"] = sha(args.liberty)
-    models_ok = check_cell_models(args.liberty, args.work)
+    reads = probe_import(args.klt, args.liberty, args.work)
+    if reads is None:
+        return finish(3, "cannot read klt's Liberty import from a probe proof script")
+    # The Liberty file is passed to klt as shipped; the plain import is recorded
+    # to show what klt's import changes.
+    plain = check_cell_models(f'read_liberty -ignore_miss_func "{args.liberty}"', args.work, "plain")
+    proof = check_cell_models(reads, args.work, "proof")
+    summary["cell_model_mismatches"] = {"plain_read_liberty": plain, "proof_import": proof}
+    summary["plain_read_liberty_model_matches"] = plain.get("BAD") == 0
+    models_ok = proof.get("BAD") == 0
     summary["sequential_cell_models_match_liberty"] = models_ok
-    if not models_ok and not args.raw_liberty:
-        return finish(3, "Yosys's model of the sequential cells does not match their Liberty truth table")
+    if not models_ok:
+        return finish(3, "the proof's model of the sequential cells does not match their Liberty truth table")
     foreign = sorted({c for t in mods.values() for c in re.findall(r"^\s*((?:DFF|SDF|DLL|DHL|ICG)\w*)\s", t, re.M)}
                      - {DFF, LATCH})
     if foreign:
@@ -265,10 +430,19 @@ def main(argv):
                 "verdict": "inconclusive",
                 "reason": f"elaborating the RTL gives no module named {name}: parameter values differ"}
         else:
-            rc, report, request, elapsed = prove(base, args.gold, text, elaborated[name], args)
+            try:
+                rc, report, request, mapped, elapsed = prove(base, args.gold, text, elaborated[name], args)
+            except (OSError, ValueError, subprocess.CalledProcessError) as exc:
+                summary["modules"][base] = {
+                    "verdict": "inconclusive",
+                    "reason": f"no register map: {(getattr(exc, 'stderr', None) or str(exc))[-500:]}"}
+                print(f"equiv: {base}: inconclusive (no register map)", file=sys.stderr)
+                continue
             v = verdict(rc, report)
-            if args.raw_liberty:
-                v = "inconclusive"  # diagnostic only: the report is kept, the verdict is never a pass
+            # A verdict counts only if this proof imported the cells as checked.
+            checked = proof_import(os.path.join(args.work, base)) == reads
+            if not checked:
+                v = "inconclusive"
             coverage = report.get("coverage") or {}
             summary["modules"][base] = {
                 "verdict": v,
@@ -280,7 +454,23 @@ def main(argv):
                 "matched_registers": register_count(report),
                 "equiv_cells": coverage.get("equiv_cells") or "not reported",
                 "diagnostics": [d.get("code") for d in report.get("diagnostics") or []],
+                "proof_used_checked_cell_import": checked,
             }
+            if mapped:
+                summary["modules"][base]["register_map"] = {
+                    "source": "--map-dir" if args.map_dir else "derived by flow/core/equiv_map.py",
+                    "gold_bits": mapped["gold_bits"],
+                    "gate_flip_flops": mapped["gate_flip_flops"],
+                    "entries_in_request": len(request.get("register_map") or {}),
+                    "unresolved_gate": sorted(mapped["unresolved_gate"]),
+                    "unpaired_gold": mapped["unpaired_gold"],
+                    "klt_pairing": pairing(report, request.get("register_map") or {}),
+                }
+                if v == "inconclusive":
+                    try:
+                        summary["modules"][base]["tie_diagnostic"] = tie_diagnostic(base, request, args)
+                    except (OSError, ValueError) as exc:
+                        summary["modules"][base]["tie_diagnostic"] = {"not_run": str(exc)}
             with open(os.path.join(args.out, base + ".json"), "w") as fh:
                 json.dump(report, fh)
         m = summary["modules"][base]

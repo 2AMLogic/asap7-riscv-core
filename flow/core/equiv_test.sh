@@ -1,9 +1,12 @@
 #!/usr/bin/env bash
 # Offline self-test of flow/core/equiv_lib.py's decisions: module extraction,
-# verdict and exit mapping, register counts, the two refusals that run no
-# proof (hash mismatch, no module boundary), and the --raw-liberty and default
-# proof paths against stand-in tools. Needs no PDK, klt, yosys or
-# network; the live negative control is flow/core/equiv_planted.sh.
+# verdict and exit mapping, register counts, the refusals that run no proof
+# (hash mismatch, no module boundary, failed cell-model check), the register
+# map each module's request carries, the check that each proof imported the
+# cells as tested, the tie-off diagnostic's rewrite, and the pairing rules of
+# flow/core/equiv_map.py. Stand-in tools replace klt, yosys, iverilog and vvp,
+# so it needs no PDK or network; the live negative control is
+# flow/core/equiv_planted.sh.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -56,49 +59,117 @@ ok_if "and says why" grep -q 'no requested module boundary' "$TMP/err"
 eq "gold hash mismatch is not a pass" 3 "$(run "$(printf '0%.0s' {1..64})")"
 ok_if "and says why" grep -q 'does not match' "$TMP/err"
 
+# The register map's pairing rules and the diagnostic's rewrite, on small values.
+out="$(python3 -I - "$HERE/equiv_map.py" "$HERE/equiv_lib.py" <<'PY'
+import runpy, sys
+m = runpy.run_path(sys.argv[1])
+full = 0b11111111
+gold = {"a": 0b00001111, "b": 0b00110011, "c": 0b00110011, "s[0]": 0b01010101, "s[1]": 0b00000111}
+gate = {"_1_": full ^ gold["a"], "_2_": gold["b"], "_3_": full & ~gold["s[0]"] & ~gold["s[1]"]}
+mapping, unresolved, unpaired, inverted = m["match"](gold, gate, full)
+print("mapping", mapping, inverted)
+print("unresolved", unresolved)
+print("unpaired", unpaired)
+print("onehot", m["one_hot"](gold, gate, unresolved, unpaired, full))
+twice = m["match"]({"a": gold["a"]}, {"_1_": gold["a"], "_2_": gold["a"]}, full)
+print("claimed", twice[0], twice[2])
+
+lib = runpy.run_path(sys.argv[2])
+cell = """library (l) {
+cell (DFFASRHQNx1_ASAP7_75t_R) {
+  ff (IQN,IQNN) {
+    clear : "!SETN";
+    clear_preset_var1 : L;
+    preset : "!RESETN";
+  }
+  pin (RESETN) { direction : input; }
+  pin (SETN) { direction : input; timing () { x : 1; } }
+}
+}
+"""
+ff = "  DFFASRHQNx1_ASAP7_75t_R _9_ (\n    .CLK(c),\n    .RESETN(rst_ni),\n    .SETN(_1_)\n  );\n"
+tie = "  TIEHIx1_ASAP7_75t_R _8_ (\n    .H(_1_)\n  );\n"
+gate, new, count = lib["specialise_ties"](tie + ff, cell)
+derived = new[new.index("cell (DIAG_NO_SETN)"):]
+print("tied", count, "DIAG_NO_SETN _9_" in gate, ".SETN" in gate, ".RESETN(rst_ni)" in gate)
+print("derived", "clear :" in derived, "pin (SETN)" in derived, 'preset : "!RESETN"' in derived, "clear_preset" in derived)
+try:
+    lib["specialise_ties"](ff, cell)
+    print("untied accepted")
+except ValueError:
+    print("untied refused")
+PY
+)"
+eq "a gate bit maps to the one gold bit it equals or complements" "{'_1_': 'a'} ['_1_']" "$(got mapping)"
+eq "ambiguous and unmatched bits are left out" "{'_2_': ['b', 'c'], '_3_': []}" "$(got unresolved)"
+eq "their gold bits are listed" "['b', 'c', 's[0]', 's[1]']" "$(got unpaired)"
+eq "a re-encoded state bit is described" "{'_3_': 's==0'}" "$(got onehot)"
+eq "two flip-flops claiming one bit map neither" "{} ['a']" "$(got claimed)"
+eq "only the tied control is removed" "{'SETN': 1} True False True" "$(got tied)"
+eq "derived cell keeps the live control" "False False True False" "$(got derived)"
+eq "an untied flip-flop is not rewritten" "refused" "$(got untied)"
+
 # The proof path, with stand-ins for yosys, iverilog, vvp and a klt that always
-# proves equivalence. FAKE_BAD=1 makes the cell-model check fail.
+# proves equivalence and writes the Liberty reads of its proof script.
+# FAKE_BAD=1 makes the cell-model check fail for the proof's import;
+# FAKE_DRIFT=1 makes the module proofs import something else than the probe did.
 mkdir "$TMP/bin"
 cat >"$TMP/bin/yosys" <<'SH'
 #!/usr/bin/env bash
-out="${3%\"}"; out="${out##*\"}"
+script="$3"; [[ "$2" == -s ]] && script="$(cat "$3")"
+out="${script%\"*}"; out="${out##*\"}"
 case "$out" in
-  *.json) echo '{"modules": {"cve2_decoder": {}, "cve2_alu": {}}}' >"$out" ;;
+  *.json) echo '{"modules": {"cve2_decoder": {}, "cve2_alu": {}, "cve2_controller": {}}}' >"$out" ;;
   *) printf 'module %s (a);\nendmodule\n' DFFASRHQNx1_ASAP7_75t_R DLLx1_ASAP7_75t_R >"$out" ;;
 esac
 SH
 printf '#!/bin/sh\n' >"$TMP/bin/iverilog"
-printf '#!/bin/sh\necho "BAD=${FAKE_BAD:-0}"\n' >"$TMP/bin/vvp"
-printf '#!/bin/sh\necho "{\\"status\\": \\"equivalent\\"}"\n' >"$TMP/bin/klt"
+cat >"$TMP/bin/vvp" <<'SH'
+#!/bin/sh
+case "$1" in *proof*) echo "BAD=${FAKE_BAD:-0}" ;; *) echo "BAD=2" ;; esac
+SH
+cat >"$TMP/bin/klt" <<'SH'
+#!/usr/bin/env bash
+read=faithful
+[[ "${FAKE_DRIFT:-0}" == 1 && "$PWD" != *cell_probe ]] && read=other
+mkdir -p .klt/equiv
+printf 'design -stash gold_design\nread_liberty %s\nread_verilog gate.v\n' "$read" >.klt/equiv/equiv_seq_stage1.ys
+echo '{"status": "equivalent"}'
+SH
 chmod +x "$TMP"/bin/*
 printf 'module cve2_decoder(a);\nendmodule\nmodule cve2_alu(a);\nendmodule\n' >"$TMP/hier.v"
+printf 'module cve2_controller(a);\n  input rst_ni;\n  DFFASRHQNx1_ASAP7_75t_R _7_ (\n  );\nendmodule\n' >>"$TMP/hier.v"
 printf '  clear_preset_var1 : L;\nkept;\n' >"$TMP/raw.lib"
+mkdir "$TMP/maps"
+echo '{"gold_bits": 1, "gate_flip_flops": 1, "unresolved_gate": {}, "unpaired_gold": [], "register_map": {"_7_": "q"}}' \
+  >"$TMP/maps/cve2_controller.map.json"
 echo "converted_verilog: sha256:$(sha256sum "$TMP/gold.v" | cut -d' ' -f1)" >"$TMP/tv.txt"
-prove() {  # name FAKE_BAD [flag] -> exit status; records in $TMP/<name>
+prove() {  # name FAKE_BAD [FAKE_DRIFT] -> exit status; records in $TMP/<name>
   local rc=0
-  PATH="$TMP/bin:$PATH" FAKE_BAD="$2" python3 -I "$HERE/equiv_lib.py" --netlist "$TMP/hier.v" \
-    --gold "$TMP/gold.v" --liberty "$TMP/raw.lib" --tool-versions "$TMP/tv.txt" --klt klt \
-    --module cve2_decoder --module cve2_alu --work "$TMP/$1/w" --out "$TMP/$1" ${3:+"$3"} 2>/dev/null || rc=$?
+  PATH="$TMP/bin:$PATH" FAKE_BAD="$2" FAKE_DRIFT="${3:-0}" python3 -I "$HERE/equiv_lib.py" --netlist "$TMP/hier.v" \
+    --gold "$TMP/gold.v" --liberty "$TMP/raw.lib" --tool-versions "$TMP/tv.txt" --klt klt --map-dir "$TMP/maps" \
+    --module cve2_decoder --module cve2_alu --module cve2_controller \
+    --work "$TMP/$1/w" --out "$TMP/$1" 2>/dev/null || rc=$?
   echo "$rc"
 }
-field() {  # name python-expression over the summary `s`
-  python3 -I -c 'import json, sys; s = json.load(open(sys.argv[1])); print(eval(sys.argv[2]))' \
-    "$TMP/$1/summary.json" "$2"
+field() {  # file python-expression over the JSON `s`
+  python3 -I -c 'import json, sys; s = json.load(open(sys.argv[1])); print(eval(sys.argv[2]))' "$TMP/$1" "$2"
 }
-verdicts='" ".join(str((m["verdict"], m["klt_status"])) for m in s["modules"].values())'
-diagnostic="('inconclusive', 'equivalent') ('inconclusive', 'equivalent')"
-for bad in 0 1; do
-  n="raw$bad"
-  eq "raw mode never passes (FAKE_BAD=$bad)" 3 "$(prove "$n" "$bad" --raw-liberty)"
-  eq "raw verdicts keep the klt status" "$diagnostic" "$(field "$n" "$verdicts")"
-  eq "raw model check is recorded" "$([[ $bad == 0 ]] && echo True || echo False)" \
-    "$(field "$n" 's["sequential_cell_models_match_liberty"]')"
-  ok_if "raw proof uses the original Liberty" cmp -s "$TMP/raw.lib" "$TMP/$n/w/cells.lib"
-  ok_if "raw mode writes the klt reports" test -s "$TMP/$n/cve2_decoder.json" -a -s "$TMP/$n/cve2_alu.json"
+verdicts='" ".join(m["verdict"] for m in s["modules"].values())'
+eq "a proven netlist passes" 0 "$(prove fixed 0)"
+eq "verdicts" "equivalent equivalent equivalent" "$(field fixed/summary.json "$verdicts")"
+eq "the Liberty is passed as shipped" "$TMP/raw.lib" \
+  "$(field fixed/cve2_controller.request.json 's["gate"]["liberty"]')"
+eq "a module's request carries its own map" "{'_7_': 'q'}" \
+  "$(field fixed/cve2_controller.request.json 's["register_map"]')"
+for m in cve2_decoder cve2_alu; do
+  eq "$m has no flip-flops, so no map" False "$(field "fixed/$m.request.json" '"register_map" in s')"
 done
-eq "corrected mode passes a proven netlist" 0 "$(prove fixed 0)"
-eq "corrected verdicts" "('equivalent', 'equivalent') ('equivalent', 'equivalent')" "$(field fixed "$verdicts")"
-eq "corrected mode refuses a failed model check" 3 "$(prove refused 1)"
-ok_if "and proves nothing" test ! -e "$TMP/refused/cve2_decoder.json"
+eq "the failing plain import is recorded" "False True" "$(field fixed/summary.json \
+  '"%s %s" % (s["plain_read_liberty_model_matches"], s["sequential_cell_models_match_liberty"])')"
+eq "a failed model check is not a pass" 3 "$(prove refused 1)"
+ok_if "and proves nothing" test ! -e "$TMP/refused/cve2_decoder.json" -a ! -e "$TMP/refused/cve2_controller.json"
+eq "a proof with another cell import is not a pass" 3 "$(prove drift 0 1)"
+eq "drift verdicts" "inconclusive inconclusive inconclusive" "$(field drift/summary.json "$verdicts")"
 
 test_summary equiv_test

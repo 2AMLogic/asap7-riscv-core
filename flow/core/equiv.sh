@@ -8,7 +8,7 @@
 #
 # usage: flow/core/equiv.sh <netlist.v> <asap7-checkout> [--out <dir>]
 #          [--module <name>]... [--tool-versions <file>] [--timeout-s <N>]
-#          [--raw-liberty]
+#          [--map-dir <dir>]
 #
 #   --out            write the reports, summary.json and tool-versions.txt
 #                    there (refused if it already holds records); default:
@@ -17,13 +17,13 @@
 #                    load-store unit, controller, clock gate)
 #   --tool-versions  the netlist's provenance file (default: the
 #                    tool-versions.txt beside the netlist)
-#   --raw-liberty    do not correct the Liberty flip-flop model (reproduces the
-#                    Yosys read_liberty defect; no verdict is ever a pass)
+#   --map-dir        use the <module>.map.json register maps in <dir> instead of
+#                    deriving them (flow/core/equiv_map.py)
 #
 # Environment: KLT_CMD overrides the klt run. The default is EQUIV_KLT below, a
 # throwaway uvx environment. It is newer than the flow's spec pin because the
-# pin's report has no coverage block (the matched-register count); the spec pin
-# is unchanged.
+# pin takes no register map and mis-imports the flip-flop's Liberty; the spec
+# pin is unchanged.
 #
 # Exit status: 0 every requested module equivalent; 1 a counterexample; 2
 # refused invocation; 3 inconclusive (never a pass).
@@ -32,7 +32,7 @@ set -euo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 # shellcheck source=flow/lib.sh
 source "$REPO/flow/lib.sh"
-EQUIV_KLT=klayout-tools==0.10.15
+EQUIV_KLT=klayout-tools@git+https://github.com/2AMLogic/klayout-tools@b37cfc81f05a7577295bb6e6c07c97884b33c9d0
 TOP=cve2_rv32imc_wrapper
 CELL_LIB=asap7sc7p5t_28_R
 
@@ -42,7 +42,7 @@ while [[ $# -gt 0 ]]; do
     --out) OUT="${2:?--out takes a directory}"; shift ;;
     --tool-versions) TOOL_VERSIONS="${2:?--tool-versions takes a file}"; shift ;;
     --module|--timeout-s) PASS+=("$1" "${2:?$1 takes a value}"); shift ;;
-    --raw-liberty) PASS+=("$1") ;;
+    --map-dir) PASS+=("$1" "${2:?--map-dir takes a directory}"); shift ;;
     -*) die "unknown option: $1" ;;
     *) ARGS+=("$1") ;;
   esac
@@ -91,6 +91,7 @@ done
   provenance_rows flow/core/equiv.sh "$("${KLT[@]}" version 2>&1 | head -1 || true)"
   echo "klt_python:   $(uvx --quiet --from "$PIN_KLT" python --version 2>&1)"
   echo "sv2v:         $SV2V_VERSION  (release asset sha256 $PIN_SV2V_SHA)"
+  echo "klt_source:   $PIN_KLT"
   echo "iverilog:     $(iverilog -V 2>&1 | head -1)"
   echo "reuse.lock.json: sha256:$(sha "$REPO/reuse.lock.json")"
   echo "wrapper:      sha256:$(sha "$REPO/rtl/$TOP.sv")"

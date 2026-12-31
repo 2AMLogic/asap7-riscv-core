@@ -1,0 +1,105 @@
+{
+  "artifacts": {
+    "attempt_dir": "<scratch>/work/cve2_clock_gate/.klt/equiv/runs/run-0zkhqrq6",
+    "log_path": "<scratch>/work/cve2_clock_gate/.klt/equiv/equiv_seq_stage1.log",
+    "netlist_path": "<scratch>/work/cve2_clock_gate/.klt/equiv/equiv_seq_netlist.v",
+    "script_path": "<scratch>/work/cve2_clock_gate/.klt/equiv/equiv_seq_stage1.ys",
+    "stage1_blacklist_path": null,
+    "stage2_log_path": null,
+    "stage2_script_path": null,
+    "transition_log_path": null,
+    "transition_miter_path": null,
+    "transition_script_path": null
+  },
+  "counterexample": null,
+  "coverage": {
+    "equiv_cells": {
+      "proven": 2,
+      "total": 2,
+      "unproven": 0
+    },
+    "output_bits": {
+      "count": 1,
+      "ports": [
+        {
+          "name": "clk_o",
+          "width": 1
+        }
+      ]
+    },
+    "registers": {
+      "compared": 0,
+      "gate": 1,
+      "gold": 0,
+      "names": []
+    }
+  },
+  "diagnostics": [],
+  "elapsed_s": 0.51,
+  "engine": "yosys-sequential",
+  "engine_version": "0.67+post",
+  "gate": {
+    "defines": {},
+    "liberty": "<scratch>/pdk/lib/asap7sc7p5t_28_R_SS.lib",
+    "parameters": {},
+    "sources": [
+      "<scratch>/work/cve2_clock_gate/gate.v"
+    ],
+    "top": "cve2_clock_gate"
+  },
+  "gold": {
+    "defines": {},
+    "liberty": null,
+    "parameters": {},
+    "sources": [
+      "<scratch>/work/cve2_clock_gate/gold.v"
+    ],
+    "top": "cve2_clock_gate"
+  },
+  "induction_depth": 4,
+  "port_map": null,
+  "provenance": {
+    "deck": null,
+    "input": {
+      "aux_content_hash": "sha256:cf540ef4cd2ac6a3e91167127f755b9bb0c32f4d2e3f3e0d736ea24512cfbb56",
+      "aux_hashes": {
+        "gate": [
+          {
+            "path": "<scratch>/pdk/lib/asap7sc7p5t_28_R_SS.lib",
+            "role": "liberty",
+            "sha256": "cf540ef4cd2ac6a3e91167127f755b9bb0c32f4d2e3f3e0d736ea24512cfbb56"
+          }
+        ],
+        "gold": [],
+        "request": []
+      },
+      "content_hash": "sha256:575df7a3fc1475a15168c85d513730fad0d11aefa3e3de3c6629cdad008c44cd",
+      "role": "source",
+      "source_hashes": {
+        "gate": [
+          {
+            "path": "<scratch>/work/cve2_clock_gate/gate.v",
+            "sha256": "2c74621f15bcce961ac3f6a2ce7c55f6958e5284e6c8e3b6ce7c65df4fafc575"
+          }
+        ],
+        "gold": [
+          {
+            "path": "<scratch>/work/cve2_clock_gate/gold.v",
+            "sha256": "442c836867cbab82ca113c008655a9fcef4775e7baffc2ad50640c774d7a28e4"
+          }
+        ]
+      }
+    },
+    "klayout_version": "0.30.14",
+    "klt_git_commit": "b37cfc81f05a7577295bb6e6c07c97884b33c9d0",
+    "klt_reinstall_spec": "klayout-tools==0.10.17",
+    "klt_version": "0.10.17",
+    "pdk": null
+  },
+  "schema_version": 1,
+  "sim_backend": "iverilog",
+  "status": "equivalent",
+  "timeout_s": 600,
+  "transition_check": null,
+  "yosys_binary": "<home>/.local/bin/yosys"
+}

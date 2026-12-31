@@ -1,0 +1,17 @@
+{
+  "engine": "yosys-sequential",
+  "gate": {
+    "liberty": "<scratch>/pdk/lib/asap7sc7p5t_28_R_SS.lib",
+    "sources": [
+      "gate.v"
+    ],
+    "top": "cve2_clock_gate"
+  },
+  "gold": {
+    "sources": [
+      "gold.v"
+    ],
+    "top": "cve2_clock_gate"
+  },
+  "timeout_s": 600
+}

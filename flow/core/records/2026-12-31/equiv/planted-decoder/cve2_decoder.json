@@ -1,0 +1,4498 @@
+{
+  "artifacts": {
+    "attempt_dir": "<scratch>/work/cve2_decoder/.klt/equiv/runs/run-7nizwjiz",
+    "log_path": "<scratch>/work/cve2_decoder/.klt/equiv/equiv_seq_stage1.log",
+    "netlist_path": "<scratch>/work/cve2_decoder/.klt/equiv/equiv_seq_netlist.v",
+    "script_path": "<scratch>/work/cve2_decoder/.klt/equiv/equiv_seq_stage1.ys",
+    "stage1_blacklist_path": "<scratch>/work/cve2_decoder/.klt/equiv/equiv_seq_blacklist.txt",
+    "stage2_log_path": "<scratch>/work/cve2_decoder/.klt/equiv/equiv_seq_stage2.log",
+    "stage2_script_path": "<scratch>/work/cve2_decoder/.klt/equiv/equiv_seq_stage2.ys",
+    "transition_log_path": "<scratch>/work/cve2_decoder/.klt/equiv/equiv_seq_transition.log",
+    "transition_miter_path": "<scratch>/work/cve2_decoder/.klt/equiv/equiv_seq_transition_miter.json",
+    "transition_script_path": "<scratch>/work/cve2_decoder/.klt/equiv/equiv_seq_transition.ys"
+  },
+  "counterexample": {
+    "confirmed_by_simulation": true,
+    "cycles": [
+      {
+        "diverging_outputs": [],
+        "gate_outputs": {
+          "alu_multicycle_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "alu_op_a_mux_sel_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "alu_op_b_mux_sel_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "alu_operator_o": {
+            "bin": "0000100",
+            "value": 4,
+            "width": 7
+          },
+          "branch_in_dec_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "csr_access_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "csr_op_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "data_req_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "data_sign_extension_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "data_type_o": {
+            "bin": "10",
+            "value": 2,
+            "width": 2
+          },
+          "data_we_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "div_en_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "div_sel_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "dret_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "ebrk_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "ecall_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "illegal_insn_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "imm_a_mux_sel_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "imm_b_mux_sel_o": {
+            "bin": "000",
+            "value": 0,
+            "width": 3
+          },
+          "imm_b_type_o": {
+            "bin": "00000000000000000000010001000000",
+            "value": 1088,
+            "width": 32
+          },
+          "imm_i_type_o": {
+            "bin": "00000000000000000000010001000101",
+            "value": 1093,
+            "width": 32
+          },
+          "imm_j_type_o": {
+            "bin": "00000000000000000000110001000100",
+            "value": 3140,
+            "width": 32
+          },
+          "imm_s_type_o": {
+            "bin": "00000000000000000000010001000000",
+            "value": 1088,
+            "width": 32
+          },
+          "imm_u_type_o": {
+            "bin": "01000100010100000000000000000000",
+            "value": 1146093568,
+            "width": 32
+          },
+          "jump_in_dec_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "jump_set_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "mret_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "mult_en_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "mult_sel_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "multdiv_operator_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "multdiv_signed_mode_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "rf_raddr_a_o": {
+            "bin": "00000",
+            "value": 0,
+            "width": 5
+          },
+          "rf_raddr_b_o": {
+            "bin": "00101",
+            "value": 5,
+            "width": 5
+          },
+          "rf_raddr_c_o": {
+            "bin": "00000",
+            "value": 0,
+            "width": 5
+          },
+          "rf_ren_a_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "rf_ren_b_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "rf_ren_c_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "rf_waddr_o": {
+            "bin": "00000",
+            "value": 0,
+            "width": 5
+          },
+          "rf_wdata_sel_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "rf_we_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "wfi_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "zimm_rs1_type_o": {
+            "bin": "00000000000000000000000000000000",
+            "value": 0,
+            "width": 32
+          }
+        },
+        "gold_outputs": {
+          "alu_multicycle_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "alu_op_a_mux_sel_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "alu_op_b_mux_sel_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "alu_operator_o": {
+            "bin": "0000100",
+            "value": 4,
+            "width": 7
+          },
+          "branch_in_dec_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "csr_access_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "csr_op_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "data_req_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "data_sign_extension_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "data_type_o": {
+            "bin": "10",
+            "value": 2,
+            "width": 2
+          },
+          "data_we_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "div_en_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "div_sel_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "dret_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "ebrk_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "ecall_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "illegal_insn_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "imm_a_mux_sel_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "imm_b_mux_sel_o": {
+            "bin": "000",
+            "value": 0,
+            "width": 3
+          },
+          "imm_b_type_o": {
+            "bin": "00000000000000000000010001000000",
+            "value": 1088,
+            "width": 32
+          },
+          "imm_i_type_o": {
+            "bin": "00000000000000000000010001000101",
+            "value": 1093,
+            "width": 32
+          },
+          "imm_j_type_o": {
+            "bin": "00000000000000000000110001000100",
+            "value": 3140,
+            "width": 32
+          },
+          "imm_s_type_o": {
+            "bin": "00000000000000000000010001000000",
+            "value": 1088,
+            "width": 32
+          },
+          "imm_u_type_o": {
+            "bin": "01000100010100000000000000000000",
+            "value": 1146093568,
+            "width": 32
+          },
+          "jump_in_dec_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "jump_set_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "mret_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "mult_en_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "mult_sel_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "multdiv_operator_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "multdiv_signed_mode_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "rf_raddr_a_o": {
+            "bin": "00000",
+            "value": 0,
+            "width": 5
+          },
+          "rf_raddr_b_o": {
+            "bin": "00101",
+            "value": 5,
+            "width": 5
+          },
+          "rf_raddr_c_o": {
+            "bin": "00000",
+            "value": 0,
+            "width": 5
+          },
+          "rf_ren_a_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "rf_ren_b_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "rf_ren_c_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "rf_waddr_o": {
+            "bin": "00000",
+            "value": 0,
+            "width": 5
+          },
+          "rf_wdata_sel_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "rf_we_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "wfi_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "zimm_rs1_type_o": {
+            "bin": "00000000000000000000000000000000",
+            "value": 0,
+            "width": 32
+          }
+        },
+        "inputs": {
+          "clk_i": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "illegal_c_insn_i": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "instr_first_cycle_i": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "instr_rdata_alu_i": {
+            "bin": "00000010000000000111000000010011",
+            "value": 33583123,
+            "width": 32
+          },
+          "instr_rdata_i": {
+            "bin": "01000100010100000000000000000011",
+            "value": 1146093571,
+            "width": 32
+          },
+          "rst_ni": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "x_issue_resp_register_read_i": {
+            "bin": "000",
+            "value": 0,
+            "width": 3
+          }
+        },
+        "time": 1
+      },
+      {
+        "diverging_outputs": [],
+        "gate_outputs": {
+          "alu_multicycle_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "alu_op_a_mux_sel_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "alu_op_b_mux_sel_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "alu_operator_o": {
+            "bin": "0000000",
+            "value": 0,
+            "width": 7
+          },
+          "branch_in_dec_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "csr_access_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "csr_op_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "data_req_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "data_sign_extension_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "data_type_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "data_we_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "div_en_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "div_sel_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "dret_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "ebrk_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "ecall_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "illegal_insn_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "imm_a_mux_sel_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "imm_b_mux_sel_o": {
+            "bin": "000",
+            "value": 0,
+            "width": 3
+          },
+          "imm_b_type_o": {
+            "bin": "00000000000000000000000010100000",
+            "value": 160,
+            "width": 32
+          },
+          "imm_i_type_o": {
+            "bin": "00000000000000000000000010111111",
+            "value": 191,
+            "width": 32
+          },
+          "imm_j_type_o": {
+            "bin": "00000000000000000101100010111110",
+            "value": 22718,
+            "width": 32
+          },
+          "imm_s_type_o": {
+            "bin": "00000000000000000000000010100000",
+            "value": 160,
+            "width": 32
+          },
+          "imm_u_type_o": {
+            "bin": "00001011111100000101000000000000",
+            "value": 200298496,
+            "width": 32
+          },
+          "jump_in_dec_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "jump_set_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "mret_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "mult_en_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "mult_sel_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "multdiv_operator_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "multdiv_signed_mode_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "rf_raddr_a_o": {
+            "bin": "00000",
+            "value": 0,
+            "width": 5
+          },
+          "rf_raddr_b_o": {
+            "bin": "11111",
+            "value": 31,
+            "width": 5
+          },
+          "rf_raddr_c_o": {
+            "bin": "00000",
+            "value": 0,
+            "width": 5
+          },
+          "rf_ren_a_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "rf_ren_b_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "rf_ren_c_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "rf_waddr_o": {
+            "bin": "00000",
+            "value": 0,
+            "width": 5
+          },
+          "rf_wdata_sel_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "rf_we_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "wfi_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "zimm_rs1_type_o": {
+            "bin": "00000000000000000000000000000000",
+            "value": 0,
+            "width": 32
+          }
+        },
+        "gold_outputs": {
+          "alu_multicycle_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "alu_op_a_mux_sel_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "alu_op_b_mux_sel_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "alu_operator_o": {
+            "bin": "0000000",
+            "value": 0,
+            "width": 7
+          },
+          "branch_in_dec_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "csr_access_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "csr_op_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "data_req_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "data_sign_extension_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "data_type_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "data_we_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "div_en_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "div_sel_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "dret_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "ebrk_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "ecall_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "illegal_insn_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "imm_a_mux_sel_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "imm_b_mux_sel_o": {
+            "bin": "000",
+            "value": 0,
+            "width": 3
+          },
+          "imm_b_type_o": {
+            "bin": "00000000000000000000000010100000",
+            "value": 160,
+            "width": 32
+          },
+          "imm_i_type_o": {
+            "bin": "00000000000000000000000010111111",
+            "value": 191,
+            "width": 32
+          },
+          "imm_j_type_o": {
+            "bin": "00000000000000000101100010111110",
+            "value": 22718,
+            "width": 32
+          },
+          "imm_s_type_o": {
+            "bin": "00000000000000000000000010100000",
+            "value": 160,
+            "width": 32
+          },
+          "imm_u_type_o": {
+            "bin": "00001011111100000101000000000000",
+            "value": 200298496,
+            "width": 32
+          },
+          "jump_in_dec_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "jump_set_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "mret_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "mult_en_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "mult_sel_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "multdiv_operator_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "multdiv_signed_mode_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "rf_raddr_a_o": {
+            "bin": "00000",
+            "value": 0,
+            "width": 5
+          },
+          "rf_raddr_b_o": {
+            "bin": "11111",
+            "value": 31,
+            "width": 5
+          },
+          "rf_raddr_c_o": {
+            "bin": "00000",
+            "value": 0,
+            "width": 5
+          },
+          "rf_ren_a_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "rf_ren_b_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "rf_ren_c_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "rf_waddr_o": {
+            "bin": "00000",
+            "value": 0,
+            "width": 5
+          },
+          "rf_wdata_sel_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "rf_we_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "wfi_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "zimm_rs1_type_o": {
+            "bin": "00000000000000000000000000000000",
+            "value": 0,
+            "width": 32
+          }
+        },
+        "inputs": {
+          "clk_i": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "illegal_c_insn_i": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "instr_first_cycle_i": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "instr_rdata_alu_i": {
+            "bin": "01000100000000000101000001100111",
+            "value": 1140871271,
+            "width": 32
+          },
+          "instr_rdata_i": {
+            "bin": "00001011111100000101000001100111",
+            "value": 200298599,
+            "width": 32
+          },
+          "rst_ni": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "x_issue_resp_register_read_i": {
+            "bin": "000",
+            "value": 0,
+            "width": 3
+          }
+        },
+        "time": 2
+      },
+      {
+        "diverging_outputs": [],
+        "gate_outputs": {
+          "alu_multicycle_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "alu_op_a_mux_sel_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "alu_op_b_mux_sel_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "alu_operator_o": {
+            "bin": "0000000",
+            "value": 0,
+            "width": 7
+          },
+          "branch_in_dec_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "csr_access_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "csr_op_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "data_req_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "data_sign_extension_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "data_type_o": {
+            "bin": "10",
+            "value": 2,
+            "width": 2
+          },
+          "data_we_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "div_en_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "div_sel_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "dret_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "ebrk_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "ecall_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "illegal_insn_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "imm_a_mux_sel_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "imm_b_mux_sel_o": {
+            "bin": "000",
+            "value": 0,
+            "width": 3
+          },
+          "imm_b_type_o": {
+            "bin": "00000000000000000000000000000000",
+            "value": 0,
+            "width": 32
+          },
+          "imm_i_type_o": {
+            "bin": "00000000000000000000000000000001",
+            "value": 1,
+            "width": 32
+          },
+          "imm_j_type_o": {
+            "bin": "00000000000000000000100000000000",
+            "value": 2048,
+            "width": 32
+          },
+          "imm_s_type_o": {
+            "bin": "00000000000000000000000000000000",
+            "value": 0,
+            "width": 32
+          },
+          "imm_u_type_o": {
+            "bin": "00000000000100000000000000000000",
+            "value": 1048576,
+            "width": 32
+          },
+          "jump_in_dec_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "jump_set_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "mret_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "mult_en_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "mult_sel_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "multdiv_operator_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "multdiv_signed_mode_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "rf_raddr_a_o": {
+            "bin": "00000",
+            "value": 0,
+            "width": 5
+          },
+          "rf_raddr_b_o": {
+            "bin": "00001",
+            "value": 1,
+            "width": 5
+          },
+          "rf_raddr_c_o": {
+            "bin": "00000",
+            "value": 0,
+            "width": 5
+          },
+          "rf_ren_a_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "rf_ren_b_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "rf_ren_c_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "rf_waddr_o": {
+            "bin": "00000",
+            "value": 0,
+            "width": 5
+          },
+          "rf_wdata_sel_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "rf_we_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "wfi_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "zimm_rs1_type_o": {
+            "bin": "00000000000000000000000000000000",
+            "value": 0,
+            "width": 32
+          }
+        },
+        "gold_outputs": {
+          "alu_multicycle_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "alu_op_a_mux_sel_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "alu_op_b_mux_sel_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "alu_operator_o": {
+            "bin": "0000000",
+            "value": 0,
+            "width": 7
+          },
+          "branch_in_dec_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "csr_access_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "csr_op_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "data_req_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "data_sign_extension_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "data_type_o": {
+            "bin": "10",
+            "value": 2,
+            "width": 2
+          },
+          "data_we_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "div_en_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "div_sel_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "dret_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "ebrk_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "ecall_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "illegal_insn_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "imm_a_mux_sel_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "imm_b_mux_sel_o": {
+            "bin": "000",
+            "value": 0,
+            "width": 3
+          },
+          "imm_b_type_o": {
+            "bin": "00000000000000000000000000000000",
+            "value": 0,
+            "width": 32
+          },
+          "imm_i_type_o": {
+            "bin": "00000000000000000000000000000001",
+            "value": 1,
+            "width": 32
+          },
+          "imm_j_type_o": {
+            "bin": "00000000000000000000100000000000",
+            "value": 2048,
+            "width": 32
+          },
+          "imm_s_type_o": {
+            "bin": "00000000000000000000000000000000",
+            "value": 0,
+            "width": 32
+          },
+          "imm_u_type_o": {
+            "bin": "00000000000100000000000000000000",
+            "value": 1048576,
+            "width": 32
+          },
+          "jump_in_dec_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "jump_set_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "mret_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "mult_en_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "mult_sel_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "multdiv_operator_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "multdiv_signed_mode_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "rf_raddr_a_o": {
+            "bin": "00000",
+            "value": 0,
+            "width": 5
+          },
+          "rf_raddr_b_o": {
+            "bin": "00001",
+            "value": 1,
+            "width": 5
+          },
+          "rf_raddr_c_o": {
+            "bin": "00000",
+            "value": 0,
+            "width": 5
+          },
+          "rf_ren_a_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "rf_ren_b_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "rf_ren_c_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "rf_waddr_o": {
+            "bin": "00000",
+            "value": 0,
+            "width": 5
+          },
+          "rf_wdata_sel_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "rf_we_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "wfi_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "zimm_rs1_type_o": {
+            "bin": "00000000000000000000000000000000",
+            "value": 0,
+            "width": 32
+          }
+        },
+        "inputs": {
+          "clk_i": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "illegal_c_insn_i": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "instr_first_cycle_i": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "instr_rdata_alu_i": {
+            "bin": "01001000000000000000000001100111",
+            "value": 1207959655,
+            "width": 32
+          },
+          "instr_rdata_i": {
+            "bin": "00000000000100000000000000100011",
+            "value": 1048611,
+            "width": 32
+          },
+          "rst_ni": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "x_issue_resp_register_read_i": {
+            "bin": "000",
+            "value": 0,
+            "width": 3
+          }
+        },
+        "time": 3
+      },
+      {
+        "diverging_outputs": [],
+        "gate_outputs": {
+          "alu_multicycle_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "alu_op_a_mux_sel_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "alu_op_b_mux_sel_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "alu_operator_o": {
+            "bin": "0101100",
+            "value": 44,
+            "width": 7
+          },
+          "branch_in_dec_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "csr_access_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "csr_op_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "data_req_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "data_sign_extension_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "data_type_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "data_we_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "div_en_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "div_sel_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "dret_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "ebrk_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "ecall_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "illegal_insn_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "imm_a_mux_sel_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "imm_b_mux_sel_o": {
+            "bin": "000",
+            "value": 0,
+            "width": 3
+          },
+          "imm_b_type_o": {
+            "bin": "00000000000000000000000000000000",
+            "value": 0,
+            "width": 32
+          },
+          "imm_i_type_o": {
+            "bin": "00000000000000000000000000000001",
+            "value": 1,
+            "width": 32
+          },
+          "imm_j_type_o": {
+            "bin": "00000000000000000001100000000000",
+            "value": 6144,
+            "width": 32
+          },
+          "imm_s_type_o": {
+            "bin": "00000000000000000000000000000000",
+            "value": 0,
+            "width": 32
+          },
+          "imm_u_type_o": {
+            "bin": "00000000000100000001000000000000",
+            "value": 1052672,
+            "width": 32
+          },
+          "jump_in_dec_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "jump_set_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "mret_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "mult_en_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "mult_sel_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "multdiv_operator_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "multdiv_signed_mode_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "rf_raddr_a_o": {
+            "bin": "00000",
+            "value": 0,
+            "width": 5
+          },
+          "rf_raddr_b_o": {
+            "bin": "00001",
+            "value": 1,
+            "width": 5
+          },
+          "rf_raddr_c_o": {
+            "bin": "00000",
+            "value": 0,
+            "width": 5
+          },
+          "rf_ren_a_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "rf_ren_b_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "rf_ren_c_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "rf_waddr_o": {
+            "bin": "00000",
+            "value": 0,
+            "width": 5
+          },
+          "rf_wdata_sel_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "rf_we_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "wfi_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "zimm_rs1_type_o": {
+            "bin": "00000000000000000000000000000000",
+            "value": 0,
+            "width": 32
+          }
+        },
+        "gold_outputs": {
+          "alu_multicycle_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "alu_op_a_mux_sel_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "alu_op_b_mux_sel_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "alu_operator_o": {
+            "bin": "0101100",
+            "value": 44,
+            "width": 7
+          },
+          "branch_in_dec_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "csr_access_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "csr_op_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "data_req_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "data_sign_extension_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "data_type_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "data_we_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "div_en_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "div_sel_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "dret_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "ebrk_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "ecall_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "illegal_insn_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "imm_a_mux_sel_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "imm_b_mux_sel_o": {
+            "bin": "000",
+            "value": 0,
+            "width": 3
+          },
+          "imm_b_type_o": {
+            "bin": "00000000000000000000000000000000",
+            "value": 0,
+            "width": 32
+          },
+          "imm_i_type_o": {
+            "bin": "00000000000000000000000000000001",
+            "value": 1,
+            "width": 32
+          },
+          "imm_j_type_o": {
+            "bin": "00000000000000000001100000000000",
+            "value": 6144,
+            "width": 32
+          },
+          "imm_s_type_o": {
+            "bin": "00000000000000000000000000000000",
+            "value": 0,
+            "width": 32
+          },
+          "imm_u_type_o": {
+            "bin": "00000000000100000001000000000000",
+            "value": 1052672,
+            "width": 32
+          },
+          "jump_in_dec_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "jump_set_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "mret_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "mult_en_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "mult_sel_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "multdiv_operator_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "multdiv_signed_mode_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "rf_raddr_a_o": {
+            "bin": "00000",
+            "value": 0,
+            "width": 5
+          },
+          "rf_raddr_b_o": {
+            "bin": "00001",
+            "value": 1,
+            "width": 5
+          },
+          "rf_raddr_c_o": {
+            "bin": "00000",
+            "value": 0,
+            "width": 5
+          },
+          "rf_ren_a_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "rf_ren_b_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "rf_ren_c_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "rf_waddr_o": {
+            "bin": "00000",
+            "value": 0,
+            "width": 5
+          },
+          "rf_wdata_sel_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "rf_we_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "wfi_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "zimm_rs1_type_o": {
+            "bin": "00000000000000000000000000000000",
+            "value": 0,
+            "width": 32
+          }
+        },
+        "inputs": {
+          "clk_i": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "illegal_c_insn_i": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "instr_first_cycle_i": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "instr_rdata_alu_i": {
+            "bin": "00000000000000000010000001110011",
+            "value": 8307,
+            "width": 32
+          },
+          "instr_rdata_i": {
+            "bin": "00000000000100000001000001101110",
+            "value": 1052782,
+            "width": 32
+          },
+          "rst_ni": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "x_issue_resp_register_read_i": {
+            "bin": "000",
+            "value": 0,
+            "width": 3
+          }
+        },
+        "time": 4
+      },
+      {
+        "diverging_outputs": [],
+        "gate_outputs": {
+          "alu_multicycle_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "alu_op_a_mux_sel_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "alu_op_b_mux_sel_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "alu_operator_o": {
+            "bin": "0000000",
+            "value": 0,
+            "width": 7
+          },
+          "branch_in_dec_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "csr_access_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "csr_op_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "data_req_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "data_sign_extension_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "data_type_o": {
+            "bin": "10",
+            "value": 2,
+            "width": 2
+          },
+          "data_we_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "div_en_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "div_sel_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "dret_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "ebrk_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "ecall_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "illegal_insn_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "imm_a_mux_sel_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "imm_b_mux_sel_o": {
+            "bin": "000",
+            "value": 0,
+            "width": 3
+          },
+          "imm_b_type_o": {
+            "bin": "00000000000000000000000000000000",
+            "value": 0,
+            "width": 32
+          },
+          "imm_i_type_o": {
+            "bin": "00000000000000000000000000000001",
+            "value": 1,
+            "width": 32
+          },
+          "imm_j_type_o": {
+            "bin": "00000000000000000100100000000000",
+            "value": 18432,
+            "width": 32
+          },
+          "imm_s_type_o": {
+            "bin": "00000000000000000000000000000000",
+            "value": 0,
+            "width": 32
+          },
+          "imm_u_type_o": {
+            "bin": "00000000000100000100000000000000",
+            "value": 1064960,
+            "width": 32
+          },
+          "jump_in_dec_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "jump_set_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "mret_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "mult_en_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "mult_sel_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "multdiv_operator_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "multdiv_signed_mode_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "rf_raddr_a_o": {
+            "bin": "00000",
+            "value": 0,
+            "width": 5
+          },
+          "rf_raddr_b_o": {
+            "bin": "00001",
+            "value": 1,
+            "width": 5
+          },
+          "rf_raddr_c_o": {
+            "bin": "00000",
+            "value": 0,
+            "width": 5
+          },
+          "rf_ren_a_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "rf_ren_b_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "rf_ren_c_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "rf_waddr_o": {
+            "bin": "00000",
+            "value": 0,
+            "width": 5
+          },
+          "rf_wdata_sel_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "rf_we_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "wfi_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "zimm_rs1_type_o": {
+            "bin": "00000000000000000000000000000000",
+            "value": 0,
+            "width": 32
+          }
+        },
+        "gold_outputs": {
+          "alu_multicycle_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "alu_op_a_mux_sel_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "alu_op_b_mux_sel_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "alu_operator_o": {
+            "bin": "0000000",
+            "value": 0,
+            "width": 7
+          },
+          "branch_in_dec_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "csr_access_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "csr_op_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "data_req_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "data_sign_extension_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "data_type_o": {
+            "bin": "10",
+            "value": 2,
+            "width": 2
+          },
+          "data_we_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "div_en_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "div_sel_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "dret_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "ebrk_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "ecall_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "illegal_insn_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "imm_a_mux_sel_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "imm_b_mux_sel_o": {
+            "bin": "000",
+            "value": 0,
+            "width": 3
+          },
+          "imm_b_type_o": {
+            "bin": "00000000000000000000000000000000",
+            "value": 0,
+            "width": 32
+          },
+          "imm_i_type_o": {
+            "bin": "00000000000000000000000000000001",
+            "value": 1,
+            "width": 32
+          },
+          "imm_j_type_o": {
+            "bin": "00000000000000000100100000000000",
+            "value": 18432,
+            "width": 32
+          },
+          "imm_s_type_o": {
+            "bin": "00000000000000000000000000000000",
+            "value": 0,
+            "width": 32
+          },
+          "imm_u_type_o": {
+            "bin": "00000000000100000100000000000000",
+            "value": 1064960,
+            "width": 32
+          },
+          "jump_in_dec_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "jump_set_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "mret_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "mult_en_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "mult_sel_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "multdiv_operator_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "multdiv_signed_mode_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "rf_raddr_a_o": {
+            "bin": "00000",
+            "value": 0,
+            "width": 5
+          },
+          "rf_raddr_b_o": {
+            "bin": "00001",
+            "value": 1,
+            "width": 5
+          },
+          "rf_raddr_c_o": {
+            "bin": "00000",
+            "value": 0,
+            "width": 5
+          },
+          "rf_ren_a_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "rf_ren_b_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "rf_ren_c_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "rf_waddr_o": {
+            "bin": "00000",
+            "value": 0,
+            "width": 5
+          },
+          "rf_wdata_sel_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "rf_we_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "wfi_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "zimm_rs1_type_o": {
+            "bin": "00000000000000000000000000000000",
+            "value": 0,
+            "width": 32
+          }
+        },
+        "inputs": {
+          "clk_i": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "illegal_c_insn_i": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "instr_first_cycle_i": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "instr_rdata_alu_i": {
+            "bin": "01001000000000000000000001100111",
+            "value": 1207959655,
+            "width": 32
+          },
+          "instr_rdata_i": {
+            "bin": "00000000000100000100000000000011",
+            "value": 1064963,
+            "width": 32
+          },
+          "rst_ni": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "x_issue_resp_register_read_i": {
+            "bin": "000",
+            "value": 0,
+            "width": 3
+          }
+        },
+        "time": 5
+      },
+      {
+        "diverging_outputs": [],
+        "gate_outputs": {
+          "alu_multicycle_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "alu_op_a_mux_sel_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "alu_op_b_mux_sel_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "alu_operator_o": {
+            "bin": "0000000",
+            "value": 0,
+            "width": 7
+          },
+          "branch_in_dec_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "csr_access_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "csr_op_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "data_req_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "data_sign_extension_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "data_type_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "data_we_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "div_en_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "div_sel_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "dret_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "ebrk_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "ecall_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "illegal_insn_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "imm_a_mux_sel_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "imm_b_mux_sel_o": {
+            "bin": "000",
+            "value": 0,
+            "width": 3
+          },
+          "imm_b_type_o": {
+            "bin": "00000000000000000000000000000000",
+            "value": 0,
+            "width": 32
+          },
+          "imm_i_type_o": {
+            "bin": "00000000000000000000000000000001",
+            "value": 1,
+            "width": 32
+          },
+          "imm_j_type_o": {
+            "bin": "00000000000000000100100000000000",
+            "value": 18432,
+            "width": 32
+          },
+          "imm_s_type_o": {
+            "bin": "00000000000000000000000000000000",
+            "value": 0,
+            "width": 32
+          },
+          "imm_u_type_o": {
+            "bin": "00000000000100000100000000000000",
+            "value": 1064960,
+            "width": 32
+          },
+          "jump_in_dec_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "jump_set_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "mret_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "mult_en_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "mult_sel_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "multdiv_operator_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "multdiv_signed_mode_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "rf_raddr_a_o": {
+            "bin": "00000",
+            "value": 0,
+            "width": 5
+          },
+          "rf_raddr_b_o": {
+            "bin": "00001",
+            "value": 1,
+            "width": 5
+          },
+          "rf_raddr_c_o": {
+            "bin": "00000",
+            "value": 0,
+            "width": 5
+          },
+          "rf_ren_a_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "rf_ren_b_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "rf_ren_c_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "rf_waddr_o": {
+            "bin": "00000",
+            "value": 0,
+            "width": 5
+          },
+          "rf_wdata_sel_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "rf_we_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "wfi_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "zimm_rs1_type_o": {
+            "bin": "00000000000000000000000000000000",
+            "value": 0,
+            "width": 32
+          }
+        },
+        "gold_outputs": {
+          "alu_multicycle_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "alu_op_a_mux_sel_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "alu_op_b_mux_sel_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "alu_operator_o": {
+            "bin": "0000000",
+            "value": 0,
+            "width": 7
+          },
+          "branch_in_dec_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "csr_access_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "csr_op_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "data_req_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "data_sign_extension_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "data_type_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "data_we_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "div_en_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "div_sel_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "dret_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "ebrk_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "ecall_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "illegal_insn_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "imm_a_mux_sel_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "imm_b_mux_sel_o": {
+            "bin": "000",
+            "value": 0,
+            "width": 3
+          },
+          "imm_b_type_o": {
+            "bin": "00000000000000000000000000000000",
+            "value": 0,
+            "width": 32
+          },
+          "imm_i_type_o": {
+            "bin": "00000000000000000000000000000001",
+            "value": 1,
+            "width": 32
+          },
+          "imm_j_type_o": {
+            "bin": "00000000000000000100100000000000",
+            "value": 18432,
+            "width": 32
+          },
+          "imm_s_type_o": {
+            "bin": "00000000000000000000000000000000",
+            "value": 0,
+            "width": 32
+          },
+          "imm_u_type_o": {
+            "bin": "00000000000100000100000000000000",
+            "value": 1064960,
+            "width": 32
+          },
+          "jump_in_dec_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "jump_set_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "mret_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "mult_en_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "mult_sel_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "multdiv_operator_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "multdiv_signed_mode_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "rf_raddr_a_o": {
+            "bin": "00000",
+            "value": 0,
+            "width": 5
+          },
+          "rf_raddr_b_o": {
+            "bin": "00001",
+            "value": 1,
+            "width": 5
+          },
+          "rf_raddr_c_o": {
+            "bin": "00000",
+            "value": 0,
+            "width": 5
+          },
+          "rf_ren_a_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "rf_ren_b_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "rf_ren_c_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "rf_waddr_o": {
+            "bin": "00000",
+            "value": 0,
+            "width": 5
+          },
+          "rf_wdata_sel_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "rf_we_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "wfi_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "zimm_rs1_type_o": {
+            "bin": "00000000000000000000000000000000",
+            "value": 0,
+            "width": 32
+          }
+        },
+        "inputs": {
+          "clk_i": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "illegal_c_insn_i": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "instr_first_cycle_i": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "instr_rdata_alu_i": {
+            "bin": "01001000000000000000000001100111",
+            "value": 1207959655,
+            "width": 32
+          },
+          "instr_rdata_i": {
+            "bin": "00000000000100000100000001100011",
+            "value": 1065059,
+            "width": 32
+          },
+          "rst_ni": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "x_issue_resp_register_read_i": {
+            "bin": "000",
+            "value": 0,
+            "width": 3
+          }
+        },
+        "time": 6
+      },
+      {
+        "diverging_outputs": [
+          "multdiv_operator_o"
+        ],
+        "gate_outputs": {
+          "alu_multicycle_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "alu_op_a_mux_sel_o": {
+            "bin": "11",
+            "value": 3,
+            "width": 2
+          },
+          "alu_op_b_mux_sel_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "alu_operator_o": {
+            "bin": "0101100",
+            "value": 44,
+            "width": 7
+          },
+          "branch_in_dec_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "csr_access_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "csr_op_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "data_req_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "data_sign_extension_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "data_type_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "data_we_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "div_en_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "div_sel_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "dret_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "ebrk_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "ecall_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "illegal_insn_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "imm_a_mux_sel_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "imm_b_mux_sel_o": {
+            "bin": "000",
+            "value": 0,
+            "width": 3
+          },
+          "imm_b_type_o": {
+            "bin": "00000000000000000000000000100000",
+            "value": 32,
+            "width": 32
+          },
+          "imm_i_type_o": {
+            "bin": "00000000000000000000000000100001",
+            "value": 33,
+            "width": 32
+          },
+          "imm_j_type_o": {
+            "bin": "00000000000000000011100000100000",
+            "value": 14368,
+            "width": 32
+          },
+          "imm_s_type_o": {
+            "bin": "00000000000000000000000000100000",
+            "value": 32,
+            "width": 32
+          },
+          "imm_u_type_o": {
+            "bin": "00000010000100000011000000000000",
+            "value": 34615296,
+            "width": 32
+          },
+          "jump_in_dec_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "jump_set_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "mret_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "mult_en_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "mult_sel_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "multdiv_operator_o": {
+            "bin": "01",
+            "value": 1,
+            "width": 2
+          },
+          "multdiv_signed_mode_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "rf_raddr_a_o": {
+            "bin": "00000",
+            "value": 0,
+            "width": 5
+          },
+          "rf_raddr_b_o": {
+            "bin": "00001",
+            "value": 1,
+            "width": 5
+          },
+          "rf_raddr_c_o": {
+            "bin": "00000",
+            "value": 0,
+            "width": 5
+          },
+          "rf_ren_a_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "rf_ren_b_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "rf_ren_c_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "rf_waddr_o": {
+            "bin": "00000",
+            "value": 0,
+            "width": 5
+          },
+          "rf_wdata_sel_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "rf_we_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "wfi_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "zimm_rs1_type_o": {
+            "bin": "00000000000000000000000000000000",
+            "value": 0,
+            "width": 32
+          }
+        },
+        "gold_outputs": {
+          "alu_multicycle_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "alu_op_a_mux_sel_o": {
+            "bin": "11",
+            "value": 3,
+            "width": 2
+          },
+          "alu_op_b_mux_sel_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "alu_operator_o": {
+            "bin": "0101100",
+            "value": 44,
+            "width": 7
+          },
+          "branch_in_dec_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "csr_access_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "csr_op_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "data_req_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "data_sign_extension_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "data_type_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "data_we_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "div_en_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "div_sel_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "dret_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "ebrk_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "ecall_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "illegal_insn_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "imm_a_mux_sel_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "imm_b_mux_sel_o": {
+            "bin": "000",
+            "value": 0,
+            "width": 3
+          },
+          "imm_b_type_o": {
+            "bin": "00000000000000000000000000100000",
+            "value": 32,
+            "width": 32
+          },
+          "imm_i_type_o": {
+            "bin": "00000000000000000000000000100001",
+            "value": 33,
+            "width": 32
+          },
+          "imm_j_type_o": {
+            "bin": "00000000000000000011100000100000",
+            "value": 14368,
+            "width": 32
+          },
+          "imm_s_type_o": {
+            "bin": "00000000000000000000000000100000",
+            "value": 32,
+            "width": 32
+          },
+          "imm_u_type_o": {
+            "bin": "00000010000100000011000000000000",
+            "value": 34615296,
+            "width": 32
+          },
+          "jump_in_dec_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "jump_set_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "mret_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "mult_en_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "mult_sel_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "multdiv_operator_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "multdiv_signed_mode_o": {
+            "bin": "00",
+            "value": 0,
+            "width": 2
+          },
+          "rf_raddr_a_o": {
+            "bin": "00000",
+            "value": 0,
+            "width": 5
+          },
+          "rf_raddr_b_o": {
+            "bin": "00001",
+            "value": 1,
+            "width": 5
+          },
+          "rf_raddr_c_o": {
+            "bin": "00000",
+            "value": 0,
+            "width": 5
+          },
+          "rf_ren_a_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "rf_ren_b_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "rf_ren_c_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "rf_waddr_o": {
+            "bin": "00000",
+            "value": 0,
+            "width": 5
+          },
+          "rf_wdata_sel_o": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "rf_we_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "wfi_insn_o": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "zimm_rs1_type_o": {
+            "bin": "00000000000000000000000000000000",
+            "value": 0,
+            "width": 32
+          }
+        },
+        "inputs": {
+          "clk_i": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "illegal_c_insn_i": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "instr_first_cycle_i": {
+            "bin": "1",
+            "value": 1,
+            "width": 1
+          },
+          "instr_rdata_alu_i": {
+            "bin": "00000000000000000001000001100001",
+            "value": 4193,
+            "width": 32
+          },
+          "instr_rdata_i": {
+            "bin": "00000010000100000011000001110011",
+            "value": 34615411,
+            "width": 32
+          },
+          "rst_ni": {
+            "bin": "0",
+            "value": 0,
+            "width": 1
+          },
+          "x_issue_resp_register_read_i": {
+            "bin": "000",
+            "value": 0,
+            "width": 3
+          }
+        },
+        "time": 7
+      }
+    ],
+    "diverging_outputs": [
+      "multdiv_operator_o"
+    ],
+    "first_diverging_cycle": 7,
+    "reset_cycles": 3,
+    "simulation": {
+      "cycles": [
+        {
+          "diverging_outputs": [],
+          "gate_outputs": {
+            "alu_multicycle_o": "0",
+            "alu_op_a_mux_sel_o": "00",
+            "alu_op_b_mux_sel_o": "1",
+            "alu_operator_o": "0000100",
+            "branch_in_dec_o": "0",
+            "csr_access_o": "0",
+            "csr_op_o": "00",
+            "data_req_o": "0",
+            "data_sign_extension_o": "1",
+            "data_type_o": "10",
+            "data_we_o": "0",
+            "div_en_o": "0",
+            "div_sel_o": "0",
+            "dret_insn_o": "0",
+            "ebrk_insn_o": "0",
+            "ecall_insn_o": "0",
+            "illegal_insn_o": "1",
+            "imm_a_mux_sel_o": "1",
+            "imm_b_mux_sel_o": "000",
+            "imm_b_type_o": "00000000000000000000010001000000",
+            "imm_i_type_o": "00000000000000000000010001000101",
+            "imm_j_type_o": "00000000000000000000110001000100",
+            "imm_s_type_o": "00000000000000000000010001000000",
+            "imm_u_type_o": "01000100010100000000000000000000",
+            "jump_in_dec_o": "0",
+            "jump_set_o": "0",
+            "mret_insn_o": "0",
+            "mult_en_o": "0",
+            "mult_sel_o": "0",
+            "multdiv_operator_o": "00",
+            "multdiv_signed_mode_o": "00",
+            "rf_raddr_a_o": "00000",
+            "rf_raddr_b_o": "00101",
+            "rf_raddr_c_o": "00000",
+            "rf_ren_a_o": "1",
+            "rf_ren_b_o": "0",
+            "rf_ren_c_o": "0",
+            "rf_waddr_o": "00000",
+            "rf_wdata_sel_o": "0",
+            "rf_we_o": "0",
+            "wfi_insn_o": "0",
+            "zimm_rs1_type_o": "00000000000000000000000000000000"
+          },
+          "gold_outputs": {
+            "alu_multicycle_o": "0",
+            "alu_op_a_mux_sel_o": "00",
+            "alu_op_b_mux_sel_o": "1",
+            "alu_operator_o": "0000100",
+            "branch_in_dec_o": "0",
+            "csr_access_o": "0",
+            "csr_op_o": "00",
+            "data_req_o": "0",
+            "data_sign_extension_o": "1",
+            "data_type_o": "10",
+            "data_we_o": "0",
+            "div_en_o": "0",
+            "div_sel_o": "0",
+            "dret_insn_o": "0",
+            "ebrk_insn_o": "0",
+            "ecall_insn_o": "0",
+            "illegal_insn_o": "1",
+            "imm_a_mux_sel_o": "1",
+            "imm_b_mux_sel_o": "000",
+            "imm_b_type_o": "00000000000000000000010001000000",
+            "imm_i_type_o": "00000000000000000000010001000101",
+            "imm_j_type_o": "00000000000000000000110001000100",
+            "imm_s_type_o": "00000000000000000000010001000000",
+            "imm_u_type_o": "01000100010100000000000000000000",
+            "jump_in_dec_o": "0",
+            "jump_set_o": "0",
+            "mret_insn_o": "0",
+            "mult_en_o": "0",
+            "mult_sel_o": "0",
+            "multdiv_operator_o": "00",
+            "multdiv_signed_mode_o": "00",
+            "rf_raddr_a_o": "00000",
+            "rf_raddr_b_o": "00101",
+            "rf_raddr_c_o": "00000",
+            "rf_ren_a_o": "1",
+            "rf_ren_b_o": "0",
+            "rf_ren_c_o": "0",
+            "rf_waddr_o": "00000",
+            "rf_wdata_sel_o": "0",
+            "rf_we_o": "0",
+            "wfi_insn_o": "0",
+            "zimm_rs1_type_o": "00000000000000000000000000000000"
+          },
+          "time": 1
+        },
+        {
+          "diverging_outputs": [],
+          "gate_outputs": {
+            "alu_multicycle_o": "0",
+            "alu_op_a_mux_sel_o": "00",
+            "alu_op_b_mux_sel_o": "1",
+            "alu_operator_o": "0000000",
+            "branch_in_dec_o": "0",
+            "csr_access_o": "0",
+            "csr_op_o": "00",
+            "data_req_o": "0",
+            "data_sign_extension_o": "0",
+            "data_type_o": "00",
+            "data_we_o": "0",
+            "div_en_o": "0",
+            "div_sel_o": "0",
+            "dret_insn_o": "0",
+            "ebrk_insn_o": "0",
+            "ecall_insn_o": "0",
+            "illegal_insn_o": "1",
+            "imm_a_mux_sel_o": "1",
+            "imm_b_mux_sel_o": "000",
+            "imm_b_type_o": "00000000000000000000000010100000",
+            "imm_i_type_o": "00000000000000000000000010111111",
+            "imm_j_type_o": "00000000000000000101100010111110",
+            "imm_s_type_o": "00000000000000000000000010100000",
+            "imm_u_type_o": "00001011111100000101000000000000",
+            "jump_in_dec_o": "0",
+            "jump_set_o": "0",
+            "mret_insn_o": "0",
+            "mult_en_o": "0",
+            "mult_sel_o": "0",
+            "multdiv_operator_o": "00",
+            "multdiv_signed_mode_o": "00",
+            "rf_raddr_a_o": "00000",
+            "rf_raddr_b_o": "11111",
+            "rf_raddr_c_o": "00000",
+            "rf_ren_a_o": "1",
+            "rf_ren_b_o": "0",
+            "rf_ren_c_o": "0",
+            "rf_waddr_o": "00000",
+            "rf_wdata_sel_o": "0",
+            "rf_we_o": "0",
+            "wfi_insn_o": "0",
+            "zimm_rs1_type_o": "00000000000000000000000000000000"
+          },
+          "gold_outputs": {
+            "alu_multicycle_o": "0",
+            "alu_op_a_mux_sel_o": "00",
+            "alu_op_b_mux_sel_o": "1",
+            "alu_operator_o": "0000000",
+            "branch_in_dec_o": "0",
+            "csr_access_o": "0",
+            "csr_op_o": "00",
+            "data_req_o": "0",
+            "data_sign_extension_o": "0",
+            "data_type_o": "00",
+            "data_we_o": "0",
+            "div_en_o": "0",
+            "div_sel_o": "0",
+            "dret_insn_o": "0",
+            "ebrk_insn_o": "0",
+            "ecall_insn_o": "0",
+            "illegal_insn_o": "1",
+            "imm_a_mux_sel_o": "1",
+            "imm_b_mux_sel_o": "000",
+            "imm_b_type_o": "00000000000000000000000010100000",
+            "imm_i_type_o": "00000000000000000000000010111111",
+            "imm_j_type_o": "00000000000000000101100010111110",
+            "imm_s_type_o": "00000000000000000000000010100000",
+            "imm_u_type_o": "00001011111100000101000000000000",
+            "jump_in_dec_o": "0",
+            "jump_set_o": "0",
+            "mret_insn_o": "0",
+            "mult_en_o": "0",
+            "mult_sel_o": "0",
+            "multdiv_operator_o": "00",
+            "multdiv_signed_mode_o": "00",
+            "rf_raddr_a_o": "00000",
+            "rf_raddr_b_o": "11111",
+            "rf_raddr_c_o": "00000",
+            "rf_ren_a_o": "1",
+            "rf_ren_b_o": "0",
+            "rf_ren_c_o": "0",
+            "rf_waddr_o": "00000",
+            "rf_wdata_sel_o": "0",
+            "rf_we_o": "0",
+            "wfi_insn_o": "0",
+            "zimm_rs1_type_o": "00000000000000000000000000000000"
+          },
+          "time": 2
+        },
+        {
+          "diverging_outputs": [],
+          "gate_outputs": {
+            "alu_multicycle_o": "0",
+            "alu_op_a_mux_sel_o": "00",
+            "alu_op_b_mux_sel_o": "1",
+            "alu_operator_o": "0000000",
+            "branch_in_dec_o": "0",
+            "csr_access_o": "0",
+            "csr_op_o": "00",
+            "data_req_o": "0",
+            "data_sign_extension_o": "0",
+            "data_type_o": "10",
+            "data_we_o": "0",
+            "div_en_o": "0",
+            "div_sel_o": "0",
+            "dret_insn_o": "0",
+            "ebrk_insn_o": "0",
+            "ecall_insn_o": "0",
+            "illegal_insn_o": "1",
+            "imm_a_mux_sel_o": "1",
+            "imm_b_mux_sel_o": "000",
+            "imm_b_type_o": "00000000000000000000000000000000",
+            "imm_i_type_o": "00000000000000000000000000000001",
+            "imm_j_type_o": "00000000000000000000100000000000",
+            "imm_s_type_o": "00000000000000000000000000000000",
+            "imm_u_type_o": "00000000000100000000000000000000",
+            "jump_in_dec_o": "0",
+            "jump_set_o": "0",
+            "mret_insn_o": "0",
+            "mult_en_o": "0",
+            "mult_sel_o": "0",
+            "multdiv_operator_o": "00",
+            "multdiv_signed_mode_o": "00",
+            "rf_raddr_a_o": "00000",
+            "rf_raddr_b_o": "00001",
+            "rf_raddr_c_o": "00000",
+            "rf_ren_a_o": "1",
+            "rf_ren_b_o": "1",
+            "rf_ren_c_o": "0",
+            "rf_waddr_o": "00000",
+            "rf_wdata_sel_o": "0",
+            "rf_we_o": "0",
+            "wfi_insn_o": "0",
+            "zimm_rs1_type_o": "00000000000000000000000000000000"
+          },
+          "gold_outputs": {
+            "alu_multicycle_o": "0",
+            "alu_op_a_mux_sel_o": "00",
+            "alu_op_b_mux_sel_o": "1",
+            "alu_operator_o": "0000000",
+            "branch_in_dec_o": "0",
+            "csr_access_o": "0",
+            "csr_op_o": "00",
+            "data_req_o": "0",
+            "data_sign_extension_o": "0",
+            "data_type_o": "10",
+            "data_we_o": "0",
+            "div_en_o": "0",
+            "div_sel_o": "0",
+            "dret_insn_o": "0",
+            "ebrk_insn_o": "0",
+            "ecall_insn_o": "0",
+            "illegal_insn_o": "1",
+            "imm_a_mux_sel_o": "1",
+            "imm_b_mux_sel_o": "000",
+            "imm_b_type_o": "00000000000000000000000000000000",
+            "imm_i_type_o": "00000000000000000000000000000001",
+            "imm_j_type_o": "00000000000000000000100000000000",
+            "imm_s_type_o": "00000000000000000000000000000000",
+            "imm_u_type_o": "00000000000100000000000000000000",
+            "jump_in_dec_o": "0",
+            "jump_set_o": "0",
+            "mret_insn_o": "0",
+            "mult_en_o": "0",
+            "mult_sel_o": "0",
+            "multdiv_operator_o": "00",
+            "multdiv_signed_mode_o": "00",
+            "rf_raddr_a_o": "00000",
+            "rf_raddr_b_o": "00001",
+            "rf_raddr_c_o": "00000",
+            "rf_ren_a_o": "1",
+            "rf_ren_b_o": "1",
+            "rf_ren_c_o": "0",
+            "rf_waddr_o": "00000",
+            "rf_wdata_sel_o": "0",
+            "rf_we_o": "0",
+            "wfi_insn_o": "0",
+            "zimm_rs1_type_o": "00000000000000000000000000000000"
+          },
+          "time": 3
+        },
+        {
+          "diverging_outputs": [],
+          "gate_outputs": {
+            "alu_multicycle_o": "0",
+            "alu_op_a_mux_sel_o": "00",
+            "alu_op_b_mux_sel_o": "1",
+            "alu_operator_o": "0101100",
+            "branch_in_dec_o": "0",
+            "csr_access_o": "0",
+            "csr_op_o": "00",
+            "data_req_o": "0",
+            "data_sign_extension_o": "0",
+            "data_type_o": "00",
+            "data_we_o": "0",
+            "div_en_o": "0",
+            "div_sel_o": "0",
+            "dret_insn_o": "0",
+            "ebrk_insn_o": "0",
+            "ecall_insn_o": "0",
+            "illegal_insn_o": "1",
+            "imm_a_mux_sel_o": "0",
+            "imm_b_mux_sel_o": "000",
+            "imm_b_type_o": "00000000000000000000000000000000",
+            "imm_i_type_o": "00000000000000000000000000000001",
+            "imm_j_type_o": "00000000000000000001100000000000",
+            "imm_s_type_o": "00000000000000000000000000000000",
+            "imm_u_type_o": "00000000000100000001000000000000",
+            "jump_in_dec_o": "0",
+            "jump_set_o": "0",
+            "mret_insn_o": "0",
+            "mult_en_o": "0",
+            "mult_sel_o": "0",
+            "multdiv_operator_o": "00",
+            "multdiv_signed_mode_o": "00",
+            "rf_raddr_a_o": "00000",
+            "rf_raddr_b_o": "00001",
+            "rf_raddr_c_o": "00000",
+            "rf_ren_a_o": "0",
+            "rf_ren_b_o": "0",
+            "rf_ren_c_o": "0",
+            "rf_waddr_o": "00000",
+            "rf_wdata_sel_o": "0",
+            "rf_we_o": "0",
+            "wfi_insn_o": "0",
+            "zimm_rs1_type_o": "00000000000000000000000000000000"
+          },
+          "gold_outputs": {
+            "alu_multicycle_o": "0",
+            "alu_op_a_mux_sel_o": "00",
+            "alu_op_b_mux_sel_o": "1",
+            "alu_operator_o": "0101100",
+            "branch_in_dec_o": "0",
+            "csr_access_o": "0",
+            "csr_op_o": "00",
+            "data_req_o": "0",
+            "data_sign_extension_o": "0",
+            "data_type_o": "00",
+            "data_we_o": "0",
+            "div_en_o": "0",
+            "div_sel_o": "0",
+            "dret_insn_o": "0",
+            "ebrk_insn_o": "0",
+            "ecall_insn_o": "0",
+            "illegal_insn_o": "1",
+            "imm_a_mux_sel_o": "0",
+            "imm_b_mux_sel_o": "000",
+            "imm_b_type_o": "00000000000000000000000000000000",
+            "imm_i_type_o": "00000000000000000000000000000001",
+            "imm_j_type_o": "00000000000000000001100000000000",
+            "imm_s_type_o": "00000000000000000000000000000000",
+            "imm_u_type_o": "00000000000100000001000000000000",
+            "jump_in_dec_o": "0",
+            "jump_set_o": "0",
+            "mret_insn_o": "0",
+            "mult_en_o": "0",
+            "mult_sel_o": "0",
+            "multdiv_operator_o": "00",
+            "multdiv_signed_mode_o": "00",
+            "rf_raddr_a_o": "00000",
+            "rf_raddr_b_o": "00001",
+            "rf_raddr_c_o": "00000",
+            "rf_ren_a_o": "0",
+            "rf_ren_b_o": "0",
+            "rf_ren_c_o": "0",
+            "rf_waddr_o": "00000",
+            "rf_wdata_sel_o": "0",
+            "rf_we_o": "0",
+            "wfi_insn_o": "0",
+            "zimm_rs1_type_o": "00000000000000000000000000000000"
+          },
+          "time": 4
+        },
+        {
+          "diverging_outputs": [],
+          "gate_outputs": {
+            "alu_multicycle_o": "0",
+            "alu_op_a_mux_sel_o": "00",
+            "alu_op_b_mux_sel_o": "1",
+            "alu_operator_o": "0000000",
+            "branch_in_dec_o": "0",
+            "csr_access_o": "0",
+            "csr_op_o": "00",
+            "data_req_o": "0",
+            "data_sign_extension_o": "0",
+            "data_type_o": "10",
+            "data_we_o": "0",
+            "div_en_o": "0",
+            "div_sel_o": "0",
+            "dret_insn_o": "0",
+            "ebrk_insn_o": "0",
+            "ecall_insn_o": "0",
+            "illegal_insn_o": "1",
+            "imm_a_mux_sel_o": "1",
+            "imm_b_mux_sel_o": "000",
+            "imm_b_type_o": "00000000000000000000000000000000",
+            "imm_i_type_o": "00000000000000000000000000000001",
+            "imm_j_type_o": "00000000000000000100100000000000",
+            "imm_s_type_o": "00000000000000000000000000000000",
+            "imm_u_type_o": "00000000000100000100000000000000",
+            "jump_in_dec_o": "0",
+            "jump_set_o": "0",
+            "mret_insn_o": "0",
+            "mult_en_o": "0",
+            "mult_sel_o": "0",
+            "multdiv_operator_o": "00",
+            "multdiv_signed_mode_o": "00",
+            "rf_raddr_a_o": "00000",
+            "rf_raddr_b_o": "00001",
+            "rf_raddr_c_o": "00000",
+            "rf_ren_a_o": "1",
+            "rf_ren_b_o": "0",
+            "rf_ren_c_o": "0",
+            "rf_waddr_o": "00000",
+            "rf_wdata_sel_o": "0",
+            "rf_we_o": "0",
+            "wfi_insn_o": "0",
+            "zimm_rs1_type_o": "00000000000000000000000000000000"
+          },
+          "gold_outputs": {
+            "alu_multicycle_o": "0",
+            "alu_op_a_mux_sel_o": "00",
+            "alu_op_b_mux_sel_o": "1",
+            "alu_operator_o": "0000000",
+            "branch_in_dec_o": "0",
+            "csr_access_o": "0",
+            "csr_op_o": "00",
+            "data_req_o": "0",
+            "data_sign_extension_o": "0",
+            "data_type_o": "10",
+            "data_we_o": "0",
+            "div_en_o": "0",
+            "div_sel_o": "0",
+            "dret_insn_o": "0",
+            "ebrk_insn_o": "0",
+            "ecall_insn_o": "0",
+            "illegal_insn_o": "1",
+            "imm_a_mux_sel_o": "1",
+            "imm_b_mux_sel_o": "000",
+            "imm_b_type_o": "00000000000000000000000000000000",
+            "imm_i_type_o": "00000000000000000000000000000001",
+            "imm_j_type_o": "00000000000000000100100000000000",
+            "imm_s_type_o": "00000000000000000000000000000000",
+            "imm_u_type_o": "00000000000100000100000000000000",
+            "jump_in_dec_o": "0",
+            "jump_set_o": "0",
+            "mret_insn_o": "0",
+            "mult_en_o": "0",
+            "mult_sel_o": "0",
+            "multdiv_operator_o": "00",
+            "multdiv_signed_mode_o": "00",
+            "rf_raddr_a_o": "00000",
+            "rf_raddr_b_o": "00001",
+            "rf_raddr_c_o": "00000",
+            "rf_ren_a_o": "1",
+            "rf_ren_b_o": "0",
+            "rf_ren_c_o": "0",
+            "rf_waddr_o": "00000",
+            "rf_wdata_sel_o": "0",
+            "rf_we_o": "0",
+            "wfi_insn_o": "0",
+            "zimm_rs1_type_o": "00000000000000000000000000000000"
+          },
+          "time": 5
+        },
+        {
+          "diverging_outputs": [],
+          "gate_outputs": {
+            "alu_multicycle_o": "0",
+            "alu_op_a_mux_sel_o": "00",
+            "alu_op_b_mux_sel_o": "1",
+            "alu_operator_o": "0000000",
+            "branch_in_dec_o": "0",
+            "csr_access_o": "0",
+            "csr_op_o": "00",
+            "data_req_o": "0",
+            "data_sign_extension_o": "0",
+            "data_type_o": "00",
+            "data_we_o": "0",
+            "div_en_o": "0",
+            "div_sel_o": "0",
+            "dret_insn_o": "0",
+            "ebrk_insn_o": "0",
+            "ecall_insn_o": "0",
+            "illegal_insn_o": "1",
+            "imm_a_mux_sel_o": "1",
+            "imm_b_mux_sel_o": "000",
+            "imm_b_type_o": "00000000000000000000000000000000",
+            "imm_i_type_o": "00000000000000000000000000000001",
+            "imm_j_type_o": "00000000000000000100100000000000",
+            "imm_s_type_o": "00000000000000000000000000000000",
+            "imm_u_type_o": "00000000000100000100000000000000",
+            "jump_in_dec_o": "0",
+            "jump_set_o": "0",
+            "mret_insn_o": "0",
+            "mult_en_o": "0",
+            "mult_sel_o": "0",
+            "multdiv_operator_o": "00",
+            "multdiv_signed_mode_o": "00",
+            "rf_raddr_a_o": "00000",
+            "rf_raddr_b_o": "00001",
+            "rf_raddr_c_o": "00000",
+            "rf_ren_a_o": "1",
+            "rf_ren_b_o": "1",
+            "rf_ren_c_o": "0",
+            "rf_waddr_o": "00000",
+            "rf_wdata_sel_o": "0",
+            "rf_we_o": "0",
+            "wfi_insn_o": "0",
+            "zimm_rs1_type_o": "00000000000000000000000000000000"
+          },
+          "gold_outputs": {
+            "alu_multicycle_o": "0",
+            "alu_op_a_mux_sel_o": "00",
+            "alu_op_b_mux_sel_o": "1",
+            "alu_operator_o": "0000000",
+            "branch_in_dec_o": "0",
+            "csr_access_o": "0",
+            "csr_op_o": "00",
+            "data_req_o": "0",
+            "data_sign_extension_o": "0",
+            "data_type_o": "00",
+            "data_we_o": "0",
+            "div_en_o": "0",
+            "div_sel_o": "0",
+            "dret_insn_o": "0",
+            "ebrk_insn_o": "0",
+            "ecall_insn_o": "0",
+            "illegal_insn_o": "1",
+            "imm_a_mux_sel_o": "1",
+            "imm_b_mux_sel_o": "000",
+            "imm_b_type_o": "00000000000000000000000000000000",
+            "imm_i_type_o": "00000000000000000000000000000001",
+            "imm_j_type_o": "00000000000000000100100000000000",
+            "imm_s_type_o": "00000000000000000000000000000000",
+            "imm_u_type_o": "00000000000100000100000000000000",
+            "jump_in_dec_o": "0",
+            "jump_set_o": "0",
+            "mret_insn_o": "0",
+            "mult_en_o": "0",
+            "mult_sel_o": "0",
+            "multdiv_operator_o": "00",
+            "multdiv_signed_mode_o": "00",
+            "rf_raddr_a_o": "00000",
+            "rf_raddr_b_o": "00001",
+            "rf_raddr_c_o": "00000",
+            "rf_ren_a_o": "1",
+            "rf_ren_b_o": "1",
+            "rf_ren_c_o": "0",
+            "rf_waddr_o": "00000",
+            "rf_wdata_sel_o": "0",
+            "rf_we_o": "0",
+            "wfi_insn_o": "0",
+            "zimm_rs1_type_o": "00000000000000000000000000000000"
+          },
+          "time": 6
+        },
+        {
+          "diverging_outputs": [
+            "multdiv_operator_o"
+          ],
+          "gate_outputs": {
+            "alu_multicycle_o": "0",
+            "alu_op_a_mux_sel_o": "11",
+            "alu_op_b_mux_sel_o": "1",
+            "alu_operator_o": "0101100",
+            "branch_in_dec_o": "0",
+            "csr_access_o": "0",
+            "csr_op_o": "00",
+            "data_req_o": "0",
+            "data_sign_extension_o": "0",
+            "data_type_o": "00",
+            "data_we_o": "0",
+            "div_en_o": "0",
+            "div_sel_o": "0",
+            "dret_insn_o": "0",
+            "ebrk_insn_o": "0",
+            "ecall_insn_o": "0",
+            "illegal_insn_o": "1",
+            "imm_a_mux_sel_o": "1",
+            "imm_b_mux_sel_o": "000",
+            "imm_b_type_o": "00000000000000000000000000100000",
+            "imm_i_type_o": "00000000000000000000000000100001",
+            "imm_j_type_o": "00000000000000000011100000100000",
+            "imm_s_type_o": "00000000000000000000000000100000",
+            "imm_u_type_o": "00000010000100000011000000000000",
+            "jump_in_dec_o": "0",
+            "jump_set_o": "0",
+            "mret_insn_o": "0",
+            "mult_en_o": "0",
+            "mult_sel_o": "0",
+            "multdiv_operator_o": "01",
+            "multdiv_signed_mode_o": "00",
+            "rf_raddr_a_o": "00000",
+            "rf_raddr_b_o": "00001",
+            "rf_raddr_c_o": "00000",
+            "rf_ren_a_o": "1",
+            "rf_ren_b_o": "0",
+            "rf_ren_c_o": "0",
+            "rf_waddr_o": "00000",
+            "rf_wdata_sel_o": "1",
+            "rf_we_o": "0",
+            "wfi_insn_o": "0",
+            "zimm_rs1_type_o": "00000000000000000000000000000000"
+          },
+          "gold_outputs": {
+            "alu_multicycle_o": "0",
+            "alu_op_a_mux_sel_o": "11",
+            "alu_op_b_mux_sel_o": "1",
+            "alu_operator_o": "0101100",
+            "branch_in_dec_o": "0",
+            "csr_access_o": "0",
+            "csr_op_o": "00",
+            "data_req_o": "0",
+            "data_sign_extension_o": "0",
+            "data_type_o": "00",
+            "data_we_o": "0",
+            "div_en_o": "0",
+            "div_sel_o": "0",
+            "dret_insn_o": "0",
+            "ebrk_insn_o": "0",
+            "ecall_insn_o": "0",
+            "illegal_insn_o": "1",
+            "imm_a_mux_sel_o": "1",
+            "imm_b_mux_sel_o": "000",
+            "imm_b_type_o": "00000000000000000000000000100000",
+            "imm_i_type_o": "00000000000000000000000000100001",
+            "imm_j_type_o": "00000000000000000011100000100000",
+            "imm_s_type_o": "00000000000000000000000000100000",
+            "imm_u_type_o": "00000010000100000011000000000000",
+            "jump_in_dec_o": "0",
+            "jump_set_o": "0",
+            "mret_insn_o": "0",
+            "mult_en_o": "0",
+            "mult_sel_o": "0",
+            "multdiv_operator_o": "00",
+            "multdiv_signed_mode_o": "00",
+            "rf_raddr_a_o": "00000",
+            "rf_raddr_b_o": "00001",
+            "rf_raddr_c_o": "00000",
+            "rf_ren_a_o": "1",
+            "rf_ren_b_o": "0",
+            "rf_ren_c_o": "0",
+            "rf_waddr_o": "00000",
+            "rf_wdata_sel_o": "1",
+            "rf_we_o": "0",
+            "wfi_insn_o": "0",
+            "zimm_rs1_type_o": "00000000000000000000000000000000"
+          },
+          "time": 7
+        }
+      ],
+      "diverging_outputs": [
+        "multdiv_operator_o"
+      ],
+      "engine": "icarus",
+      "engine_version": "13.0",
+      "four_state": true,
+      "iverilog_binary": "<home>/.local/bin/iverilog",
+      "vvp_binary": "<home>/.local/bin/vvp"
+    },
+    "simulation_cross_check": null
+  },
+  "coverage": {
+    "equiv_cells": {
+      "proven": 355,
+      "total": 367,
+      "unproven": 12
+    },
+    "output_bits": {
+      "count": 257,
+      "ports": [
+        {
+          "name": "alu_multicycle_o",
+          "width": 1
+        },
+        {
+          "name": "alu_op_a_mux_sel_o",
+          "width": 2
+        },
+        {
+          "name": "alu_op_b_mux_sel_o",
+          "width": 1
+        },
+        {
+          "name": "alu_operator_o",
+          "width": 7
+        },
+        {
+          "name": "branch_in_dec_o",
+          "width": 1
+        },
+        {
+          "name": "csr_access_o",
+          "width": 1
+        },
+        {
+          "name": "csr_op_o",
+          "width": 2
+        },
+        {
+          "name": "data_req_o",
+          "width": 1
+        },
+        {
+          "name": "data_sign_extension_o",
+          "width": 1
+        },
+        {
+          "name": "data_type_o",
+          "width": 2
+        },
+        {
+          "name": "data_we_o",
+          "width": 1
+        },
+        {
+          "name": "div_en_o",
+          "width": 1
+        },
+        {
+          "name": "div_sel_o",
+          "width": 1
+        },
+        {
+          "name": "dret_insn_o",
+          "width": 1
+        },
+        {
+          "name": "ebrk_insn_o",
+          "width": 1
+        },
+        {
+          "name": "ecall_insn_o",
+          "width": 1
+        },
+        {
+          "name": "illegal_insn_o",
+          "width": 1
+        },
+        {
+          "name": "imm_a_mux_sel_o",
+          "width": 1
+        },
+        {
+          "name": "imm_b_mux_sel_o",
+          "width": 3
+        },
+        {
+          "name": "imm_b_type_o",
+          "width": 32
+        },
+        {
+          "name": "imm_i_type_o",
+          "width": 32
+        },
+        {
+          "name": "imm_j_type_o",
+          "width": 32
+        },
+        {
+          "name": "imm_s_type_o",
+          "width": 32
+        },
+        {
+          "name": "imm_u_type_o",
+          "width": 32
+        },
+        {
+          "name": "jump_in_dec_o",
+          "width": 1
+        },
+        {
+          "name": "jump_set_o",
+          "width": 1
+        },
+        {
+          "name": "mret_insn_o",
+          "width": 1
+        },
+        {
+          "name": "mult_en_o",
+          "width": 1
+        },
+        {
+          "name": "mult_sel_o",
+          "width": 1
+        },
+        {
+          "name": "multdiv_operator_o",
+          "width": 2
+        },
+        {
+          "name": "multdiv_signed_mode_o",
+          "width": 2
+        },
+        {
+          "name": "rf_raddr_a_o",
+          "width": 5
+        },
+        {
+          "name": "rf_raddr_b_o",
+          "width": 5
+        },
+        {
+          "name": "rf_raddr_c_o",
+          "width": 5
+        },
+        {
+          "name": "rf_ren_a_o",
+          "width": 1
+        },
+        {
+          "name": "rf_ren_b_o",
+          "width": 1
+        },
+        {
+          "name": "rf_ren_c_o",
+          "width": 1
+        },
+        {
+          "name": "rf_waddr_o",
+          "width": 5
+        },
+        {
+          "name": "rf_wdata_sel_o",
+          "width": 1
+        },
+        {
+          "name": "rf_we_o",
+          "width": 1
+        },
+        {
+          "name": "wfi_insn_o",
+          "width": 1
+        },
+        {
+          "name": "zimm_rs1_type_o",
+          "width": 32
+        }
+      ]
+    },
+    "registers": {
+      "compared": 0,
+      "gate": 0,
+      "gold": 0,
+      "names": []
+    }
+  },
+  "diagnostics": [
+    {
+      "code": "equiv_cutpoint_refinement",
+      "message": "stage 1 re-ran equiv_make 1x with 2 internal wire(s) blacklisted -- same-named gold/gate wires that could not be proven equivalent and so were dropped as cut points (no top-level port is ever dropped; see artifacts.stage1_blacklist_path for the exact list)",
+      "severity": "info"
+    },
+    {
+      "code": "equiv_transition_not_proven",
+      "message": "register-transition check not proven: found a state and input where compared bits differ: out.rf_ren_a_o[0] -- not a mismatch verdict by itself; the bounded counterexample search (stage 2) decides",
+      "severity": "info"
+    }
+  ],
+  "elapsed_s": 3.366,
+  "engine": "yosys-sequential",
+  "engine_version": "0.67+post",
+  "gate": {
+    "defines": {},
+    "liberty": "<scratch>/pdk/lib/asap7sc7p5t_28_R_SS.lib",
+    "parameters": {},
+    "sources": [
+      "<scratch>/work/cve2_decoder/gate.v"
+    ],
+    "top": "cve2_decoder"
+  },
+  "gold": {
+    "defines": {},
+    "liberty": null,
+    "parameters": {
+      "RV32B": 0,
+      "RV32E": 0,
+      "RV32M": 2,
+      "XInterface": 0
+    },
+    "sources": [
+      "<scratch>/work/cve2_decoder/gold.v"
+    ],
+    "top": "cve2_decoder"
+  },
+  "induction_depth": 4,
+  "port_map": null,
+  "provenance": {
+    "deck": null,
+    "input": {
+      "aux_content_hash": "sha256:cf540ef4cd2ac6a3e91167127f755b9bb0c32f4d2e3f3e0d736ea24512cfbb56",
+      "aux_hashes": {
+        "gate": [
+          {
+            "path": "<scratch>/pdk/lib/asap7sc7p5t_28_R_SS.lib",
+            "role": "liberty",
+            "sha256": "cf540ef4cd2ac6a3e91167127f755b9bb0c32f4d2e3f3e0d736ea24512cfbb56"
+          }
+        ],
+        "gold": [],
+        "request": []
+      },
+      "content_hash": "sha256:121fe3552abca8a8eaca3778982d9fe83a8e09ec60a8e37be30dfd970f918a20",
+      "role": "source",
+      "source_hashes": {
+        "gate": [
+          {
+            "path": "<scratch>/work/cve2_decoder/gate.v",
+            "sha256": "fb0b397ecd36f5167e1da30d32fd094200409f3e308cfc5d520898a7f079a6e2"
+          }
+        ],
+        "gold": [
+          {
+            "path": "<scratch>/work/cve2_decoder/gold.v",
+            "sha256": "442c836867cbab82ca113c008655a9fcef4775e7baffc2ad50640c774d7a28e4"
+          }
+        ]
+      }
+    },
+    "klayout_version": "0.30.14",
+    "klt_git_commit": "b37cfc81f05a7577295bb6e6c07c97884b33c9d0",
+    "klt_reinstall_spec": "klayout-tools==0.10.17",
+    "klt_version": "0.10.17",
+    "pdk": null
+  },
+  "reset": {
+    "active_level": 0,
+    "input": "rst_ni"
+  },
+  "schema_version": 1,
+  "sim_backend": "iverilog",
+  "status": "counterexample",
+  "timeout_s": 600,
+  "transition_check": {
+    "compared": {
+      "output_bits": 257,
+      "register_input_bits": 0
+    },
+    "complemented_registers": null,
+    "elapsed_s": 0.938,
+    "hierarchy_separator_normalised": false,
+    "mapping": [],
+    "proven": {
+      "output_bits": 0,
+      "register_input_bits": 0,
+      "registers": 0
+    },
+    "reason": "found a state and input where compared bits differ: out.rf_ren_a_o[0]",
+    "register_types": {},
+    "registers": {
+      "gate": 0,
+      "gold": 0,
+      "mapped": 0
+    },
+    "status": "not_proven",
+    "unproven": [
+      "out.illegal_insn_o[0]",
+      "out.ebrk_insn_o[0]",
+      "out.mret_insn_o[0]",
+      "out.dret_insn_o[0]",
+      "out.ecall_insn_o[0]",
+      "out.wfi_insn_o[0]",
+      "out.jump_set_o[0]",
+      "out.imm_a_mux_sel_o[0]",
+      "out.imm_b_mux_sel_o[0]",
+      "out.imm_b_mux_sel_o[1]",
+      "out.imm_b_mux_sel_o[2]",
+      "out.imm_i_type_o[0]",
+      "out.imm_i_type_o[1]",
+      "out.imm_i_type_o[2]",
+      "out.imm_i_type_o[3]",
+      "out.imm_i_type_o[4]",
+      "out.imm_i_type_o[5]",
+      "out.imm_i_type_o[6]",
+      "out.imm_i_type_o[7]",
+      "out.imm_i_type_o[8]",
+      "out.imm_i_type_o[9]",
+      "out.imm_i_type_o[10]",
+      "out.imm_i_type_o[11]",
+      "out.imm_i_type_o[12]",
+      "out.imm_i_type_o[13]",
+      "out.imm_i_type_o[14]",
+      "out.imm_i_type_o[15]",
+      "out.imm_i_type_o[16]",
+      "out.imm_i_type_o[17]",
+      "out.imm_i_type_o[18]",
+      "out.imm_i_type_o[19]",
+      "out.imm_i_type_o[20]",
+      "out.imm_i_type_o[21]",
+      "out.imm_i_type_o[22]",
+      "out.imm_i_type_o[23]",
+      "out.imm_i_type_o[24]",
+      "out.imm_i_type_o[25]",
+      "out.imm_i_type_o[26]",
+      "out.imm_i_type_o[27]",
+      "out.imm_i_type_o[28]",
+      "out.imm_i_type_o[29]",
+      "out.imm_i_type_o[30]",
+      "out.imm_i_type_o[31]",
+      "out.imm_s_type_o[0]",
+      "out.imm_s_type_o[1]",
+      "out.imm_s_type_o[2]",
+      "out.imm_s_type_o[3]",
+      "out.imm_s_type_o[4]",
+      "out.imm_s_type_o[5]",
+      "out.imm_s_type_o[6]",
+      "out.imm_s_type_o[7]",
+      "out.imm_s_type_o[8]",
+      "out.imm_s_type_o[9]",
+      "out.imm_s_type_o[10]",
+      "out.imm_s_type_o[11]",
+      "out.imm_s_type_o[12]",
+      "out.imm_s_type_o[13]",
+      "out.imm_s_type_o[14]",
+      "out.imm_s_type_o[15]",
+      "out.imm_s_type_o[16]",
+      "out.imm_s_type_o[17]",
+      "out.imm_s_type_o[18]",
+      "out.imm_s_type_o[19]",
+      "out.imm_s_type_o[20]",
+      "out.imm_s_type_o[21]",
+      "out.imm_s_type_o[22]",
+      "out.imm_s_type_o[23]",
+      "out.imm_s_type_o[24]",
+      "out.imm_s_type_o[25]",
+      "out.imm_s_type_o[26]",
+      "out.imm_s_type_o[27]",
+      "out.imm_s_type_o[28]",
+      "out.imm_s_type_o[29]",
+      "out.imm_s_type_o[30]",
+      "out.imm_s_type_o[31]",
+      "out.imm_b_type_o[0]",
+      "out.imm_b_type_o[1]",
+      "out.imm_b_type_o[2]",
+      "out.imm_b_type_o[3]",
+      "out.imm_b_type_o[4]",
+      "out.imm_b_type_o[5]",
+      "out.imm_b_type_o[6]",
+      "out.imm_b_type_o[7]",
+      "out.imm_b_type_o[8]",
+      "out.imm_b_type_o[9]",
+      "out.imm_b_type_o[10]",
+      "out.imm_b_type_o[11]",
+      "out.imm_b_type_o[12]",
+      "out.imm_b_type_o[13]",
+      "out.imm_b_type_o[14]",
+      "out.imm_b_type_o[15]",
+      "out.imm_b_type_o[16]",
+      "out.imm_b_type_o[17]",
+      "out.imm_b_type_o[18]",
+      "out.imm_b_type_o[19]",
+      "out.imm_b_type_o[20]",
+      "out.imm_b_type_o[21]",
+      "out.imm_b_type_o[22]",
+      "out.imm_b_type_o[23]",
+      "out.imm_b_type_o[24]",
+      "out.imm_b_type_o[25]",
+      "out.imm_b_type_o[26]",
+      "out.imm_b_type_o[27]",
+      "out.imm_b_type_o[28]",
+      "out.imm_b_type_o[29]",
+      "out.imm_b_type_o[30]",
+      "out.imm_b_type_o[31]",
+      "out.imm_u_type_o[0]",
+      "out.imm_u_type_o[1]",
+      "out.imm_u_type_o[2]",
+      "out.imm_u_type_o[3]",
+      "out.imm_u_type_o[4]",
+      "out.imm_u_type_o[5]",
+      "out.imm_u_type_o[6]",
+      "out.imm_u_type_o[7]",
+      "out.imm_u_type_o[8]",
+      "out.imm_u_type_o[9]",
+      "out.imm_u_type_o[10]",
+      "out.imm_u_type_o[11]",
+      "out.imm_u_type_o[12]",
+      "out.imm_u_type_o[13]",
+      "out.imm_u_type_o[14]",
+      "out.imm_u_type_o[15]",
+      "out.imm_u_type_o[16]",
+      "out.imm_u_type_o[17]",
+      "out.imm_u_type_o[18]",
+      "out.imm_u_type_o[19]",
+      "out.imm_u_type_o[20]",
+      "out.imm_u_type_o[21]",
+      "out.imm_u_type_o[22]",
+      "out.imm_u_type_o[23]",
+      "out.imm_u_type_o[24]",
+      "out.imm_u_type_o[25]",
+      "out.imm_u_type_o[26]",
+      "out.imm_u_type_o[27]",
+      "out.imm_u_type_o[28]",
+      "out.imm_u_type_o[29]",
+      "out.imm_u_type_o[30]",
+      "out.imm_u_type_o[31]",
+      "out.imm_j_type_o[0]",
+      "out.imm_j_type_o[1]",
+      "out.imm_j_type_o[2]",
+      "out.imm_j_type_o[3]",
+      "out.imm_j_type_o[4]",
+      "out.imm_j_type_o[5]",
+      "out.imm_j_type_o[6]",
+      "out.imm_j_type_o[7]",
+      "out.imm_j_type_o[8]",
+      "out.imm_j_type_o[9]",
+      "out.imm_j_type_o[10]",
+      "out.imm_j_type_o[11]",
+      "out.imm_j_type_o[12]",
+      "out.imm_j_type_o[13]",
+      "out.imm_j_type_o[14]",
+      "out.imm_j_type_o[15]",
+      "out.imm_j_type_o[16]",
+      "out.imm_j_type_o[17]",
+      "out.imm_j_type_o[18]",
+      "out.imm_j_type_o[19]",
+      "out.imm_j_type_o[20]",
+      "out.imm_j_type_o[21]",
+      "out.imm_j_type_o[22]",
+      "out.imm_j_type_o[23]",
+      "out.imm_j_type_o[24]",
+      "out.imm_j_type_o[25]",
+      "out.imm_j_type_o[26]",
+      "out.imm_j_type_o[27]",
+      "out.imm_j_type_o[28]",
+      "out.imm_j_type_o[29]",
+      "out.imm_j_type_o[30]",
+      "out.imm_j_type_o[31]",
+      "out.zimm_rs1_type_o[0]",
+      "out.zimm_rs1_type_o[1]",
+      "out.zimm_rs1_type_o[2]",
+      "out.zimm_rs1_type_o[3]",
+      "out.zimm_rs1_type_o[4]",
+      "out.zimm_rs1_type_o[5]",
+      "out.zimm_rs1_type_o[6]",
+      "out.zimm_rs1_type_o[7]",
+      "out.zimm_rs1_type_o[8]",
+      "out.zimm_rs1_type_o[9]",
+      "out.zimm_rs1_type_o[10]",
+      "out.zimm_rs1_type_o[11]",
+      "out.zimm_rs1_type_o[12]",
+      "out.zimm_rs1_type_o[13]",
+      "out.zimm_rs1_type_o[14]",
+      "out.zimm_rs1_type_o[15]",
+      "out.zimm_rs1_type_o[16]",
+      "out.zimm_rs1_type_o[17]",
+      "out.zimm_rs1_type_o[18]",
+      "out.zimm_rs1_type_o[19]",
+      "out.zimm_rs1_type_o[20]",
+      "out.zimm_rs1_type_o[21]",
+      "out.zimm_rs1_type_o[22]",
+      "out.zimm_rs1_type_o[23]",
+      "out.zimm_rs1_type_o[24]",
+      "out.zimm_rs1_type_o[25]",
+      "out.zimm_rs1_type_o[26]",
+      "out.zimm_rs1_type_o[27]",
+      "out.zimm_rs1_type_o[28]",
+      "out.zimm_rs1_type_o[29]",
+      "out.zimm_rs1_type_o[30]",
+      "out.zimm_rs1_type_o[31]",
+      "out.rf_wdata_sel_o[0]",
+      "out.rf_we_o[0]",
+      "out.rf_raddr_a_o[0]",
+      "out.rf_raddr_a_o[1]",
+      "out.rf_raddr_a_o[2]",
+      "out.rf_raddr_a_o[3]",
+      "out.rf_raddr_a_o[4]",
+      "out.rf_raddr_b_o[0]",
+      "out.rf_raddr_b_o[1]",
+      "out.rf_raddr_b_o[2]",
+      "out.rf_raddr_b_o[3]",
+      "out.rf_raddr_b_o[4]",
+      "out.rf_raddr_c_o[0]",
+      "out.rf_raddr_c_o[1]",
+      "out.rf_raddr_c_o[2]",
+      "out.rf_raddr_c_o[3]",
+      "out.rf_raddr_c_o[4]",
+      "out.rf_waddr_o[0]",
+      "out.rf_waddr_o[1]",
+      "out.rf_waddr_o[2]",
+      "out.rf_waddr_o[3]",
+      "out.rf_waddr_o[4]",
+      "out.rf_ren_a_o[0]",
+      "out.rf_ren_b_o[0]",
+      "out.rf_ren_c_o[0]",
+      "out.alu_operator_o[0]",
+      "out.alu_operator_o[1]",
+      "out.alu_operator_o[2]",
+      "out.alu_operator_o[3]",
+      "out.alu_operator_o[4]",
+      "out.alu_operator_o[5]",
+      "out.alu_operator_o[6]",
+      "out.alu_op_a_mux_sel_o[0]",
+      "out.alu_op_a_mux_sel_o[1]",
+      "out.alu_op_b_mux_sel_o[0]",
+      "out.alu_multicycle_o[0]",
+      "out.mult_en_o[0]",
+      "out.div_en_o[0]",
+      "out.mult_sel_o[0]",
+      "out.div_sel_o[0]",
+      "out.multdiv_operator_o[0]",
+      "out.multdiv_operator_o[1]",
+      "out.multdiv_signed_mode_o[0]",
+      "out.multdiv_signed_mode_o[1]",
+      "out.csr_access_o[0]",
+      "out.csr_op_o[0]",
+      "out.csr_op_o[1]",
+      "out.data_req_o[0]",
+      "out.data_we_o[0]",
+      "out.data_type_o[0]",
+      "out.data_type_o[1]",
+      "out.data_sign_extension_o[0]",
+      "out.jump_in_dec_o[0]",
+      "out.branch_in_dec_o[0]"
+    ],
+    "violations": [
+      "out.rf_ren_a_o[0]"
+    ]
+  },
+  "yosys_binary": "<home>/.local/bin/yosys"
+}
