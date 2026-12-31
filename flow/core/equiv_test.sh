@@ -121,6 +121,7 @@ eq "an untied flip-flop is not rewritten" "refused" "$(got untied)"
 mkdir "$TMP/bin"
 cat >"$TMP/bin/yosys" <<'SH'
 #!/usr/bin/env bash
+if [[ "$1" == -V ]]; then echo "Yosys fixture"; exit; fi
 script="$3"; [[ "$2" == -s ]] && script="$(cat "$3")"
 out="${script%\"*}"; out="${out##*\"}"
 case "$out" in
@@ -142,7 +143,18 @@ cat >"$TMP/bin/klt" <<'PY'
 #!/usr/bin/env python3
 import json
 import os
+import sys
 from pathlib import Path
+
+if sys.argv[1] == "version":
+    if sys.argv[2:] == ["--format", "json"]:
+        print(json.dumps({"git_commit": os.environ.get("FIXTURE_COMMIT")}))
+    else:
+        print("klt fixture")
+    sys.exit(0)
+if sys.argv[1:3] == ["env-provenance", "emit"]:
+    print(json.dumps({"python_version": "3.14.2"}))
+    sys.exit(0)
 
 work = Path.cwd()
 reads, binary = "faithful", os.environ["KLT_YOSYS_BINARY"]
@@ -305,5 +317,108 @@ eq "the control also requires the proof's mismatch exit" 1 \
 # Even if a broken wrapper claims a mismatch, the planted check requires replay.
 sed 's/"replay_confirmed": true/"replay_confirmed": false/' "$TMP/bad-map/summary.json" >"$TMP/unconfirmed.json"
 eq "a claimed mismatch without replay fails the control" 1 "$(FAKE_SUMMARY="$TMP/unconfirmed.json" control)"
+
+# Run the public driver with the same proof stand-ins. Only source acquisition,
+# conversion and PDK extraction are stubbed; publication uses the real helpers.
+# shellcheck source=flow/core/core_test_lib.sh
+source "$HERE/core_test_lib.sh"
+FX="$TMP/fixture"
+FA="$TMP/asap7"
+init_asap7_fixture
+mkdir -p "$FX/spec" "$FX/rtl"
+printf '| Upstream repo | %s |\n| Cell library | %s |\n' "$SHA_UP" "$SHA_CELLS" >"$FX/spec/pdk-bringup.md"
+touch "$FX/rtl/cve2_rv32imc_wrapper.sv" "$FX/reuse.lock.json"
+cp "$HERE/../"{lib.sh,record_lib.py} "$FX/flow/"
+cp "$HERE/"{equiv.sh,record_publish.sh} "$fixture/"
+cp "$TMP/bin/proof-yosys" "$FX/"
+printf '#!/bin/sh\necho "uv fixture"\n' >"$TMP/bin/uvx"
+chmod +x "$TMP/bin/uvx"
+cat >>"$FX/flow/lib.sh" <<'SH'
+build_liberty_overlay() {
+  mkdir -p "$2/lib"
+  touch "$2/lib/${3}_SS.lib"
+}
+SH
+cat >"$fixture/sv2v.sh" <<'SH'
+sv2v_ensure() { SV2V=fixture SV2V_VERSION=fixture PIN_SV2V_SHA=fixture; }
+sv2v_convert() { touch "$5"; }
+SH
+cat >"$fixture/fetch.sh" <<'SH'
+#!/usr/bin/env bash
+set -eu
+# Schedule a second real caller after the first one's output preflight. Save
+# its published files so the assertions can detect any write by the loser.
+if [[ -n "${COMPETE_FOR:-}" ]]; then
+  out="$COMPETE_FOR"
+  unset COMPETE_FOR
+  "$(dirname "$0")/equiv.sh" "$OTHER_NETLIST" "$PDK" --tool-versions "$VERSIONS" --module cve2_alu --out "$out"
+  cp -r -- "$out" "$out.winner"
+fi
+if [[ -n "${COLLIDE_WITH:-}" ]]; then echo "occupied" >"$COLLIDE_WITH"; fi
+exit "${FETCH_EXIT:-0}"
+SH
+chmod +x "$fixture/fetch.sh"
+cp "$TMP/hier.v" "$TMP/other.v"
+echo '// other input' >>"$TMP/other.v"
+driver() {
+  local rc=0
+  PATH="$TMP/bin:$PATH" KLT_CMD=klt KLT_YOSYS_BINARY="$FX/proof-yosys" YOSYS_CALLS="$TMP/shell-yosys.log" \
+    VERSIONS="$TMP/tv.txt" PDK="$FA" OTHER_NETLIST="$TMP/other.v" \
+    "$fixture/equiv.sh" "$TMP/hier.v" "$FA" --tool-versions "$TMP/tv.txt" --module cve2_decoder "$@" \
+    >"$TMP/driver.stdout" 2>"$TMP/driver.stderr" || rc=$?
+  echo "$rc"
+}
+eq "a fetch failure gives the caller an inconclusive status" 3 "$(FETCH_EXIT=1 driver)"
+eq "a file for --out is a refused invocation" 2 "$(driver --out "$TMP/hier.v")"
+eq "a missing option value is a refused invocation" 2 "$(driver --out)"
+eq "a confirmed mismatch reaches the public caller" 1 "$(FAKE_REPLAY=true driver)"
+eq "the returned mismatch has a confirmed replay" True \
+  "$(field driver.stdout 's["modules"]["cve2_decoder"]["replay_confirmed"]')"
+
+commit=0123456789abcdef0123456789abcdef01234567
+outdir="$TMP/records with spaces"
+mkdir "$outdir"
+touch "$outdir/keep"
+eq "an existing directory can receive a confirmed record" 1 \
+  "$(FIXTURE_COMMIT=$commit FAKE_REPLAY=true driver --out "$outdir" --print-summary)"
+versions="$outdir/tool-versions.txt"
+ok_if "the override identifies its own revision" grep -Fxq "klt_source:   $commit" "$versions"
+ok_if "the Python version comes from the selected klt" grep -Fxq 'klt_python:   Python 3.14.2' "$versions"
+ok_if "the version row identifies the override" grep -Fxq 'klt:          klt fixture  (KLT_CMD override)' "$versions"
+ok_if "the configured default is separately labeled" grep -q '^klt_default_pin: .*@b37cfc81' "$versions"
+ok_if "pre-existing unrelated files survive" test -f "$outdir/keep"
+eq "a record already present is refused" 2 "$(driver --out "$outdir")"
+eq "unavailable build metadata still permits a completed run" 0 "$(driver --out "$TMP/unknown")"
+ok_if "a missing Git revision is explicit" grep -Fxq 'klt_source:   unknown' "$TMP/unknown/tool-versions.txt"
+
+for initial in absent existing; do
+  dest="$TMP/race-$initial"
+  if [[ $initial == existing ]]; then mkdir "$dest"; fi
+  eq "publisher losing the race ($initial destination) returns inconclusive" 3 \
+    "$(COMPETE_FOR="$dest" FAKE_REPLAY=true driver --out "$dest" --print-summary)"
+  ok_if "loser emits no mismatch summary" test ! -s "$TMP/driver.stdout"
+  ok_if "the winning record is byte-identical after the collision" diff -r "$dest.winner" "$dest"
+  eq "the winner has only its requested reports" \
+    'cve2_alu.json cve2_alu.request.json summary.json tool-versions.txt' "$(dir_entries "$dest")"
+  eq "the summary identifies the winning input" "$(sha256sum "$TMP/other.v" | cut -d' ' -f1)" \
+    "$(field "race-$initial/summary.json" 's["netlist_sha256"]')"
+done
+# An existing directory is populated with exclusive links, summary last. If
+# that link collides, rollback must remove only this run's earlier links.
+dest="$TMP/partial"
+mkdir "$dest"
+eq "a late collision in an existing directory gives no mismatch verdict" 3 \
+  "$(COLLIDE_WITH="$dest/summary.json" FAKE_REPLAY=true driver --out "$dest")"
+eq "only the competing path remains after rollback" 'summary.json' "$(dir_entries "$dest")"
+eq "the competing file keeps its contents" occupied "$(cat "$dest/summary.json")"
+
+# A late failure while staging must leave the destination available for retry.
+mv "$FX/reuse.lock.json" "$FX/saved.lock"
+eq "failed provenance cannot deliver a confirmed verdict" 3 \
+  "$(FAKE_REPLAY=true driver --out "$TMP/retry" --print-summary)"
+ok_if "failed staging publishes no directory" test ! -e "$TMP/retry"
+ok_if "failed staging emits no summary" test ! -s "$TMP/driver.stdout"
+mv "$FX/saved.lock" "$FX/reuse.lock.json"
+eq "the same destination can be retried" 1 "$(FAKE_REPLAY=true driver --out "$TMP/retry")"
 
 test_summary equiv_test

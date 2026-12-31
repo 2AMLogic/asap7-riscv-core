@@ -32,25 +32,12 @@ trap 'rm -rf "$TMP"' EXIT
 python3 -I "$REPO/flow/core/equiv_lib.py" plant "$NETLIST" "$MODULE" >"$TMP/netlist.v"
 
 # Read only the summary emitted by this invocation, after any requested records
-# were published. A setup or publication failure can also return exit 1.
+# were published. Require replay evidence for the requested module.
 rc=0
 "$REPO/flow/core/equiv.sh" "$TMP/netlist.v" "$ASAP7" --module "$MODULE" --print-summary \
   --tool-versions "$(dirname "$NETLIST")/tool-versions.txt" ${PASS[@]+"${PASS[@]}"} >"$TMP/summary.json" || rc=$?
 [[ -n "$OUT" ]] || cat "$TMP/summary.json"
 [[ $rc == 1 ]] || { echo "equiv_planted.sh: FAIL: expected exit 1 (not equivalent), got $rc" >&2; exit 1; }
-python3 -I - "$TMP/summary.json" "$MODULE" <<'CHECK'
-import json, sys
-
-path, module = sys.argv[1:]
-try:
-    with open(path) as src:
-        summary = json.load(src)
-    result = summary["modules"][module]
-    confirmed = (summary["exit_status"] == 1 and result["verdict"] == "not_equivalent"
-                 and result["replay_confirmed"] is True)
-except (OSError, ValueError, KeyError, TypeError):
-    confirmed = False
-if not confirmed:
-    sys.exit(f"equiv_planted.sh: FAIL: no replay-confirmed mismatch for {module} in this run")
-CHECK
+python3 -I "$REPO/flow/core/equiv_lib.py" check-summary "$TMP/summary.json" "$rc" "$MODULE" \
+  || { echo "equiv_planted.sh: FAIL: no replay-confirmed mismatch for $MODULE in this run" >&2; exit 1; }
 echo "equiv_planted.sh: ok: replay confirmed the planted gate change in $MODULE" >&2

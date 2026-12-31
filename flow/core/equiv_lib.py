@@ -152,6 +152,23 @@ def overall(verdicts):
     return 0 if verdicts and all(v == "equivalent" for v in verdicts) else 3
 
 
+def check_summary(path, status, module=None):
+    """Does this run's summary substantiate the exit code (and any named mismatch)?"""
+    try:
+        with open(path) as src:
+            summary = json.load(src)
+        modules = summary["modules"]
+        if not isinstance(modules, dict) or summary["exit_status"] != status:
+            return False
+        if status == 1:
+            results = [modules[module]] if module is not None else modules.values()
+            return any(isinstance(m, dict) and m.get("verdict") == "not_equivalent"
+                       and m.get("replay_confirmed") is True for m in results)
+        return status in (0, 3)
+    except (OSError, ValueError, KeyError, TypeError):
+        return False
+
+
 def recorded_hash(tool_versions):
     with open(tool_versions) as fh:
         m = re.search(r"^converted_verilog:\s*sha256:([0-9a-f]{64})", fh.read(), re.M)
@@ -168,6 +185,29 @@ def elaborated_parameters(gold, work):
         design = json.load(fh)["modules"]
     return {n: {k: int(v, 2) for k, v in (m.get("parameter_default_values") or {}).items()}
             for n, m in design.items()}
+
+
+def tool_identity(command):
+    """Read provenance from the same klt command selected for this proof."""
+    def metadata(*args):
+        try:
+            result = subprocess.run([*command, *args, "--format", "json"], check=True,
+                                    capture_output=True, text=True)
+            payload = json.loads(result.stdout)
+        except (OSError, ValueError, subprocess.CalledProcessError):
+            return {}
+        return payload if isinstance(payload, dict) else {}
+
+    build = metadata("version")
+    commit = build.get("git_commit")
+    if not isinstance(commit, str) or not re.fullmatch(r"[0-9a-f]{40}", commit):
+        commit = "unknown"
+    elif build.get("dirty") is True:
+        commit += " (dirty)"
+    python = metadata("env-provenance", "emit").get("python_version")
+    runtime = f"Python {python}" if isinstance(python, str) and python else "unknown"
+    print(f"klt_source:   {commit}")
+    print(f"klt_python:   {runtime}")
 
 
 def run_klt(klt, d, timeout_s):
@@ -550,7 +590,11 @@ def main(argv):
 
 
 if __name__ == "__main__":
-    if sys.argv[1:2] == ["plant"]:
+    if sys.argv[1:2] == ["check-summary"]:
+        sys.exit(0 if check_summary(sys.argv[2], int(sys.argv[3]), *sys.argv[4:]) else 1)
+    elif sys.argv[1:2] == ["tool-identity"]:
+        tool_identity(sys.argv[2:])
+    elif sys.argv[1:2] == ["plant"]:
         if len(sys.argv) != 4:
             sys.exit("usage: equiv_lib.py plant <netlist.v> <module>")
         try:
