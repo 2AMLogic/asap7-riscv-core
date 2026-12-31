@@ -9,6 +9,20 @@ triage role. Newest first.
 
 ## Entries
 
+### 2026-12-30
+
+- **PR #476**: Stage only the PDK files that post-route STA reads
+- **PR #474**: fix(flow): load the historical Liberty merger only for replay
+- **PR #475**: fix(verification): publish the arch-test and Sail pins setup prepared from
+- **PR #472**: Predicted post-route STA of the routed core at SS/TT/FF; setup fails, item 5 stays unmet (#32)
+- **PR #470**: fix: equiv.sh --raw-liberty never reports a pass
+- **PR #466**: verify(core): module-by-module RTL-to-netlist equivalence (3 proven, 3 inconclusive)
+- **Issue #473** (closed): Stage only the PDK files that post-route STA reads
+- **Issue #462** (closed): Drop the historical Liberty merger dependency from named-netlist timing
+- **Issue #453** (closed): Publish the arch-test and Sail pins already used by verification setup
+- **Issue #469** (closed): equiv.sh --raw-liberty can report a pass although documented as never passing
+- **Issue #461** (closed): Prove the accepted core netlist matches its RTL, module by module
+
 ### 2026-12-29
 
 - **PR #465**: docs: record the published routed export of the committed core layout
