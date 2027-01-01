@@ -25,9 +25,11 @@ fi
 # or a replacement for the release's checklist.
 setup_scratch signoff
 git archive "$rev" | tar -x -C "$SCRATCH"
-pin="$(spec_klt_pin)"
+# Read both the artifact client and DRC acceptance pins from this commit.
+pin="$(REPO="$SCRATCH" spec_klt_pin)"
+REPO="$SCRATCH" read_drc_pins
 klt_cmd "$pin"
-"${resolve[@]}" "$SCRATCH" "${KLT[@]}"
+"${resolve[@]}" "$SCRATCH" "$PIN_DECK" "$EXPECT_CATEGORIES" "${KLT[@]}"
 read -r -a grader <<<"${SIGNOFF_CMD:-uvx --quiet --from klayout-tools==0.8.0 klt}"
 cd "$SCRATCH"
 "${grader[@]}" signoff --manifest manifests/asap7-riscv-core.json --repo-root . --format json

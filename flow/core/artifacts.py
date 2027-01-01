@@ -54,17 +54,18 @@ def check_report(report, path, entry):
 
 
 class Artifact:
-    def __init__(self, rev, directory, name):
+    def __init__(self, rev, directory):
         self.path = f"{directory}/{MANIFEST}"
         self.data = blob(rev, self.path)
         manifest = json.loads(self.data)
         require(manifest["schema_version"] == 1 and len(manifest["entries"]) == 1,
-                f"{self.path}: expected one entry for {name}")
+                f"{self.path}: expected one evidence entry")
         self.entry = entry = manifest["entries"][0]
+        name = entry["name"]
         self.sha = entry["sha256"]
         producer = entry["producer"]
         require(set(entry) == {"name", "kind", "media_type", "sha256", "size", "uri", "producer"}
-                and entry["name"] == name and entry["kind"] == "evidence"
+                and name in (GDS, f"{directory}/drc.json") and entry["kind"] == "evidence"
                 and nonempty(entry["media_type"])
                 and type(entry["size"]) is int and entry["size"] > 0
                 and re.fullmatch("[0-9a-f]{64}", self.sha)
@@ -138,30 +139,61 @@ def stored_directories(files):
             if path.rsplit("/", 1)[1] in COMPANIONS}
 
 
-def layout(rev, par, directories):
-    directory = par.rsplit("/", 1)[0]
-    if directory not in directories:
-        return None
-    artifact = Artifact(rev, directory, GDS)
-    pin = json.loads(blob(rev, par))["core_flow"]["gds"]
-    require(pin["path"] == GDS and artifact.sha == pin["sha256"],
-            f"{par}: input pin mismatch with {artifact.path}")
-    return artifact
-
-
-def signoff_inputs(rev, par, files, directories, gds, args):
-    # Validate retained store records too. Only the newest route and cited
-    # DRC report are fetched. DRC owns a separate date from place-and-route.
+def stored_inputs(rev, par, files):
+    # Classify by the manifest entry, even when no route was selected.
+    # Only a DRC declaration can stand alone without its own par.json.
+    gds = None
     reports = {}
-    for directory in sorted(directories):
+    for directory in sorted(stored_directories(files)):
+        artifact = Artifact(rev, directory)
+        name = artifact.entry["name"]
         route = f"{directory}/par.json"
-        if route in files:
-            if route != par:
-                layout(rev, route, directories)
+        if name == GDS:
+            require(route in files, f"{artifact.path}: stored layout requires {route}")
+            pin = json.loads(blob(rev, route))["core_flow"]["gds"]
+            require(pin["path"] == GDS and artifact.sha == pin["sha256"],
+                    f"{route}: input pin mismatch with {artifact.path}")
+            if route == par:
+                gds = artifact
         else:
-            name = f"{directory}/drc.json"
-            reports[name] = Artifact(rev, directory, name)
+            require(route not in files, f"{name} must have a separate directory from {route}")
+            reports[name] = artifact
+    return gds, reports
 
+
+def check_drc(report, name, pin, deck, categories, *, recorded=False):
+    """Check the layout and the spec's DRC acceptance criteria before publication or grading."""
+    provenance = report["provenance"]
+    layout = provenance["input"]["content_hash"]
+    require(layout == pin,
+            f"{name}: provenance.input.content_hash is {layout!r}, expected the checked GDS {pin}")
+    status = report["status"]
+    require(status in ("clean", "violations"), f"{name}: unknown DRC status {status!r}")
+    # Historical violations (including November's earlier deck) remain
+    # evidence of a failed check. Every new run must use the current deck.
+    if recorded and status == "violations":
+        return
+    actual = provenance["deck"]["content_hash"]
+    require(actual == deck,
+            f"{name}: provenance.deck.content_hash is {actual!r}, expected the pinned deck {deck}")
+    if status == "clean":
+        require(report["engine"] == "klayout", f"{name}: clean DRC requires the klayout engine")
+        require(type(report["violation_count"]) is int and report["violation_count"] == 0
+                and report["violations"] == [] and report.get("rule_counts", {}) == {},
+                f"{name}: clean DRC requires zero violations")
+        coverage = report["coverage"]
+        rules = coverage["rule_categories"]
+        assertion = report.get("coverage_assertion")
+        require(isinstance(rules, list) and all(nonempty(rule) for rule in rules)
+                and len(rules) == len(set(rules)) == categories
+                and coverage["known"] is True and coverage["nothing_checked"] is False
+                and isinstance(assertion, dict) and assertion.get("kind") == "expected_rule_categories"
+                and assertion.get("expected") == assertion.get("observed") == categories
+                and assertion.get("satisfied") is True,
+                f"{name}: clean DRC requires a satisfied assertion for {categories} rule categories")
+
+
+def signoff_inputs(rev, par, files, gds, reports, args):
     require(gds or GDS in files, f"no Git layout or stored layout for {par}")
     evidence = json.loads(blob(rev, BLOCK))["evidence"]
     route_sha = json.loads(blob(rev, par))["core_flow"]["gds"]["sha256"]
@@ -192,7 +224,7 @@ def signoff_inputs(rev, par, files, directories, gds, args):
 
     # Only write into the caller's disposable Git snapshot. The logical GDS
     # path there may be occupied by November's historical reference.
-    root, *klt = args
+    root, deck, categories, *klt = args
     root = Path(root).resolve()
     for path, artifact in ((GDS, gds), (name, drc)):
         dest = root / path
@@ -210,17 +242,20 @@ def signoff_inputs(rev, par, files, directories, gds, args):
     require(evidence["3"]["content_hash"] in allowed, f"item 3 pin differs from {name}")
     require(report["core_flow"]["input_gds"]["path"] == GDS
             and report["core_flow"]["input_gds"]["sha256"] == route_sha
-            and report["core_flow"]["input_pin"]["record"] == par
-            and report["provenance"]["input"]["content_hash"] == pin
-            and report["status"] in ("clean", "violations"),
+            and report["core_flow"]["input_pin"]["record"] == par,
             f"{name} does not report on {par}")
+    check_drc(report, name, pin, deck, int(categories), recorded=True)
 
 
 def main():
-    mode, rev, par, *args = sys.argv[1:]
+    mode, *args = sys.argv[1:]
+    if mode == "drc":
+        name, pin, deck, categories = args
+        check_drc(json.loads(Path(name).read_bytes()), name, pin, deck, int(categories))
+        return
+    rev, par, *args = args
     files = record_files(rev)
-    directories = stored_directories(files)
-    gds = layout(rev, par, directories)
+    gds, reports = stored_inputs(rev, par, files)
     if mode == "gds":
         if gds:
             if args:
@@ -228,7 +263,7 @@ def main():
             print(gds.sha)
         return
     require(mode == "signoff", f"unexpected mode {mode}")
-    signoff_inputs(rev, par, files, directories, gds, args)
+    signoff_inputs(rev, par, files, gds, reports, args)
 
 
 if __name__ == "__main__":

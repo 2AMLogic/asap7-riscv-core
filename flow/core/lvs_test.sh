@@ -461,7 +461,13 @@ PY
     FXDATE="2026-12-20-$pin_label" run_lvs
 done
 
-stored_route "$NL_PATH" "$NL_SHA"
+declare_stored_layout "$NL_PATH" "$NL_SHA"
+FXDATE=2027-02-01-orphan
+expect_refusal "$W/orphan.err" 1 "LVS refuses a stored layout without its route even with a matching old bundle" \
+  "LVS identifies the missing route" "$STORE_DIR/par.json" run_lvs
+ok_if "LVS publishes no stale evidence" test ! -e "$FX/flow/core/records/$FXDATE"
+
+fx_commit "complete stored route" "$STORE_DIR/par.json"
 FXDATE=2027-02-02
 expect_refusal "$W/stored-old.err" 2 "LVS refuses the previous route's bundle" \
   "LVS checks the stored layout against the export" "exported against GDS" run_lvs

@@ -124,10 +124,10 @@ j() {  # jq-style extraction via python: j <py-expr over d> [file]
   python3 -I -c "import json,sys; d=json.load(open(sys.argv[1], encoding='utf-8')); print($1)" "${2:-$JSON_DEFAULT}"
 }
 
-# A dated record with a single stored layout and a synthetic broker receipt.
-# The fixture never calls klt or contacts the store. The earlier Git layout
-# remains in place and the dirty checkout disagrees with both revisions.
-stored_route() {  # netlist path, digest
+# Leave par.json untracked so each driver can first try the incomplete
+# revision with a matching old Git layout. The caller commits par.json
+# separately to complete the stored route.
+declare_stored_layout() {  # netlist path, digest
   STORE_DIR=flow/core/records/2027-02-01
   mkdir -p "$FX/$STORE_DIR"
   printf 'stored-gds-v2' >"$BIN/store.gds"
@@ -154,7 +154,8 @@ write("artifact-summary.json", {"revision": producer["commit"], "sha256": sha,
 write("artifact-verify.json", {"schema_version": 1, "manifest": directory + "/artifacts.json",
       "status": "ok", "entry_count": 1, "failed_count": 0, "entries": [dict(pin, status="ok")]})
 PY
-  fx_commit "stored route beside the tracked layout" "$STORE_DIR"
+  fx_commit "stored layout without its route" "$STORE_DIR/artifacts.json" \
+    "$STORE_DIR/artifact-summary.json" "$STORE_DIR/artifact-verify.json"
   printf dirty >"$FX/layout/cve2_top.gds"
   printf dirty >"$FX/$STORE_DIR/artifacts.json"
   cp "$FX/$STORE_DIR/artifact-verify.json" "$BIN/result.json"

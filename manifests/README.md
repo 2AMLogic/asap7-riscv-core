@@ -62,8 +62,14 @@ hash in the block manifest. Cite item 3 by the new dated `drc.json` path
 even when the bytes live in the store. Its artifact entry pins the report
 bytes. Use the GDS input hash for the grader's `content_hash` on a clean
 report. A violations citation may retain the November convention of pinning
-the report hash. The driver checks the report against the same route and
-layout before grading.
+the report hash.
+
+Before grading, the driver checks that the report names the selected route
+and layout. It reads the artifact client and DRC pins from the snapshot's
+[`spec/core.md`](../spec/core.md). A clean KLayout report must show zero
+violations, the pinned deck hash and a satisfied coverage assertion for all
+272 distinct rule categories. The November report still counts as violations
+under its historical deck.
 
 ```bash
 set -euo pipefail

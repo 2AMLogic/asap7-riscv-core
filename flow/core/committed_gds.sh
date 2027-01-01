@@ -66,6 +66,9 @@
 #       set PIN_PAR and STORED_GDS_SHA at INPUT_REV. For a stored layout
 #       with an output path, fetch into scratch via the caller's KLT array.
 #       An empty digest selects the existing Git-only path.
+#   read_drc_pins
+#       set PIN_DECK and EXPECT_CATEGORIES for core DRC and signoff from
+#       the caller's copy of spec/core.md.
 #   capture_committed_gds [--with-netlist]
 #       resolve INPUT_REV from HEAD once (exit 2 when it cannot be), refuse
 #       unless that commit identifies a layout, extract or fetch it to
@@ -146,12 +149,19 @@ except Exception as e:
 
 select_gds_reference() {
   PIN_PAR="$(committed_record_path "$INPUT_REV" par.json)" || die "cannot select routing record at $INPUT_REV" 1
-  STORED_GDS_SHA=""
-  [[ -n "$PIN_PAR" ]] || return 0
+  # Even a first replay must reject a stored GDS missing its route.
   local args=()
   if (( $# )); then args=("$1" "${KLT[@]}"); fi
   STORED_GDS_SHA="$(cd "$REPO" && python3 -I flow/core/artifacts.py gds "$INPUT_REV" "$PIN_PAR" "${args[@]}")" \
-    || die "cannot verify the layout for $PIN_PAR at $INPUT_REV" 1
+    || die "cannot verify the layout at $INPUT_REV" 1
+}
+
+# shellcheck disable=SC2034  # PIN_DECK and EXPECT_CATEGORIES are used by both callers.
+read_drc_pins() {
+  local count
+  PIN_DECK="$(spec_pin 'equal to the pinned hash' 'sha256:[0-9a-f]\{64\}' 1)" || return 1
+  count="$(spec_pin 'equal to the pinned hash' '[0-9]\+ categories' 2)" || return 1
+  EXPECT_CATEGORIES="${count%% *}"
 }
 
 capture_committed_gds() {  # [--with-netlist]

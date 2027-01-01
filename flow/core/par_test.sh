@@ -909,8 +909,13 @@ eq "a successful install leaves no private name behind" "a.json" "$(ls -A "$OWN/
 
 # A newer route keeps the old Git GDS. Its committed manifest alone
 # supplies the reference even with both files dirty and no store available.
-stored_route "$netlist_path" "$netlist_sha"
+declare_stored_layout "$netlist_path" "$netlist_sha"
 unset KLT_ARTIFACT_BROKER
+expect_export_fail "$W/exp-orphan" "$W/orphan.err" "stored layout without its route" \
+  "a matching older route cannot rescue an orphan" "refusal names missing route" "$STORE_DIR/par.json" \
+  STUB_GDS_CONTENT=router-gds-v5 "STUB_RESPONSE_JSON=$VALID_RESP"
+
+fx_commit "complete stored route" "$STORE_DIR/par.json"
 STORED_EXP="$W/exp-stored"
 expect_run "$W/stored.err" 0 "offline stored digest match permits export" \
   STUB_GDS_CONTENT=stored-gds-v2 STUB_RESPONSE_JSON="$VALID_RESP" run_par --check --export "$STORED_EXP"
@@ -928,5 +933,14 @@ fx_commit "move stored route input" "$netlist_path"
 expect_export_fail "$EXP3" "$W/stored-moved.err" "moved stored netlist" \
   "stored route retains the netlist gate" "refusal names pin" "input pin mismatch" \
   STUB_GDS_CONTENT=stored-gds-v2 "STUB_RESPONSE_JSON=$VALID_RESP"
+
+# A historical first replay with no par.json is only valid without a
+# stored layout declaration. Leave the route files on disk but out of Git.
+git -C "$FX" rm -q --cached -- 'flow/core/records/*/par.json'
+git -C "$FX" restore --source=HEAD^ -- "$netlist_path"
+fx_commit "original netlist with no committed routes" "$netlist_path"
+expect_export_fail "$W/exp-no-route" "$W/no-route.err" "orphan with no committed routes" \
+  "a matching Git blob cannot rescue an orphan" "refusal names absent route" "$STORE_DIR/par.json" \
+  STUB_GDS_CONTENT=router-gds-v5 "STUB_RESPONSE_JSON=$VALID_RESP"
 
 test_summary flow/core/par_test.sh

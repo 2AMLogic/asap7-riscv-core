@@ -56,12 +56,7 @@ GDS_PATH=layout/cve2_top.gds
 PIN_UPSTREAM="$(spec_sha 'Upstream repo')" || exit 1
 PIN_CELLS="$(spec_sha 'Cell library')" || exit 1
 PIN_KLT="$(spec_klt_pin)" || exit 1
-PIN_DECK="$(spec_pin 'equal to the pinned hash' 'sha256:[0-9a-f]\{64\}' 1)" || exit 1
-# 272: the deck's declared rule-category count at the decision 0022 pin
-# (263 was the decision 0005 deck, 267 the decision 0012 deck, which adds
-# the four predictive THICKOX rules; the 0.10.0 deck checks five more via
-# rules). spec/core.md "DRC / LVS acceptance" states the count.
-EXPECT_CATEGORIES=272
+read_drc_pins
 
 # ---- mode gate: append-only records, one pinned date ---------------------
 # The shared date gate (flow/core/record_publish.sh) with this driver's
@@ -109,27 +104,9 @@ if ! python3 -I "$REPO/flow/record_lib.py" usable "$SCRATCH/drc.out"; then
 fi
 
 # ---- validate the report --------------------------------------------------
-# The report must name the checked layout, pinned deck and a known status before anything
-# is recorded; a report from any other deck is not the acceptance check.
-if ! DRC_ERR="$(python3 -I - "$SCRATCH/drc.out" "$PIN_DECK" "$GDS_SHA" <<'PY'
-import json, sys
-d = json.load(open(sys.argv[1], encoding="utf-8"))
-want_deck = sys.argv[2]
-deck = d.get("provenance", {}).get("deck", {}).get("content_hash")
-if deck != want_deck:
-    print(f"provenance.deck.content_hash is {deck!r}, expected the pin {want_deck!r}")
-    sys.exit(1)
-layout = d.get("provenance", {}).get("input", {}).get("content_hash")
-if layout != "sha256:" + sys.argv[3]:
-    print(f"provenance.input.content_hash is {layout!r}, expected the checked GDS sha256:{sys.argv[3]}")
-    sys.exit(1)
-if d.get("status") not in ("clean", "violations"):
-    print(f"status is {d.get('status')!r}, expected 'clean' or 'violations'")
-    sys.exit(1)
-PY
-)"; then
-  die "$DRC_ERR" 1
-fi
+# Check fresh reports against the same clean criteria used during signoff.
+python3 -I "$REPO/flow/core/artifacts.py" drc "$SCRATCH/drc.out" \
+  "sha256:$GDS_SHA" "$PIN_DECK" "$EXPECT_CATEGORIES"
 
 # ---- stage & validate record before publishing ----------------------------
 # Assemble drc.json and tool-versions.txt in scratch and run

@@ -19,6 +19,7 @@ GDS = "layout/cve2_top.gds"
 PAR = "flow/core/records/2027-01-01"
 DRC = "flow/core/records/2027-01-02"
 BLOCK = "manifests/asap7-riscv-core.json"
+DECK = "sha256:82a03bffe81e6335038cf687333983dde090d4c262f72bc64d4dde7345dddd9f"
 CLIENT = os.environ.get("KLT_CMD", "uvx --quiet --from klayout-tools==0.10.0 klt").split()
 
 
@@ -86,18 +87,21 @@ class Signoff(unittest.TestCase):
                  "provenance": {"input": {"content_hash": pin, "path": {"path": GDS, "scope": "repo"}},
                                 "regeneration": {"generator": "fixture", "regenerated_hash": pin}}}
         write(cls.repo / "evidence/item2.json", item2)
+        categories = ["fixture"] + [f"rule-{i}" for i in range(271)]
         report = {"schema_version": 3, "status": "violations", "engine": "klayout",
-                  "deck": "fixture.drc", "file": {"scope": "external", "path": None},
+                  "deck": "asap7.drc", "file": {"scope": "external", "path": None},
                   "violation_count": 1, "violations": [{"rule": "fixture"}],
+                  "coverage_assertion": {"kind": "expected_rule_categories", "expected": 272,
+                                         "observed": 272, "satisfied": True},
                   "coverage": {"schema_version": 1, "known": True, "nothing_checked": False, "nothing_checked_reasons": [],
-                               "checked": ["fixture"], "rules_checked": ["fixture"],
-                               "rule_categories": ["fixture"], "inapplicable": [], "skipped": [],
+                               "checked": categories, "rules_checked": categories,
+                               "rule_categories": categories, "inapplicable": [], "skipped": [],
                                "unknown": [], "rules_skipped": [], "deck_scope": [],
                                "layers_in_stream_without_rules": []},
                   "core_flow": {"input_gds": {"path": GDS, "sha256": cls.gds},
                                 "input_pin": {"record": PAR + "/par.json"}},
                   "provenance": {"input": {"role": "layout", "content_hash": pin},
-                                 "deck": {"content_hash": "sha256:" + "d"*64}}}
+                                 "deck": {"content_hash": DECK}}}
         cls.drc = cls.store(DRC, DRC + "/drc.json", json.dumps(report).encode())
         write(cls.repo / BLOCK, {"block": "asap7-riscv-core", "kind": "digital", "evidence": {
             "2": {"file": "evidence/item2.json", "content_hash": pin},
@@ -129,7 +133,7 @@ class Signoff(unittest.TestCase):
         subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "fixture"],
                        cwd=cls.repo, check=True)
 
-    def grade(self, rc, offline=False):
+    def grade(self, rc, offline=False, error=None):
         cmd = ["flow/core/signoff.sh"]
         env = self.env.copy()
         if offline:
@@ -139,6 +143,8 @@ class Signoff(unittest.TestCase):
         self.assertEqual(result.returncode, rc, result.stderr.decode())
         if rc == 1:
             self.assertEqual(result.stdout, b"")
+        if error:
+            self.assertIn(error, result.stderr.decode())
         return result.stdout
 
     def test_grading(self):
@@ -151,6 +157,38 @@ class Signoff(unittest.TestCase):
         self.assertFalse((self.repo / DRC / "drc.json").exists())
         self.assertFalse(subprocess.check_output(["git", "status", "--porcelain"], cwd=self.repo))
 
+    def test_dirty_spec(self):
+        spec = self.repo / "spec/core.md"
+        original = spec.read_bytes()
+        try:
+            spec.write_bytes(b"uncommitted spec without pins\n")
+            items = {item["id"]: item for item in json.loads(self.grade(3))["items"]}
+            self.assertEqual(items[2]["status"], "met", items[2])
+            self.assertEqual(items[3]["reason"], "check_failed", items[3])
+            self.assertEqual(spec.read_bytes(), b"uncommitted spec without pins\n")
+        finally:
+            spec.write_bytes(original)
+
+    def test_standalone_drc_does_not_select_a_stored_layout(self):
+        # A valid DRC-only directory can coexist with a tracked route.
+        saved = {p: p.read_bytes() for p in (self.repo / PAR).glob("artifact*.json")}
+        tracked = self.repo / GDS
+        old = tracked.read_bytes()
+        try:
+            for path in saved:
+                path.unlink()
+            tracked.write_bytes(self.broker.objects[self.gds])
+            self.commit()
+            result = subprocess.check_output(["python3", "-I", "flow/core/artifacts.py", "gds",
+                                              "HEAD", PAR + "/par.json"], cwd=self.repo)
+            self.assertEqual(result, b"")
+            self.assertEqual(self.grade(0, offline=True), b"stored\n")
+        finally:
+            tracked.write_bytes(old)
+            for path, data in saved.items():
+                path.write_bytes(data)
+            self.commit()
+
     def test_clean_report_without_tracked_layout(self):
         # Use an independent revision and no retained blob, then restore
         # the original fixture for the other tests.
@@ -162,12 +200,31 @@ class Signoff(unittest.TestCase):
             doc["evidence"]["3"]["content_hash"] = "sha256:" + self.gds
             write(self.repo / BLOCK, doc)
             clean = json.loads(self.broker.objects[self.drc])
-            clean.update(status="clean", violation_count=0, violations=[])
+            clean.update(status="clean", violation_count=0, violations=[], rule_counts={})
             self.store(DRC, DRC + "/drc.json", json.dumps(clean).encode())
             self.commit()
             items = {item["id"]: item for item in json.loads(self.grade(3))["items"]}
             self.assertEqual(items[2]["status"], "met", items[2])
             self.assertEqual(items[3]["status"], "met", items[3])
+
+            # Each contradictory report has its own matching manifest and
+            # live broker receipt. Custody alone cannot establish a clean run.
+            wrong_deck = {"content_hash": "sha256:" + "d" * 64}
+            for error, change in (
+                ("zero violations", {"violation_count": 1, "violations": [{"rule": "fixture"}]}),
+                ("zero violations", {"violations": [{"rule": "fixture"}]}),
+                ("zero violations", {"violation_count": 1}),
+                ("zero violations", {"rule_counts": {"fixture": 1}}),
+                ("pinned deck", {"provenance": dict(clean["provenance"], deck=wrong_deck)}),
+                ("klayout", {"engine": "other"}),
+                ("272", {"coverage_assertion": dict(clean["coverage_assertion"], satisfied=False)}),
+                ("272", {"coverage_assertion": dict(clean["coverage_assertion"], expected=267)}),
+                ("272", {"coverage": dict(clean["coverage"], rule_categories=["fixture"] * 272)}),
+            ):
+                with self.subTest(change=list(change), error=error):
+                    self.store(DRC, DRC + "/drc.json", json.dumps({**clean, **change}).encode())
+                    self.commit()
+                    self.grade(1, error=error)
         finally:
             for path, data in original.items():
                 path.write_bytes(data)

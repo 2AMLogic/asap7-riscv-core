@@ -97,6 +97,7 @@ cat >"$FX/spec/core.md" <<EOF
 - \`klt\`: release \`klayout-tools==0.10.0\` is the pinned release for DRC, LVS and the smoke flow.
 - the report's \`provenance.deck.content_hash\` equal to the pinned hash:
   \`sha256:$DECK_SHA\`
+  (272 categories)
 EOF
 
 git init -q "$FX"
@@ -169,10 +170,14 @@ VALID_REPORT="$(python3 - "$DECK_SHA" "$GDS_SHA" <<'PY'
 import json, sys
 print(json.dumps({
     "status": "violations",
+    "engine": "klayout",
     "violation_count": 1,
     "violations": [{"rule": "V4.M4.EN.1", "description": "stub marker",
                     "bbox": {"left": 1, "bottom": 2, "right": 3, "top": 4}}],
-    "coverage": {"rule_categories": ["R%d" % i for i in range(272)],
+    "coverage_assertion": {"kind": "expected_rule_categories", "expected": 272,
+                           "observed": 272, "satisfied": True},
+    "coverage": {"known": True, "nothing_checked": False,
+                 "rule_categories": ["R%d" % i for i in range(272)],
                  "layers_in_stream_without_rules": [], "rules_skipped": [],
                  "deck_scope": []},
     "provenance": {"deck": {"content_hash": "sha256:" + sys.argv[1]},
@@ -181,6 +186,15 @@ print(json.dumps({
 }))
 PY
 )"
+# A fresh run must use the current deck even when it finds violations.
+expect_refusal "$W/report-deck.err" 1 "DRC refuses violations from another deck" \
+  "DRC identifies the wrong report deck" "provenance.deck.content_hash" \
+  STUB_REPORT_JSON="${VALID_REPORT/$DECK_SHA/$(printf '%064d' 0)}" run_drc
+expect_refusal "$W/false-clean.err" 1 "DRC refuses a clean claim with a marker" \
+  "DRC identifies the inconsistent result" "zero violations" \
+  STUB_REPORT_JSON="${VALID_REPORT/violations/clean}" run_drc
+ok_if "neither invalid report was published" test ! -e "$FX/flow/core/records/$FXDATE/drc.json"
+
 args="$W/drc-args"; mkdir -p "$args"
 expect_run "$W/ok.out" 0 "a usable report records cleanly (exit 0)" \
   STUB_ARGS_DIR="$args" STUB_REPORT_JSON="$VALID_REPORT" run_drc
@@ -299,7 +313,15 @@ fi
 rm -f "$BIN/git" "$BIN/git.moved"
 
 TRACKED_SHA="$GDS_SHA"
-stored_route flow/core/records/2026-11-20/netlist.v "$(printf '%064d' 1)"
+declare_stored_layout flow/core/records/2026-11-20/netlist.v "$(printf '%064d' 1)"
+FXDATE=2027-02-01-orphan
+expect_refusal "$W/orphan.err" 1 "DRC refuses a stored layout without its route" \
+  "DRC identifies the missing route" "$STORE_DIR/par.json" \
+  STUB_REPORT_JSON="${VALID_REPORT/$TRACKED_SHA/$GDS2_SHA}" STUB_LAYOUT_COPY="$W/stale.gds" run_drc
+ok_if "DRC never checks the old layout" test ! -e "$W/stale.gds"
+ok_if "DRC publishes no stale evidence" test ! -e "$FX/flow/core/records/$FXDATE"
+
+fx_commit "complete stored route" "$STORE_DIR/par.json"
 FXDATE=2027-02-02
 export STUB_REPORT_JSON="${VALID_REPORT/$TRACKED_SHA/$GDS_SHA}"
 expect_run "$W/stored.err" 0 "DRC checks the stored route" STUB_LAYOUT_COPY="$W/checked.gds" run_drc
