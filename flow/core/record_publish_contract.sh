@@ -70,8 +70,13 @@ STUB
     local seen="$W/catseen.$2"
     rc=0; STUB_CAT_FAIL="$3" STUB_CAT_SEEN="$seen" "$run" "$2" "$W/partial_$2.err" || rc=$?
     eq "$1: record mode exits 1" 1 "$rc"
+    # The stub read that pathname from /proc/self/fd, which the kernel spells
+    # with every symlink resolved, so the dated directory is expected in that
+    # spelling too: <records-root> as the caller passed it is not, when its
+    # TMPDIR is a symlink. The run has rolled the dated directory back by now,
+    # so the records root, which outlives the rollback, is what is resolved.
     eq "$1: the partial copy was written in a private directory inside the dated directory" \
-      "$root/$2" "$(dirname "$(dirname "$(cat "$seen")")")"
+      "$(cd "$root" && pwd -P)/$2" "$(dirname "$(dirname "$(cat "$seen")")")"
     ok_if "$1: the partial copy is removed" test ! -e "$(cat "$seen")"
     ok_if "$1: the dated directory the run created is removed" test ! -e "$root/$2"
     after_failure "$2" "" "$1"
