@@ -50,12 +50,56 @@ tool results; nothing here implies fabrication.
 
 ## Regenerate the record
 
-```sh
-uvx --from "klayout-tools==0.8.0" klt signoff \
-    --manifest manifests/asap7-riscv-core.json \
-    --format json > manifests/asap7-riscv-core.signoff.json
+Commit the inputs on the PR branch first. The driver grades one Git snapshot
+in scratch so a dirty checkout cannot supply evidence. With today's tracked
+evidence this reproduces the direct `klayout-tools==0.8.0` command byte for
+byte. The current November layout remains the Git reference.
+
+For a [stored revision](../layout/README.md#store-a-new-core-output), update
+the item 2 envelope's repo-scoped path, input and regeneration hashes,
+generator and summary to describe the new verified route. Pin the new GDS
+hash in the block manifest. Cite item 3 by the new dated `drc.json` path
+even when the bytes live in the store. Its artifact entry pins the report
+bytes. Use the GDS input hash for the grader's `content_hash` on a clean
+report. A violations citation may retain the November convention of pinning
+the report hash.
+
+Before grading, the driver checks that the report names the selected route
+and layout. It reads the artifact client and DRC pins from the snapshot's
+[`spec/core.md`](../spec/core.md). A clean KLayout report must show zero
+violations, the pinned deck hash and a satisfied coverage assertion for all
+272 distinct rule categories. The November report still counts as violations
+under its historical deck.
+
+```bash
+set -euo pipefail
+flow/core/signoff.sh --manifests-only
+fresh="$(mktemp)"
+rc=0
+flow/core/signoff.sh > "$fresh" || rc=$?
+[[ "$rc" == 0 || "$rc" == 3 ]] || exit "$rc"
+cmp "$fresh" manifests/asap7-riscv-core.signoff.json
 ```
 
-Exit 0 (all T1 items met) or 3 (at least one unmet) are both valid.
-`.github/workflows/signoff.yml` re-runs this and fails if the output differs
-from the committed record.
+Exit 0 means every T1 item is met. Exit 3 includes valid violations reports.
+For an intended verdict change, inspect the diff, copy the successful render
+from `$fresh` to `manifests/asap7-riscv-core.signoff.json` and commit it in
+the same PR. Leave the grader output unedited.
+
+The hosted `artifacts` job runs the manifest-only command without a broker.
+It checks recorded results and pins and prints `tracked` or `stored`. This
+command never grades a layout. The required `signoff` job runs the full
+comparison and both attestation checks. For stored outputs it needs a
+trusted, isolated Linux runner with broker access. Set repository variables
+`ASAP7_SIGNOFF_RUNNER` to that runner's label and `KLT_ARTIFACT_BROKER` to
+the broker base URL before the first stored revision. Restrict access to
+reviewed jobs. The workflow leaves forks off the connected runner and fails
+closed when stored bytes cannot be verified. The required `harness` job
+continues to run the offline shell suites.
+
+The connected run uses the flow client (0.10.0) to verify and retrieve the
+exact entries, then runs the unchanged 0.8.0 grader with `--repo-root .` in
+the snapshot. Neither a public copy nor recorded verification alone can
+supply a grade. Run `python3 -I flow/core/test_artifacts.py` for an isolated
+exercise of both pinned releases against a loopback broker. It establishes
+no fleet custody.

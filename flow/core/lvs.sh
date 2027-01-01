@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Core LVS flow (T1 item 4): runs `klt lvs --engine klayout` on the
-# committed routed GDS (HEAD:layout/cve2_top.gds, read from Git, never from
+# routed GDS (from Git or the artifact store at the committed pin, never from
 # the working tree) against the routed gate-level netlist of the same route,
 # on the pinned ASAP7 extraction deck (deck `asap7`, sha256 5c58a50e...ee76;
 # spec/core.md "DRC / LVS acceptance", decisions 0005 and 0013), and writes a
@@ -11,7 +11,7 @@
 # a different cell population than the synthesized netlist and no compare
 # against that netlist can match. The routed netlist reaches this script as
 # the bundle `flow/core/par.sh <asap7-checkout> --check --export <dir>`
-# publishes once the regenerated GDS compared byte-identical with the
+# publishes once the regenerated GDS matched the
 # committed one; its manifest.json binds the netlist to the committed GDS
 # and to the input netlist the committed par record pins, and this script
 # refuses a bundle that does not name both.
@@ -117,7 +117,7 @@ klt_cmd "$PIN_KLT"
 setup_scratch corelvs
 
 # ---- input: the committed routed GDS, byte-bound, and the route's pins ---
-# The GDS blob at the resolved commit, never the working tree, bound to the
+# The layout selected at the resolved commit, never the working tree, bound to the
 # GDS the newest committed par.json pins, as flow/core/drc.sh does
 # (flow/core/committed_gds.sh, which also states why both reads name the
 # captured commit). With --with-netlist the same record's
@@ -291,8 +291,8 @@ KLT_V="$("${KLT[@]}" version 2>&1 | head -1 || true)"
 {
   provenance_rows flow/core/lvs.sh "$KLT_V"
   echo "pinned_lvs_deck: $PIN_LVS_DECK  (deck asap7, decision 0013)"
-  echo "gds:          layout/cve2_top.gds  sha256:$GDS_SHA  (blob at HEAD ${INPUT_REV:0:12})"
-  echo "input_pin:    $PIN_PAR  (core_flow.gds.sha256 equals the checked blob)"
+  echo "gds:          layout/cve2_top.gds  sha256:$GDS_SHA  (reference at HEAD ${INPUT_REV:0:12})"
+  echo "input_pin:    $PIN_PAR  (core_flow.gds.sha256 equals the checked GDS)"
   echo "reference:    $REF_NAME  sha256:$REF_SHA  (routed netlist from the par.sh --export bundle at input_rev ${EXPORT_REV:0:12})"
   echo "cell_cdl:     sha256:$PIN_CDL  ($CDL_PATH, reference.pin_order_files)"
 } >"$STAGE/tool-versions.txt"

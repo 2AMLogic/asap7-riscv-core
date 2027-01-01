@@ -50,6 +50,7 @@ write_tool_stubs
 cat >"$BIN/stub-klt" <<'STUB'
 #!/usr/bin/env bash
 set -euo pipefail
+if [[ "${1:-}" == artifact ]]; then exec "$(dirname "$0")/stub-artifact" "$@"; fi
 if [[ "${1:-}" == "version" ]]; then
   echo "klt 0.10.0"
   exit 0
@@ -141,7 +142,7 @@ init_asap7_fixture
 FX="$W/repo"
 mkdir -p "$FX/flow/core/records" "$FX/spec" "$FX/layout" "$FX/flow/core"
 cp "$REPO/flow/lib.sh" "$REPO/flow/record_lib.py" "$FX/flow/"
-cp "$REPO/flow/core/lvs.sh" "$REPO/flow/core/record_publish.sh" "$REPO/flow/core/committed_gds.sh" "$FX/flow/core/"
+cp "$REPO/flow/core/lvs.sh" "$REPO/flow/core/record_publish.sh" "$REPO/flow/core/committed_gds.sh" "$REPO/flow/core/artifacts.py" "$FX/flow/core/"
 chmod +x "$FX/flow/core/lvs.sh"
 cat >"$FX/spec/pdk-bringup.md" <<EOF
 | Item | Pin |
@@ -459,5 +460,22 @@ PY
   expect_run "$W/lvs-$pin_label.err" 0 "LVS accepts matching pins with a $pin_label in the input path" \
     FXDATE="2026-12-20-$pin_label" run_lvs
 done
+
+declare_stored_layout "$NL_PATH" "$NL_SHA"
+FXDATE=2027-02-01-orphan
+expect_refusal "$W/orphan.err" 1 "LVS refuses a stored layout without its route even with a matching old bundle" \
+  "LVS identifies the missing route" "$STORE_DIR/par.json" run_lvs
+ok_if "LVS publishes no stale evidence" test ! -e "$FX/flow/core/records/$FXDATE"
+
+fx_commit "complete stored route" "$STORE_DIR/par.json"
+FXDATE=2027-02-02
+expect_refusal "$W/stored-old.err" 2 "LVS refuses the previous route's bundle" \
+  "LVS checks the stored layout against the export" "exported against GDS" run_lvs
+manifest
+expect_run "$W/stored.err" 0 "LVS checks the fetched layout with the matching bundle" run_lvs
+eq "LVS ran on the new bytes" "$GDS_SHA" \
+  "$(j 'd["environment"]["layout_sha256"]' "$FX/flow/core/records/$FXDATE/lvs.json")"
+FXDATE=2027-02-03
+stored_replay_refusals LVS run_lvs
 
 test_summary flow/core/lvs_test.sh

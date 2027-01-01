@@ -38,11 +38,13 @@ write_tool_stubs
 cat >"$BIN/stub-klt" <<'STUB'
 #!/usr/bin/env bash
 set -euo pipefail
+if [[ "${1:-}" == artifact ]]; then exec "$(dirname "$0")/stub-artifact" "$@"; fi
 if [[ "${1:-}" == "version" ]]; then
   echo "klt 0.10.0"
   exit 0
 fi
 if [[ "${1:-}" == "drc" ]]; then
+  if [[ -n "${STUB_LAYOUT_COPY:-}" ]]; then cp "${!#}" "$STUB_LAYOUT_COPY"; fi
   if [[ -n "${STUB_ARGS_DIR:-}" ]]; then
     shift
     while (( $# >= 2 )); do
@@ -80,7 +82,7 @@ SHA_CELLS=fedcba9876543210fedcba9876543210fedcba98
 FX="$W/repo"
 mkdir -p "$FX/flow/core/records" "$FX/spec" "$FX/layout"
 cp "$REPO/flow/lib.sh" "$REPO/flow/record_lib.py" "$FX/flow/"
-cp "$REPO/flow/core/drc.sh" "$REPO/flow/core/record_publish.sh" "$REPO/flow/core/committed_gds.sh" "$FX/flow/core/"
+cp "$REPO/flow/core/drc.sh" "$REPO/flow/core/record_publish.sh" "$REPO/flow/core/committed_gds.sh" "$REPO/flow/core/artifacts.py" "$FX/flow/core/"
 chmod +x "$FX/flow/core/drc.sh"
 cat >"$FX/spec/pdk-bringup.md" <<EOF
 | Upstream repo | fake $SHA_UP |
@@ -95,6 +97,7 @@ cat >"$FX/spec/core.md" <<EOF
 - \`klt\`: release \`klayout-tools==0.10.0\` is the pinned release for DRC, LVS and the smoke flow.
 - the report's \`provenance.deck.content_hash\` equal to the pinned hash:
   \`sha256:$DECK_SHA\`
+  (272 categories)
 EOF
 
 git init -q "$FX"
@@ -163,21 +166,35 @@ rm "$FX/flow/core/records/$FXDATE/squat.json"
 fx_commit "date directory free again"
 
 # ---- happy path with the stub klt ---------------------------------------------
-VALID_REPORT="$(python3 - "$DECK_SHA" <<'PY'
+VALID_REPORT="$(python3 - "$DECK_SHA" "$GDS_SHA" <<'PY'
 import json, sys
 print(json.dumps({
     "status": "violations",
+    "engine": "klayout",
     "violation_count": 1,
     "violations": [{"rule": "V4.M4.EN.1", "description": "stub marker",
                     "bbox": {"left": 1, "bottom": 2, "right": 3, "top": 4}}],
-    "coverage": {"rule_categories": ["R%d" % i for i in range(272)],
+    "coverage_assertion": {"kind": "expected_rule_categories", "expected": 272,
+                           "observed": 272, "satisfied": True},
+    "coverage": {"known": True, "nothing_checked": False,
+                 "rule_categories": ["R%d" % i for i in range(272)],
                  "layers_in_stream_without_rules": [], "rules_skipped": [],
                  "deck_scope": []},
     "provenance": {"deck": {"content_hash": "sha256:" + sys.argv[1]},
+                   "input": {"content_hash": "sha256:" + sys.argv[2], "role": "layout"},
                    "klt_version": "0.10.0"},
 }))
 PY
 )"
+# A fresh run must use the current deck even when it finds violations.
+expect_refusal "$W/report-deck.err" 1 "DRC refuses violations from another deck" \
+  "DRC identifies the wrong report deck" "provenance.deck.content_hash" \
+  STUB_REPORT_JSON="${VALID_REPORT/$DECK_SHA/$(printf '%064d' 0)}" run_drc
+expect_refusal "$W/false-clean.err" 1 "DRC refuses a clean claim with a marker" \
+  "DRC identifies the inconsistent result" "zero violations" \
+  STUB_REPORT_JSON="${VALID_REPORT/violations/clean}" run_drc
+ok_if "neither invalid report was published" test ! -e "$FX/flow/core/records/$FXDATE/drc.json"
+
 args="$W/drc-args"; mkdir -p "$args"
 expect_run "$W/ok.out" 0 "a usable report records cleanly (exit 0)" \
   STUB_ARGS_DIR="$args" STUB_REPORT_JSON="$VALID_REPORT" run_drc
@@ -294,5 +311,28 @@ else
   no "the recorded digest matches the GDS blob at the recorded commit"
 fi
 rm -f "$BIN/git" "$BIN/git.moved"
+
+TRACKED_SHA="$GDS_SHA"
+declare_stored_layout flow/core/records/2026-11-20/netlist.v "$(printf '%064d' 1)"
+FXDATE=2027-02-01-orphan
+expect_refusal "$W/orphan.err" 1 "DRC refuses a stored layout without its route" \
+  "DRC identifies the missing route" "$STORE_DIR/par.json" \
+  STUB_REPORT_JSON="${VALID_REPORT/$TRACKED_SHA/$GDS2_SHA}" STUB_LAYOUT_COPY="$W/stale.gds" run_drc
+ok_if "DRC never checks the old layout" test ! -e "$W/stale.gds"
+ok_if "DRC publishes no stale evidence" test ! -e "$FX/flow/core/records/$FXDATE"
+
+fx_commit "complete stored route" "$STORE_DIR/par.json"
+FXDATE=2027-02-02
+export STUB_REPORT_JSON="${VALID_REPORT/$TRACKED_SHA/$GDS_SHA}"
+expect_run "$W/stored.err" 0 "DRC checks the stored route" STUB_LAYOUT_COPY="$W/checked.gds" run_drc
+ok_if "DRC opened the new bytes" cmp -s "$W/checked.gds" "$BIN/store.gds"
+eq "DRC records the new digest" "$GDS_SHA" \
+  "$(j 'd["core_flow"]["input_gds"]["sha256"]' "$FX/flow/core/records/$FXDATE/drc.json")"
+eq "DRC verified and fetched the entry" "verify get " "$(tr '\n' ' ' <"$BIN/artifact.calls")"
+FXDATE=2027-02-03
+expect_refusal "$W/old-report.err" 1 "DRC refuses a report for the previous layout" \
+  "refusal identifies the report input" "provenance.input.content_hash" STUB_REPORT_JSON="$VALID_REPORT" run_drc
+ok_if "DRC publishes no stale report" test ! -e "$FX/flow/core/records/$FXDATE"
+stored_replay_refusals DRC run_drc
 
 test_summary flow/core/drc_test.sh
