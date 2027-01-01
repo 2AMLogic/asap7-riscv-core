@@ -123,3 +123,80 @@ dir_entries() {  # <dir>: sorted space-separated entry names (hidden included), 
 j() {  # jq-style extraction via python: j <py-expr over d> [file]
   python3 -I -c "import json,sys; d=json.load(open(sys.argv[1], encoding='utf-8')); print($1)" "${2:-$JSON_DEFAULT}"
 }
+
+# A dated record with a single stored layout and a synthetic broker receipt.
+# The fixture never calls klt or contacts the store. The earlier Git layout
+# remains in place and the dirty checkout disagrees with both revisions.
+stored_route() {  # netlist path, digest
+  STORE_DIR=flow/core/records/2027-02-01
+  mkdir -p "$FX/$STORE_DIR"
+  printf 'stored-gds-v2' >"$BIN/store.gds"
+  GDS_SHA="$(sha256sum <"$BIN/store.gds" | cut -d' ' -f1)"
+  python3 -I - "$FX" "$STORE_DIR" "$GDS_SHA" "$1" "$2" <<'PY'
+import json, sys
+from pathlib import Path
+
+repo, directory, sha, nl, nl_sha = sys.argv[1:]
+root = Path(repo) / directory
+name = "layout/cve2_top.gds"
+pin = {"name": name, "sha256": sha, "size": len(b"stored-gds-v2")}
+producer = {"tool": "klt", "version": "0.10.0", "loom.repo": "test/core", "commit": "a"*40}
+def write(path, obj):
+    (root / path).write_text(json.dumps(obj) + "\n", encoding="utf-8")
+write("par.json", {"core_flow": {"gds": {"path": name, "sha256": sha},
+                                 "input_netlist": {"path": nl, "sha256": nl_sha}}})
+write("artifacts.json", {"schema_version": 1, "entries": [
+    dict(pin, producer=producer, kind="evidence", media_type="application/octet-stream",
+         uri=f"artifact:evidence/test__core/{sha[:2]}/{sha}")]})
+write("artifact-summary.json", {"revision": producer["commit"], "sha256": sha,
+      "tools": {"klt": "0.10.0"}, "pdk": {"asap7": "b"*40},
+      "command": "flow/core/par.sh", "checks": "fixture"})
+write("artifact-verify.json", {"schema_version": 1, "manifest": directory + "/artifacts.json",
+      "status": "ok", "entry_count": 1, "failed_count": 0, "entries": [dict(pin, status="ok")]})
+PY
+  fx_commit "stored route beside the tracked layout" "$STORE_DIR"
+  printf dirty >"$FX/layout/cve2_top.gds"
+  printf dirty >"$FX/$STORE_DIR/artifacts.json"
+  cp "$FX/$STORE_DIR/artifact-verify.json" "$BIN/result.json"
+  cat >"$BIN/stub-artifact" <<'STUB'
+#!/usr/bin/env bash
+set -euo pipefail
+bin="$(dirname "$0")"
+echo "$2" >>"$bin/artifact.calls"
+case "$2" in
+  verify)
+    [[ "$4 $5" == "--format json" ]] && grep -q "layout/cve2_top.gds" "$3" || exit 2
+    if [[ ${STUB_STORE:-} == bad-verify ]]; then
+      sed 's/"status": "ok"/"status": "absent"/2' "$bin/result.json"
+    else
+      cat "$bin/result.json"
+    fi ;;
+  get)
+    [[ "$4" == "-o" ]] || exit 2
+    case ${STUB_STORE:-} in
+      missing) exit 1 ;;
+      corrupt) printf 'stored-gds-v3' >"$5" ;;
+      *) cp "$bin/store.gds" "$5" ;;
+    esac ;;
+  *) exit 2 ;;
+esac
+STUB
+  chmod +x "$BIN/stub-artifact"
+}
+
+stored_replay_refusals() {  # driver, run function (FXDATE free)
+  local driver="$1" run="$2" fault
+  for fault in missing corrupt bad-verify; do
+    expect_run "$W/$driver-$fault.err" 1 "$driver refuses $fault stored input" \
+      STUB_STORE="$fault" "$run"
+    ok_if "$driver publishes no evidence after $fault" test ! -e "$FX/flow/core/records/$FXDATE"
+  done
+  # Restoring the dirty manifest leaves only a bad route pin to explain
+  # failure. Both live store calls would succeed if the pin were ignored.
+  git -C "$FX" checkout -q -- "$STORE_DIR/artifacts.json"
+  sed -i "s/$GDS_SHA/$(printf '%064d' 0)/" "$FX/$STORE_DIR/par.json"
+  fx_commit "wrong route pin" "$STORE_DIR/par.json"
+  expect_refusal "$W/$driver-pin.err" 1 "$driver refuses mispinned stored input" \
+    "$driver identifies the route mismatch" "input pin mismatch" "$run"
+  ok_if "$driver publishes no mispinned evidence" test ! -e "$FX/flow/core/records/$FXDATE"
+}

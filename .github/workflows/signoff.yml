@@ -24,10 +24,38 @@ permissions:
   contents: read
 
 jobs:
-  signoff:
+  artifacts:
     runs-on: ubuntu-latest
+    outputs:
+      storage: ${{ steps.inputs.outputs.storage }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check committed core manifests and recorded broker results
+        id: inputs
+        run: |
+          storage="$(flow/core/signoff.sh --manifests-only)"
+          echo "storage=$storage" >> "$GITHUB_OUTPUT"
+
+  signoff:
+    needs: artifacts
+    # A skipped required job could pass the branch gate on a broken manifest.
+    if: ${{ !cancelled() }}
+    # Only a repository-configured runner can supply private networking.
+    # Never select that runner for a fork or on a failed metadata check.
+    runs-on: ${{ needs.artifacts.result == 'success' && needs.artifacts.outputs.storage == 'stored' && !github.event.pull_request.head.repo.fork && vars.ASAP7_SIGNOFF_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 15
     steps:
+      - name: Require verified metadata and a connected runner for stored outputs
+        env:
+          RESULT: ${{ needs.artifacts.result }}
+          STORAGE: ${{ needs.artifacts.outputs.storage }}
+          CONNECTED: ${{ !github.event.pull_request.head.repo.fork && vars.ASAP7_SIGNOFF_RUNNER != '' }}
+        run: |
+          test "$RESULT" = success
+          if [ "$STORAGE" = stored ] && [ "$CONNECTED" != true ]; then
+            echo "::error::Stored evidence requires a trusted runner with broker access"
+            exit 1
+          fi
       - uses: actions/checkout@v4
 
       - uses: actions/setup-python@v5
@@ -38,13 +66,21 @@ jobs:
         run: |
           pip install klayout-tools==0.8.0
           klt --version
+          python -m venv "$RUNNER_TEMP/artifacts"
+          "$RUNNER_TEMP/artifacts/bin/pip" install klayout-tools==0.10.0
+          echo "KLT_CMD=$RUNNER_TEMP/artifacts/bin/klt" >> "$GITHUB_ENV"
+          echo "SIGNOFF_CMD=klt" >> "$GITHUB_ENV"
+
+      - name: Test stored signoff against a loopback broker
+        run: python3 -I flow/core/test_artifacts.py
 
       - name: Re-run klt signoff and compare against the committed record
+        env:
+          KLT_ARTIFACT_BROKER: ${{ needs.artifacts.outputs.storage == 'stored' && vars.KLT_ARTIFACT_BROKER || '' }}
         run: |
           set -uo pipefail
           rc=0
-          klt signoff --manifest manifests/asap7-riscv-core.json \
-                      --format json > "$RUNNER_TEMP/fresh-signoff.json" || rc=$?
+          flow/core/signoff.sh > "$RUNNER_TEMP/fresh-signoff.json" || rc=$?
           # Exit 0 = every T1 item met; 3 = the grader ran clean but at least
           # one item is unmet. Both are valid runs of the grader. Anything
           # else is a hard error (manifest or cited evidence unreadable or
@@ -56,8 +92,7 @@ jobs:
           if ! cmp -s "$RUNNER_TEMP/fresh-signoff.json" manifests/asap7-riscv-core.signoff.json; then
             echo "::error::Fresh klt signoff output differs from the committed record manifests/asap7-riscv-core.signoff.json - the committed tier verdict is stale."
             echo "Regenerate and commit the record in this same PR:"
-            echo "  klt signoff --manifest manifests/asap7-riscv-core.json \\"
-            echo "      --format json > manifests/asap7-riscv-core.signoff.json"
+            echo "  flow/core/signoff.sh > manifests/asap7-riscv-core.signoff.json"
             echo "---- diff (fresh vs committed), pretty-printed ----"
             diff <(python3 -m json.tool "$RUNNER_TEMP/fresh-signoff.json") \
                  <(python3 -m json.tool manifests/asap7-riscv-core.signoff.json) || true

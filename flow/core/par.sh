@@ -9,7 +9,8 @@
 # newest committed flow/core/records/<date>/par.json pins in
 # core_flow.input_netlist (a moved input fails the regeneration claim before
 # anything is routed), then regenerate the GDS, validate the response, and
-# byte-compare it with the committed HEAD:layout/cve2_top.gds.
+# compare it bytewise with the Git blob or by SHA-256 with the stored
+# layout's committed manifest. Neither check needs store access.
 #
 # ASAP7 is a predictive PDK; nothing here is fabricated or measured. The
 # flow claims no timing: the clock constraint is passed to the tool and any
@@ -33,8 +34,8 @@
 #        flow/core/par.sh <asap7-checkout>            write a new dated record
 #        (the checkout may be given as $ASAP7_DIR instead of an argument)
 #
-# --check --export <dir>: once the regenerated GDS has compared byte-identical
-# with HEAD:layout/cve2_top.gds, publish the routed DEF and the matching routed
+# --check --export <dir>: once the regenerated GDS matches the reference,
+# publish the routed DEF and the matching routed
 # Verilog (plus the ODB, when the pinned run produced one) together at <dir>,
 # with a manifest.json naming the top cell, the captured INPUT_REV, the input
 # netlist's path and sha256, the compared GDS's sha256 and every exported
@@ -65,8 +66,8 @@
 #                  via uvx)
 #   KEEP_SCRATCH=1  keep the scratch directory
 #
-# Exit status: 0 ok (and, with --check, byte-identical to
-# HEAD:layout/cve2_top.gds, with any --export bundle published); 1 a step
+# Exit status: 0 ok (and, with --check, matching the committed reference,
+# with any --export bundle published); 1 a step
 # failed, the response failed validation, the OpenROAD version ask failed or
 # printed no version, a staged record leaked a host path,
 # an export could not be published, or --check found a difference -- a GDS
@@ -155,13 +156,18 @@ setup_scratch corepar
 INPUT_REV="$(git -C "$REPO" rev-parse --verify 'HEAD^{commit}')" \
   || die "cannot resolve HEAD to select the committed routing inputs" 2
 if [[ $CHECK == 1 ]]; then
-  GDS_REF="$INPUT_REV:layout/cve2_top.gds"
-  git -C "$REPO" cat-file -e "$GDS_REF" 2>/dev/null \
-    || die "no committed HEAD:layout/cve2_top.gds to compare against" 2
-  COMMITTED_GDS="$SCRATCH/committed.gds"
-  git -C "$REPO" cat-file blob "$GDS_REF" >"$COMMITTED_GDS"
-  [[ -s "$COMMITTED_GDS" ]] \
-    || die "committed HEAD:layout/cve2_top.gds is empty" 2
+  select_gds_reference
+  if [[ -n "$STORED_GDS_SHA" ]]; then
+    REFERENCE_SHA="$STORED_GDS_SHA"
+  else
+    GDS_REF="$INPUT_REV:layout/cve2_top.gds"
+    git -C "$REPO" cat-file -e "$GDS_REF" 2>/dev/null \
+      || die "no committed HEAD:layout/cve2_top.gds to compare against" 2
+    COMMITTED_GDS="$SCRATCH/committed.gds"
+    git -C "$REPO" cat-file blob "$GDS_REF" >"$COMMITTED_GDS"
+    [[ -s "$COMMITTED_GDS" ]] || die "committed HEAD:layout/cve2_top.gds is empty" 2
+    REFERENCE_SHA="$(sha "$COMMITTED_GDS")"
+  fi
 else
   record_date_gate core
 fi
@@ -196,17 +202,18 @@ NETLIST_SHA="$(sha "$NETLIST_IN")"
 # The record is selected by the shared lookup (flow/core/committed_gds.sh),
 # the same one drc.sh and lvs.sh bind their evidence to, and its pins are
 # read by the shared reader there, the same one decodes them for both
-# checkers. Only the netlist pins are asked for: a record may pin its input
-# without a GDS digest, which is the checkers' concern. An empty pin is read
-# as empty and falls to the digest comparison below.
-if [[ $CHECK == 1 ]]; then
-  PIN_PAR="$(committed_record_path "$INPUT_REV" par.json)"
-  if [[ -n "$PIN_PAR" ]]; then
-    read_committed_pins --replay "$INPUT_REV" "$PIN_PAR" PIN_NL_PATH=input_netlist.path PIN_NL_SHA=input_netlist.sha256 \
-      || die "--check cannot read the input pin: $PIN_PAR at ${INPUT_REV:0:12} has no readable core_flow.input_netlist (a committed par.json without it is a broken record)" 1
-    if [[ "$PIN_NL_SHA" != "$NETLIST_SHA" ]]; then
-      die "--check input pin mismatch: HEAD selects $NETLIST_SRC (sha256:$NETLIST_SHA) but the newest committed record $PIN_PAR pins $PIN_NL_PATH (sha256:$PIN_NL_SHA); rerun without --check to write the record that re-pins the new input" 1
-    fi
+# checkers. A historical netlist-only record can replay a tracked layout.
+# When the record also pins a GDS, never use a stale Git blob as a missing
+# store entry, even if regeneration would match the stale bytes.
+if [[ $CHECK == 1 && -n "${PIN_PAR:-}" ]]; then
+  read_committed_pins --replay "$INPUT_REV" "$PIN_PAR" \
+    PIN_NL_PATH=input_netlist.path PIN_NL_SHA=input_netlist.sha256 'PIN_GDS_SHA=gds.sha256?' \
+    || die "--check cannot read the input pin: $PIN_PAR at ${INPUT_REV:0:12} has no readable core_flow.input_netlist (a committed par.json without it is a broken record)" 1
+  if [[ -n "$PIN_GDS_SHA" && "$PIN_GDS_SHA" != "$REFERENCE_SHA" ]]; then
+    die "--check input pin mismatch: $PIN_PAR pins GDS sha256:$PIN_GDS_SHA, reference is sha256:$REFERENCE_SHA" 1
+  fi
+  if [[ "$PIN_NL_SHA" != "$NETLIST_SHA" ]]; then
+    die "--check input pin mismatch: HEAD selects $NETLIST_SRC (sha256:$NETLIST_SHA) but the newest committed record $PIN_PAR pins $PIN_NL_PATH (sha256:$PIN_NL_SHA); rerun without --check to write the record that re-pins the new input" 1
   fi
 fi
 cp "$NETLIST_IN" "$W/${TOP}_synth.v"
@@ -275,7 +282,7 @@ PY
 fi
 
 # ---- compare (--check) and export (--check --export <dir>) ------------------
-# The export is published only on the byte-identical path, after the response
+# The export requires a successful comparison as well as the response
 # validation and the DEF/Verilog existence checks above, so a rejected route,
 # a missing output or a GDS difference publishes nothing. The bundle is staged
 # beside the destination -- same directory, hence one filesystem, hence one
@@ -291,6 +298,7 @@ export_bundle() (
     echo "par.sh: cannot compute SHA-256 for $TOP.gds" >&2
     return 1
   fi
+  [[ "$gds_sha" == "$REFERENCE_SHA" ]] || return 1
   mkdir -p -- "$(dirname -- "$EXPORT_DEST")" || return 1
   stage="$(mktemp -d -- "$EXPORT_DEST.export.XXXXXX")" || return 1
   trap 'rm -rf -- "$stage"' EXIT
@@ -317,8 +325,8 @@ manifest = {
     "note": "Routed export published by flow/core/par.sh --check --export: the "
             "routed DEF and the matching routed Verilog (plus the ODB when the "
             "pinned run produced one) of the top cell below, exported only "
-            "after the regenerated GDS compared byte-identical with the "
-            "committed layout/cve2_top.gds at input_rev, so gds.sha256 is the digest "
+            "after the regenerated GDS matched the Git blob or stored layout "
+            "pin at input_rev, so gds.sha256 is the digest "
             "of both. Predictive PDK; nothing here is fabricated or measured.",
     "predicted": True,
     "top_cell": top,
@@ -336,23 +344,26 @@ PY
   trap - EXIT
 )
 if [[ $CHECK == 1 ]]; then
-  if cmp -s "$PR/$TOP.gds" "$COMMITTED_GDS"; then
-    echo "par.sh: regenerated GDS is byte-identical to HEAD:layout/cve2_top.gds" \
-         "(sha256:$(sha "$COMMITTED_GDS"))" >&2
-    if [[ $EXPORT_GIVEN == 1 ]]; then
-      if ! export_bundle; then
-        if [[ -e "$EXPORT_DEST" || -L "$EXPORT_DEST" ]]; then
-          die "publishing the export to $EXPORT_DEST failed: the destination exists (nothing of this run was published there); remove it or choose another path" 1
-        fi
-        die "publishing the export to $EXPORT_DEST failed; nothing was left published, retry the run" 1
-      fi
-      echo "par.sh: export -> $EXPORT_DEST (routed DEF and netlist of $TOP with manifest.json)" >&2
-    fi
-    exit 0
+  if [[ -n "$STORED_GDS_SHA" ]]; then
+    actual="$(sha "$PR/$TOP.gds")"
+    [[ "$actual" == "$REFERENCE_SHA" ]] \
+      || die "regenerated GDS DIFFERS from stored layout (got sha256:$actual, committed sha256:$REFERENCE_SHA)" 1
+    echo "par.sh: regenerated GDS matches stored layout (sha256:$REFERENCE_SHA)" >&2
+  elif cmp -s "$PR/$TOP.gds" "$COMMITTED_GDS"; then
+    echo "par.sh: regenerated GDS is byte-identical to HEAD:layout/cve2_top.gds (sha256:$REFERENCE_SHA)" >&2
+  else
+    die "regenerated GDS DIFFERS from HEAD:layout/cve2_top.gds (got sha256:$(sha "$PR/$TOP.gds"), committed sha256:$REFERENCE_SHA)" 1
   fi
-  echo "par.sh: regenerated GDS DIFFERS from HEAD:layout/cve2_top.gds" \
-       "(got sha256:$(sha "$PR/$TOP.gds"), committed sha256:$(sha "$COMMITTED_GDS"))" >&2
-  exit 1
+  if [[ $EXPORT_GIVEN == 1 ]]; then
+    if ! export_bundle; then
+      if [[ -e "$EXPORT_DEST" || -L "$EXPORT_DEST" ]]; then
+        die "publishing the export to $EXPORT_DEST failed: the destination exists (nothing of this run was published there); remove it or choose another path" 1
+      fi
+      die "publishing the export to $EXPORT_DEST failed; nothing was left published, retry the run" 1
+    fi
+    echo "par.sh: export -> $EXPORT_DEST (routed DEF and netlist of $TOP with manifest.json)" >&2
+  fi
+  exit 0
 fi
 
 # ---- stage & validate record before publishing ------------------------------

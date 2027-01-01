@@ -20,13 +20,10 @@
 # or a checker's refusal, and which pins a driver needs, stay at each call
 # site.
 #
-# The input is captured once from one Git revision: the routed GDS at HEAD,
-# read as a blob. The working tree is never consulted, so an edited or
-# replaced layout cannot become the checked input, and the bytes hashed for
-# the record are the bytes the deck checks. Both GDS reads name the captured
-# revision rather than HEAD, so a checkout that advances mid-run cannot
-# supply a layout from a later commit than the routing record below is read
-# from (flow/core/par.sh captures its reference GDS the same way; issue #309).
+# Select the newest route at the captured commit. A stored route has its
+# own custody records beside par.json. Its logical GDS path can still hold
+# an older Git blob. Reproduction needs only the verified manifest digest,
+# while DRC and LVS fetch and hash the exact bytes they will check.
 #
 # The record must bind to the GDS the committed place-and-route record pins
 # in core_flow.gds.sha256, so a future re-route (a new par record and a new
@@ -63,10 +60,15 @@
 #       NUL; exit 2 unless a pin is named. The caller turns that into its own
 #       refusal and status. For P&R, --replay decodes JSON from the blob
 #       bytes and reports the cause of an unreadable input-netlist pin.
-#       DRC and LVS keep their quiet text-stream decoding.
+#       Replay alone accepts gds.sha256? for historical netlist-only
+#       records. DRC and LVS keep their quiet text-stream decoding.
+#   select_gds_reference [output]
+#       set PIN_PAR and STORED_GDS_SHA at INPUT_REV. For a stored layout
+#       with an output path, fetch into scratch via the caller's KLT array.
+#       An empty digest selects the existing Git-only path.
 #   capture_committed_gds [--with-netlist]
 #       resolve INPUT_REV from HEAD once (exit 2 when it cannot be), refuse
-#       unless that commit holds $GDS_PATH (exit 2), extract it to
+#       unless that commit identifies a layout, extract or fetch it to
 #       $SCRATCH/work/$TOP.gds as GDS_IN (exit 1 when unreadable or empty) and
 #       hash it as GDS_SHA; locate the newest committed
 #       flow/core/records/<date>/par.json at INPUT_REV as PIN_PAR (exit 2 when
@@ -88,7 +90,7 @@ committed_record_path() {  # <rev> <filename> -- bytewise-last committed flow/co
   # "newest" is bytewise and does not depend on the locale. Nothing found is
   # the caller's decision, not an error.
   local prefix=flow/core/records/ name="$2"
-  { git -C "$REPO" ls-tree -rz --name-only "$1" -- "$prefix" \
+  git -C "$REPO" ls-tree -rz --name-only "$1" -- "$prefix" \
     | (
       export LC_ALL=C
       best=""
@@ -98,7 +100,7 @@ committed_record_path() {  # <rev> <filename> -- bytewise-last committed flow/co
         [[ -z "$best" || "$path" > "$best" ]] && best="$path"
       done
       [[ -z "$best" ]] || printf '%s\n' "$best"
-    ); } || true
+    )
 }
 
 read_committed_pins() {
@@ -118,7 +120,13 @@ try:
     fields = []
     for pin in pins:
         section, key = pin.split("=", 1)[1].split(".", 1)
-        fields.append(os.fsencode(str(core[section][key])))
+        if mode == "replay" and (section, key) == ("gds", "sha256?"):
+            digest = core["gds"]["sha256"] if "gds" in core else ""
+            if "gds" in core and not digest:
+                raise ValueError("empty GDS pin")
+            fields.append(os.fsencode(digest))
+        else:
+            fields.append(os.fsencode(str(core[section][key])))
     if any(b"\0" in field for field in fields):
         raise ValueError("NUL in input netlist pin")
     sys.stdout.buffer.write(b"\0".join(fields) + b"\0")
@@ -136,6 +144,16 @@ except Exception as e:
   } <"$pin_file"
 }
 
+select_gds_reference() {
+  PIN_PAR="$(committed_record_path "$INPUT_REV" par.json)" || die "cannot select routing record at $INPUT_REV" 1
+  STORED_GDS_SHA=""
+  [[ -n "$PIN_PAR" ]] || return 0
+  local args=()
+  if (( $# )); then args=("$1" "${KLT[@]}"); fi
+  STORED_GDS_SHA="$(cd "$REPO" && python3 -I flow/core/artifacts.py gds "$INPUT_REV" "$PIN_PAR" "${args[@]}")" \
+    || die "cannot verify the layout for $PIN_PAR at $INPUT_REV" 1
+}
+
 capture_committed_gds() {  # [--with-netlist]
   [[ $# -eq 0 || ( $# -eq 1 && $1 == --with-netlist ) ]] \
     || die "usage: capture_committed_gds [--with-netlist]" 2
@@ -147,17 +165,19 @@ capture_committed_gds() {  # [--with-netlist]
 
   INPUT_REV="$(git -C "$REPO" rev-parse --verify 'HEAD^{commit}')" \
     || die "cannot resolve HEAD to select the committed GDS" 2
-  gds_ref="$INPUT_REV:$GDS_PATH"
-  git -C "$REPO" cat-file -e "$gds_ref" 2>/dev/null \
-    || die "no committed HEAD:$GDS_PATH to check (T1 item 2 has not landed)" 2
   W="$SCRATCH/work"; mkdir -p "$W"
   GDS_IN="$W/$TOP.gds"
-  git -C "$REPO" cat-file blob "$gds_ref" >"$GDS_IN" \
-    || die "cannot read $GDS_PATH at $INPUT_REV" 1
+  select_gds_reference "$GDS_IN"
+  if [[ -z "$STORED_GDS_SHA" ]]; then
+    gds_ref="$INPUT_REV:$GDS_PATH"
+    git -C "$REPO" cat-file -e "$gds_ref" 2>/dev/null \
+      || die "no committed HEAD:$GDS_PATH to check (T1 item 2 has not landed)" 2
+    git -C "$REPO" cat-file blob "$gds_ref" >"$GDS_IN" \
+      || die "cannot read $GDS_PATH at $INPUT_REV" 1
+  fi
   [[ -s "$GDS_IN" ]] || die "committed $GDS_PATH is empty" 1
   GDS_SHA="$(sha "$GDS_IN")"
 
-  PIN_PAR="$(committed_record_path "$INPUT_REV" par.json)"
   [[ -n "$PIN_PAR" ]] || die "no committed flow/core/records/<date>/par.json at HEAD: nothing pins the GDS this run would check" 2
   # One read of the record through the shared pin reader: the GDS pin, and
   # with --with-netlist the netlist pins from the same blob. With it every

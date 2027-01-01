@@ -133,6 +133,7 @@ STUB
 cat >"$BIN/stub-klt" <<'STUB'
 #!/usr/bin/env bash
 set -euo pipefail
+if [[ "${1:-}" == artifact ]]; then exec "$(dirname "$0")/stub-artifact" "$@"; fi
 if [[ "${1:-}" == "version" ]]; then
   echo "${STUB_KLT_VERSION:-klt 0.10.0}"
   exit 0
@@ -180,7 +181,7 @@ init_asap7_fixture
 FX="$W/repo"
 mkdir -p "$FX/flow/core/records/2026-11-20" "$FX/spec" "$FX/layout"
 cp "$REPO/flow/lib.sh" "$REPO/flow/record_lib.py" "$REPO/flow/merge_lib.py" "$FX/flow/"
-cp "$PAR" "$REPO/flow/core/record_publish.sh" "$REPO/flow/core/committed_gds.sh" "$FX/flow/core/"
+cp "$PAR" "$REPO/flow/core/record_publish.sh" "$REPO/flow/core/committed_gds.sh" "$REPO/flow/core/artifacts.py" "$FX/flow/core/"
 chmod +x "$FX/flow/core/par.sh"
 cat >"$FX/spec/pdk-bringup.md" <<EOF
 | Upstream repo | $SHA_UP |
@@ -905,5 +906,27 @@ CREATED_LIST="$(bash -c 'source "$1"; CREATED=(); record_install "$2" "$3" || ex
   "$REPO/flow/core/record_publish.sh" "$OWN/stage/a.json" "$OWN/rec/a.json")"
 eq "a successful install lists only the final pathname for rollback" "$OWN/rec/a.json" "$CREATED_LIST"
 eq "a successful install leaves no private name behind" "a.json" "$(ls -A "$OWN/rec")"
+
+# A newer route keeps the old Git GDS. Its committed manifest alone
+# supplies the reference even with both files dirty and no store available.
+stored_route "$netlist_path" "$netlist_sha"
+unset KLT_ARTIFACT_BROKER
+STORED_EXP="$W/exp-stored"
+expect_run "$W/stored.err" 0 "offline stored digest match permits export" \
+  STUB_GDS_CONTENT=stored-gds-v2 STUB_RESPONSE_JSON="$VALID_RESP" run_par --check --export "$STORED_EXP"
+eq "stored export binds the new digest" "$GDS_SHA" "$(j 'd["gds"]["sha256"]' "$STORED_EXP/manifest.json")"
+eq "stored export binds the captured revision" "$(git -C "$FX" rev-parse HEAD)" \
+  "$(j 'd["input_rev"]' "$STORED_EXP/manifest.json")"
+expect_export_fail "$EXP3" "$W/stored-diff.err" "one changed stored byte" \
+  "stored digest mismatch refuses export" "mismatch names the stored reference" "DIFFERS from stored" \
+  STUB_GDS_CONTENT=stored-gds-v3 "STUB_RESPONSE_JSON=$VALID_RESP"
+expect_export_fail "$EXP3" "$W/stored-stale.err" "old Git layout" \
+  "matching only the old blob fails" STUB_GDS_CONTENT=router-gds-v5 "STUB_RESPONSE_JSON=$VALID_RESP"
+ok_if "stored --check makes no artifact calls" test ! -e "$BIN/artifact.calls"
+printf changed >"$FX/$netlist_path"
+fx_commit "move stored route input" "$netlist_path"
+expect_export_fail "$EXP3" "$W/stored-moved.err" "moved stored netlist" \
+  "stored route retains the netlist gate" "refusal names pin" "input pin mismatch" \
+  STUB_GDS_CONTENT=stored-gds-v2 "STUB_RESPONSE_JSON=$VALID_RESP"
 
 test_summary flow/core/par_test.sh

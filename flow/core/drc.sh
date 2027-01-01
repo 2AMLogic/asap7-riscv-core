@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Core DRC flow (T1 item 3): runs `klt drc --engine klayout` on the
-# committed routed GDS (HEAD:layout/cve2_top.gds, read from Git, never from
+# routed GDS (from Git or the artifact store at the committed pin, never from
 # the working tree) against the pinned ASAP7 deck (decision 0022: the
 # 0.10.0 packaged asap7.drc, sha256 82a03bff...dddd9f, 272 rule
 # categories; spec/core.md "DRC / LVS acceptance"), and writes a dated
@@ -73,7 +73,7 @@ klt_cmd "$PIN_KLT"
 setup_scratch coredrc
 
 # ---- input: the committed routed GDS, byte-bound and pinned --------------
-# The GDS blob at the resolved commit, never the working tree, bound to the
+# The layout selected at the resolved commit, never the working tree, bound to the
 # GDS the newest committed par.json pins (flow/core/committed_gds.sh, which
 # also states why both reads name the captured commit).
 capture_committed_gds
@@ -109,15 +109,19 @@ if ! python3 -I "$REPO/flow/record_lib.py" usable "$SCRATCH/drc.out"; then
 fi
 
 # ---- validate the report --------------------------------------------------
-# The report must name the pinned deck and a known status before anything
+# The report must name the checked layout, pinned deck and a known status before anything
 # is recorded; a report from any other deck is not the acceptance check.
-if ! DRC_ERR="$(python3 -I - "$SCRATCH/drc.out" "$PIN_DECK" <<'PY'
+if ! DRC_ERR="$(python3 -I - "$SCRATCH/drc.out" "$PIN_DECK" "$GDS_SHA" <<'PY'
 import json, sys
 d = json.load(open(sys.argv[1], encoding="utf-8"))
 want_deck = sys.argv[2]
 deck = d.get("provenance", {}).get("deck", {}).get("content_hash")
 if deck != want_deck:
     print(f"provenance.deck.content_hash is {deck!r}, expected the pin {want_deck!r}")
+    sys.exit(1)
+layout = d.get("provenance", {}).get("input", {}).get("content_hash")
+if layout != "sha256:" + sys.argv[3]:
+    print(f"provenance.input.content_hash is {layout!r}, expected the checked GDS sha256:{sys.argv[3]}")
     sys.exit(1)
 if d.get("status") not in ("clean", "violations"):
     print(f"status is {d.get('status')!r}, expected 'clean' or 'violations'")
@@ -157,8 +161,8 @@ KLT_V="$("${KLT[@]}" version 2>&1 | head -1 || true)"
 {
   provenance_rows flow/core/drc.sh "$KLT_V"
   echo "pinned_drc_deck: $PIN_DECK  ($EXPECT_CATEGORIES categories, decision 0022)"
-  echo "gds:          layout/cve2_top.gds  sha256:$GDS_SHA  (blob at HEAD ${INPUT_REV:0:12})"
-  echo "input_pin:    $PIN_PAR  (core_flow.gds.sha256 equals the checked blob)"
+  echo "gds:          layout/cve2_top.gds  sha256:$GDS_SHA  (reference at HEAD ${INPUT_REV:0:12})"
+  echo "input_pin:    $PIN_PAR  (core_flow.gds.sha256 equals the checked GDS)"
 } >"$STAGE/tool-versions.txt"
 
 record_leak_guard "$STAGE"
