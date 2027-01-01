@@ -14,6 +14,9 @@
 #   check_version <key> <got>  refuse an installed tool whose version is not the
 #                              pinned one; <got> matches the pin exactly or as a
 #                              more specific revision of it (5.050 -> 5.050.1)
+#   check_iverilog_version     probe Icarus and check its pin
+#   check_python_version       probe python3 and check its pin
+#   check_verilator_version    probe Verilator and check its pin
 #   setup_venv <venv> <requirements>
 #                              create the venv if needed and install requirements
 #                              when their SHA-256 differs from the last install
@@ -84,6 +87,21 @@ check_version() {  # key installed-version
     "$want"|"$want".*) ;;
     *) die "$1 version mismatch: installed $2, pinned $want (verification/tool-versions.txt)" ;;
   esac
+}
+
+check_iverilog_version() {
+  check_version iverilog \
+    "$(iverilog -V 2>/dev/null | sed -n '1s/.*version \([0-9][0-9.]*\).*/\1/p')"
+}
+
+check_python_version() {
+  check_version python \
+    "$(python3 -c 'import platform; print(platform.python_version())')"
+}
+
+check_verilator_version() {
+  check_version verilator \
+    "$(verilator --version | sed -n '1s/^Verilator \([0-9][0-9.]*\).*/\1/p')"
 }
 
 setup_venv() {  # venv requirements

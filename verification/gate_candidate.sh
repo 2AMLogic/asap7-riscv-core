@@ -24,10 +24,8 @@ elif [ $# -ne 1 ]; then
   die "$usage"
 fi
 
-check_version verilator \
-  "$(verilator --version | sed -n '1s/^Verilator \([0-9][0-9.]*\).*/\1/p')"
-check_version python \
-  "$(python3 -c 'import platform; print(platform.python_version())')"
+check_verilator_version
+check_python_version
 VENV="$HERE/.venv"
 setup_venv "$VENV" "$HERE/requirements.txt"
 "$HERE/core/setup.sh"

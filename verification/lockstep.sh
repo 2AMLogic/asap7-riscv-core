@@ -42,10 +42,8 @@ for arg in "$@"; do
   esac
 done
 
-check_version iverilog \
-  "$(iverilog -V 2>/dev/null | sed -n '1s/.*version \([0-9][0-9.]*\).*/\1/p')"
-check_version python \
-  "$(python3 -c 'import platform; print(platform.python_version())')"
+check_iverilog_version
+check_python_version
 
 # --rtl: lockstep.py builds only the converted RTL and tb_core.v, so its cold
 # start skips the ASAP7 cell models (#200).
