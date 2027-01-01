@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "manifest": "flow/core/records/2027-01-01/artifacts.json",
+  "status": "ok",
+  "entry_count": 1,
+  "failed_count": 0,
+  "entries": [
+    {
+      "sha256": "ba06a504e9f0a27733cc9d3a32236e9d89cc1a8a056b79f1a70bbba60de2b6ee",
+      "name": "layout/cve2_top.gds",
+      "size": 65262274,
+      "status": "ok"
+    }
+  ]
+}
