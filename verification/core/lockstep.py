@@ -35,7 +35,6 @@ longer program's identity, negative-control outcome; host paths scrubbed to
 <scratch>/<repo>) and exits non-zero on any failure.
 """
 
-import hashlib
 import json
 import subprocess
 import sys
@@ -50,15 +49,11 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))  # lockstep.sh runs this with -I, which drops the script dir
 
 import spike_trace as st  # noqa: E402
-from archtest_common import BUILD, REPO, TOP, hex_image, paths  # noqa: E402
+from archtest_common import BUILD, REPO, TOP, hex_image, paths, sha256  # noqa: E402
 from fv import scrub  # noqa: E402
 from spike_trace import disasm  # noqa: E402
 
 LONG_NAME = "lockstep-prog"
-
-
-def sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def convert_rvfi(p, out: Path) -> Path:

@@ -7,6 +7,7 @@ program only, built into the run directory. Needs verification/core/setup.sh
 to have run.
 """
 
+import hashlib
 import json
 import subprocess
 import sys
@@ -34,6 +35,13 @@ LOAD_WORD = 0x80 // 4
 
 def paths():
     return dict(l.split("=", 1) for l in (BUILD / "paths.env").read_text().split())
+
+
+def sha256(path: Path) -> str:
+    """A file's SHA-256 as lowercase hex, as the gate record (runner.py) and
+    the lockstep record (lockstep.py) name their inputs. The path has no
+    default: gate_candidate.py replaces NETLIST before runner imports it."""
+    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def convert(p, out: Path) -> Path:
