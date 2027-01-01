@@ -5,9 +5,15 @@ triage role. Newest first.
 
 ## Archives
 
+- [2026-11](work_log/WORK_LOG_2026-11.md)
 - [2026-10](work_log/WORK_LOG_2026-10.md)
 
 ## Entries
+
+### 2026-12-31
+
+- **PR #480**: Module equivalence with a stated register map: blockers identified (#478)
+- **Issue #478** (closed): Settle the three inconclusive module equivalence checks with a stated register map (klt equiv, klayout-tools#12169)
 
 ### 2026-12-30
 
@@ -443,8 +449,4 @@ triage role. Newest first.
 - **Issue #27** (closed): T1 item 9 (testbenches shipped): core-level RV32IMC test suite with cold-start invocation and --attest 9 inventory
 - **PR #45**: feat(flow): synthesize unmodified CVE2 RV32IMC and attest design sources
 - **Issue #25** (closed): T1 item 1 (design sources): fetch the pinned CVE2 RTL and synthesize cve2_top to a committed ASAP7 gate-level netlist
-
-### 2026-11-01
-
-- **PR #43**: Bump Repo Skills 0.24.7 -> 0.25.1
 
