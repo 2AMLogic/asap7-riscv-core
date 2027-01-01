@@ -27,6 +27,12 @@ source "$SELF_REPO/flow/core/test_result.sh"
 
 SCRATCH="$(mktemp -d "${TMPDIR:-/tmp}/asap7-buildtest.XXXXXX")" || exit 1
 trap 'rm -rf "$SCRATCH"' EXIT
+# Every path below is spelled with its symlinks resolved. archtest_common.py
+# finds the shared tests directory from its own resolved location, so under a
+# symlinked TMPDIR an unresolved SCRATCH would name that directory differently
+# from prepare() and from the invocations the stubs log.
+resolved="$(cd "$SCRATCH" && pwd -P)" || exit 1
+SCRATCH="$resolved"
 
 CORE_SRC="$SELF_REPO/verification/core"
 TREE="$SCRATCH/tree"
