@@ -129,7 +129,7 @@
         "role": "testbench",
         "path": "verification/lib.sh",
         "passed": true,
-        "content_hash": "sha256:85d76983d30f3de3f94f0c4523368a6e55ae235ae74597e6969e80477d5103ce"
+        "content_hash": "sha256:5b3266f1f1cebc1375f2feb673ce394ff374345cd20ffab7e5ee589e295d9125"
       },
       {
         "check": "present",
@@ -143,7 +143,7 @@
         "role": "testbench",
         "path": "verification/run.sh",
         "passed": true,
-        "content_hash": "sha256:a4fbfbb147a83ebcf938e43a31c2172ce10a64000d466b73e44ee03e2b293b24"
+        "content_hash": "sha256:58268de9ada399710b6a320e7cea2bf08569a474b74c954badec95703f6b87c8"
       },
       {
         "check": "present",

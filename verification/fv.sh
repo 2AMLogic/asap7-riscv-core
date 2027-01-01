@@ -30,8 +30,7 @@ done
 KLT_VER="$(pin klayout_tools)"
 PY_VER="$(pin python)"
 COCOTB="$(sed -n 's/^\(cocotb==[^ ]*\).*/\1/p' "$HERE/requirements.txt")"; [ -n "$COCOTB" ] || die "no cocotb pin"
-check_version iverilog \
-  "$(iverilog -V 2>/dev/null | sed -n '1s/.*version \([0-9][0-9.]*\).*/\1/p')"
+check_iverilog_version
 command -v uvx >/dev/null || die "uvx not found on PATH"
 
 OUT="${OUT:-$HERE/runs/fv-$(date -u +%Y%m%dT%H%M%SZ)-$$}"
