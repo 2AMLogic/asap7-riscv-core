@@ -181,8 +181,11 @@ print(f"order={'yes' if [s.name for s in models] == [f'asap7sc7p5t_{g}.v' for g 
 run = Path(scratch) / "run"
 run.mkdir()
 runner.write_record(run, False, ["I-add-01"], 0, [], srcs)
-files = json.loads((run / "record.json").read_text())["cell_models"]
+record = json.loads((run / "record.json").read_text())
+files = record["cell_models"]
 print(f"files={' '.join(sorted(files['files']))}")
+print(f"digests={' '.join(files['files'][s.name] for s in models)}")
+print(f"netlist={record['netlist']['sha256']}")
 print(f"commit={files['asap7sc7p5t_28_commit']}")
 PYEOF
 eq "gate_sources finds every prepared model present" "$NGROUPS" "$(sed -n 's/^present=//p' "$SCRATCH/consumers")"
@@ -190,6 +193,12 @@ eq "gate_sources lists them in pin order, then the netlist" "yes" "$(sed -n 's/^
 eq "write_record hashes every prepared model" \
   "$(for g in $CELL_GROUPS; do printf 'asap7sc7p5t_%s.v\n' "$g"; done | LC_ALL=C sort | paste -sd' ' -)" \
   "$(sed -n 's/^files=//p' "$SCRATCH/consumers")"
+eq "each recorded model digest is that model's pinned sha256, in pin order" \
+  "$(for g in $CELL_GROUPS; do pinv "asap7_cells_${g}_sha256"; done | paste -sd' ' -)" \
+  "$(sed -n 's/^digests=//p' "$SCRATCH/consumers")"
+eq "the recorded netlist digest is the netlist's sha256" \
+  "$(sha256sum "$R/flow/core/records/2026-11-14/netlist.v" | cut -d' ' -f1)" \
+  "$(sed -n 's/^netlist=//p' "$SCRATCH/consumers")"
 eq "the record cites the pinned cell commit" "$CELLS_COMMIT" "$(sed -n 's/^commit=//p' "$SCRATCH/consumers")"
 
 echo

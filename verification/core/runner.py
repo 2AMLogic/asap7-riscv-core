@@ -14,7 +14,6 @@ signatures and excluded.json. Also writes <run-dir>/record.json (program count,
 failures, tool versions, netlist and model hashes).
 """
 
-import hashlib
 import json
 import subprocess
 import sys
@@ -28,11 +27,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))  # fv.sh runs this with -I, which drops the script dir
 
 from archtest_common import (GATE_BUILD_ARGS, NETLIST, REPO, gate_sources, paths,  # noqa: E402
-                             prepare)
-
-
-def sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+                             prepare, sha256)
 
 
 def write_record(run_dir, negative, names, failed, failures, srcs):
