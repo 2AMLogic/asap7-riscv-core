@@ -12,12 +12,69 @@ FinFET node for research and teaching; no fab manufactures it. This block is
 this repo is a tool result against a predictive model — there is no silicon,
 no shuttle and no measurement at the end of the ladder.
 
-**Status: core re-routed on ASAP7 at the `klt` 0.10.0 pin; DRC is not clean (13,819 markers, none waived, one family disclosed); LVS and STA pending on this layout** (see [`spec/core.md`](spec/core.md) and the append-only records under `flow/core/records/`). The core is placed and routed. The current layout is the re-route at `klt` 0.10.0 ([decision 0022](spec/decisions/0022-pin-klt-0-10-0-and-ratify-asap7-drc-deck.md)): [`cve2_top.gds`](https://github.com/2AMLogic/asap7-riscv-core/releases/download/core-layout-2027-01-01/cve2_top.gds) (top cell `cve2_rv32imc_wrapper`, the RV32IMC wrapper around unmodified CVE2, sha256 `ba06a504…0de2b6ee`, 65 MB) was produced by `flow/core/par.sh` from the committed gate-level netlist (`flow/core/records/2026-11-20/netlist.v`), OpenROAD `26Q3-1510-g6cb3f2b704`, seed 1, in one Spot run that has not been replayed (`flow/core/records/2027-01-01/par.json`, `status: ok`, `power.pdn: true`). The GDS is over the repo's 5 MB limit, so it lives in the artifact store, pinned by [`flow/core/records/2027-01-01/artifacts.json`](flow/core/records/2027-01-01/artifacts.json), and is published as the release asset linked above; `layout/cve2_top.gds` in Git is still the November `klt` 0.9.0 layout, kept as the historical reference ([layout notes](layout/README.md)). T1 item 2 is graded met on the new layout, on the strength of that one recorded run. Its DRC record, `flow/core/records/2027-01-01-drc/`, written by `flow/core/drc.sh` against the decision 0022 deck (`sha256:82a03bff…dddd9f`, 272 categories), reports `violations`: **13,819 markers in 8 rule ids, every one attributed by measurement in [`flow/core/analysis/2027-01-01-drc.md`](flow/core/analysis/2027-01-01-drc.md)**. The PDN-stack, M3-fill and `M4.W.3` families of the November record are gone (15,494 markers to 0). What remains: 7,075 `SDT.ACTIVE.AUX.2` markers, the pinned cell library's own shipped geometry inside `BUFx2`/`BUFx4`/`BUFx4f`/`OAI22xp33` instances, **disclosed, not waived**, by [decision 0025](spec/decisions/0025-sdt-active-aux-2-disclosure-on-the-re-routed-core.md) per the klayout-tools #4530 ruling; 4,079 `V1.M1.EN.1` and 2,645 M1 tip markers (`M1.S.2`–`M1.S.5`) at router V1 landings on library pins; and 20 `M4.AUX.1/2` markers at three stacked V3/V4 landings (klayout-tools #12571, open). **None of those 6,744 metal markers is waived**, and the three November waivers under [`layout/waivers/`](layout/waivers/) are superseded. Upstream fixes for the V1 landing families were merged after the 0.10.0 tag, so a clean report needs a later pin and another re-route. **T1 item 3 stays `unmet`.** The November layout's DRC record, [`flow/core/records/2026-11-24/drc.json`](flow/core/records/2026-11-24/drc.json) (20,540 markers in 11 rule ids against the 0.9.0 deck of [decision 0012](spec/decisions/0012-pin-klt-0-9-0-and-ratify-asap7-drc-deck.md)), is kept with its [analysis](flow/core/analysis/2026-11-24-drc.md); its 2,293 `SDT.ACTIVE.AUX.2` markers are disclosed by [decision 0021](spec/decisions/0021-sdt-active-aux-2-shipped-cell-disclosure.md). The counter smoke flow carried the same families at placeholder scale at 0.9.0 (`flow/smoke/records/2026-11-21/`, 44 markers; [analysis](flow/smoke/analysis/2026-11-21-drc.md), [2026-11-23 upstream recheck](flow/smoke/analysis/2026-11-23-upstream-disposition-recheck.md)); replayed at the 0.10.0 pin it reports 8 (`flow/smoke/records/2026-12-06/`, `par.json` `ok`, `lvs.json` `match`; [replay](flow/smoke/analysis/2026-12-06-klt-0-10-0-replay.md)). The `riscv-arch-test` suite runs against the `2026-11-14` netlist zero-delay with 72 of 72 tests passing and one test excluded by [decision 0011](spec/decisions/0011-c-cebreak-01-mtvec-not-writable.md) (`verification/records/2026-11-15/`; `verification/records/2026-11-06/` is the retained record of the same suite against the superseded `2026-11-03` netlist). The DRC deck does not claim full DRM coverage: 62 rules are unmodeled, PAD is not named, and the `FIN.GRID`/`GATE.GRID` checks are opt-in; LVS `match` is conditional on the declared `finfet_bulk` tie (`device.finfet_bulk_tied`).
+**The core is routed on ASAP7. DRC still fails, and LVS and STA on the current layout are pending.**
+The current layout is the
+[2027-01-01 re-route](layout/README.md#the-current-layout-the-2027-01-01-re-route)
+of `cve2_rv32imc_wrapper`, the RV32IMC wrapper around unmodified CVE2:
+[`cve2_top.gds`](https://github.com/2AMLogic/asap7-riscv-core/releases/download/core-layout-2027-01-01/cve2_top.gds)
+(65 MB, sha256 `ba06a504…0de2b6ee`). One run of `flow/core/par.sh` on the
+[committed netlist](flow/core/records/2026-11-20/netlist.v) produced it with
+`klt` 0.10.0, OpenROAD `26Q3-1510-g6cb3f2b704` and seed 1. **That run has not
+been replayed**, so reproducibility is not claimed.
+[The route](flow/core/records/2027-01-01/par.json) meets T1 item 2. The GDS is
+over the 5 MB limit for Git, so its
+[manifest](flow/core/records/2027-01-01/artifacts.json) pins it in the artifact
+store. `layout/cve2_top.gds` in Git is the earlier November layout.
 
-The operator ratified the historical klt 0.9.0 pin and its deck follow-ups in
+The [DRC run on this layout](flow/core/analysis/2027-01-01-drc.md) found
+**13,819 markers in 8 rules** under the
+[0.10.0 deck](spec/decisions/0022-pin-klt-0-10-0-and-ratify-asap7-drc-deck.md)
+(`sha256:82a03bff…dddd9f`, 272 categories, standalone KLayout 0.30.12):
+
+- 7,075 `SDT.ACTIVE.AUX.2` markers in shipped `BUFx2`, `BUFx4`, `BUFx4f` and
+  `OAI22xp33` cells, disclosed under
+  [decision 0025](spec/decisions/0025-sdt-active-aux-2-disclosure-on-the-re-routed-core.md).
+- 4,079 `V1.M1.EN.1` and 2,645 `M1.S.2`–`M1.S.5` markers at router V1 landings
+  on library pins.
+- 20 `M4.AUX.1` and `M4.AUX.2` markers at three stacked V3/V4 landings.
+
+None is waived. **T1 item 3 stays unmet** until the final core GDS has zero
+violations.
+
+The [November layout](layout/README.md#reproduce-the-november-core-layout) used
+`klt` 0.9.0, and two runs produced identical GDS files. Its
+[DRC report](flow/core/records/2026-11-24/drc.json) found 20,540 markers in 11
+rules under the
+[0.9.0 deck](spec/decisions/0012-pin-klt-0-9-0-and-ratify-asap7-drc-deck.md)
+(`sha256:14f146f0…e0f12d13`, 267 categories, reported KLayout 0.30.14).
+The [analysis](flow/core/analysis/2026-11-24-drc.md) attributes 18,247 to
+router and power-grid geometry covered by the [November waivers](layout/waivers/).
+The remaining 2,293 are `SDT.ACTIVE.AUX.2` markers in shipped `BUFx4`, `BUFx2`
+and `OAI22xp33` cells, disclosed under
+[decision 0021](spec/decisions/0021-sdt-active-aux-2-shipped-cell-disclosure.md).
+The re-route supersedes those waivers.
+
+**The flow now pins `klayout-tools==0.10.18`.** The
+[January counter replay](flow/smoke/analysis/2027-01-02-klt-0-10-18-replay.md)
+still reports 14 DRC markers on standalone KLayout 0.30.12, the same as
+[December 25](flow/smoke/analysis/2026-12-25-liberty-template-union-drc.md).
+LVS and supply pairing both match with the declared `finfet_bulk` ties
+(`device.finfet_bulk_tied`). The 272-category DRC deck leaves 62 rules
+unmodeled. PAD remains unchecked, and `FIN.GRID` and `GATE.GRID` are opt-in.
+No core route has used this pin yet. #494 owns the routing request changes and
+#495 the next core run.
+
+The operator ratified the historical 0.9.0 pin and deck follow-ups in
 [decision 0023](spec/decisions/0023-ratify-klt-0-9-0-and-asap7-deck-follow-ups.md).
-[Decision 0022](spec/decisions/0022-pin-klt-0-10-0-and-ratify-asap7-drc-deck.md)
-sets the current 0.10.0 pin and remains proposed.
+[Decision 0026](spec/decisions/0026-pin-klt-0-10-18-and-asap7-drc-deck.md)
+supersedes the 0.10.0 pin in
+[decision 0022](spec/decisions/0022-pin-klt-0-10-0-and-ratify-asap7-drc-deck.md).
+Both proposals await ratification.
+
+The zero-delay `riscv-arch-test` run on the `2026-11-14` netlist passed
+[72 of 72 tests](verification/records/2026-11-15/) with one exclusion under
+[decision 0011](spec/decisions/0011-c-cebreak-01-mtvec-not-writable.md).
+The [November 6 record](verification/records/2026-11-06/) covers the earlier netlist.
 
 **Built agent-native.** Every specification, decision record, testbench, and
 line of documentation here is produced by AI agents working from a ratified
@@ -104,7 +161,7 @@ commits in [`spec/pdk-bringup.md`](spec/pdk-bringup.md) section 1; and
 |---|---|---|
 | Harness lint + cocotb test (placeholder DUT, no claim about the core) | `verification/run.sh` | pinned iverilog, Verilator, Python |
 | Harness negative control (passes only if the broken assertion fails) | `verification/run.sh --negative-control` | same |
-| `flow/smoke/records/2026-12-06/*.json` (ASAP7 smoke flow of record at the pinned `klt` 0.10.0, `par.json` `ok`, `lvs.json` `match`; its 8 DRC markers are attributed in `flow/smoke/analysis/2026-12-06-klt-0-10-0-replay.md`, not clean) | `RECORD_DATE=<new date> flow/smoke/run.sh <asap7-checkout>` | ASAP7 checkout at the `spec/pdk-bringup.md` pins; network for `uvx`; refuses to write into the existing dated directory |
+| [Counter smoke records](flow/smoke/records/2027-01-02/) at `klt` 0.10.18 (P&R `ok`, LVS `match`, [14 DRC markers](flow/smoke/analysis/2027-01-02-klt-0-10-18-replay.md)) | `RECORD_DATE=<new date> flow/smoke/run.sh <asap7-checkout>` | Pinned ASAP7 checkout, Yosys, OpenROAD, standalone KLayout and network for `uvx`. Use a fresh date. |
 | `manifests/asap7-riscv-core.signoff.json` (tier verdict of record) | `flow/core/signoff.sh` from the committed revision ([compare or regenerate](manifests/README.md#regenerate-the-record)) | network for `uvx`, broker access for [stored outputs](layout/README.md#store-a-new-core-output) |
 | `evidence/item10.json` (repo-hygiene attestation) | `uvx --python 3.12 --from "klayout-tools==0.8.0" klt signoff --attest 10 --inventory attest/item10.json -o evidence/item10.json` | pinned iverilog and Verilator (the harness checks run) |
 

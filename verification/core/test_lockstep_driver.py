@@ -34,6 +34,11 @@ digits off each objdump -d row, so a mnemonic made only of hex digits (`add`)
 survives beside 32-bit and compressed rows, and the file, section and symbol
 headers make no entries.
 
+It pins issue #481: the digest the gate record and the lockstep record name
+their input files by is one definition in archtest_common that both drivers
+import, the SHA-256 of the file's bytes in lowercase hex, and a missing file
+raises instead of yielding a digest.
+
 Exit status: 0 every case passed; 1 a case failed.
 """
 
@@ -52,7 +57,7 @@ from xml.etree import ElementTree as ET
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-from archtest_common import MEM_WORDS  # noqa: E402
+from archtest_common import MEM_WORDS, sha256  # noqa: E402
 from lockstep_compare import Lockstep  # noqa: E402
 from selftest_result import check, summary  # noqa: E402
 
@@ -436,6 +441,24 @@ check(got == MIXED_TEXT,
       f"{ {f'{pc:#x}': t for pc, t in got.items()} })")
 check(mixed_cmds == [[f"{Path(GCC).parent}/riscv-none-elf-objdump", "-d", "prog.elf"]],
       f"the real disasm() ran objdump -d once for the ELF, from beside paths.env's GCC ({mixed_cmds})")
+
+print()
+print("# 6. the file digest: one copy in archtest_common for the gate and lockstep records (#481)")
+import runner as gate_runner  # noqa: E402  (runner.py; its cocotb import is stood in above)
+
+check(lockstep.sha256 is gate_runner.sha256 is sha256,
+      "lockstep.sha256 and runner.sha256 are archtest_common's, not second copies")
+with tempfile.TemporaryDirectory(prefix="asap7-digest.") as scratch:
+    known, missing = Path(scratch) / "abc", Path(scratch) / "missing"
+    known.write_bytes(b"abc")
+    got = sha256(known)
+    check(got == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+          f"a file's digest is the SHA-256 of its bytes in lowercase hex (got {got})")
+    try:
+        got = sha256(missing)
+    except FileNotFoundError:
+        got = None
+    check(got is None, f"a missing file raises FileNotFoundError, not a digest (got {got!r})")
 
 print()
 sys.exit(summary("test_lockstep_driver"))

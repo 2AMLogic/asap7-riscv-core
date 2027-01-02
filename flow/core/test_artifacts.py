@@ -19,8 +19,8 @@ GDS = "layout/cve2_top.gds"
 PAR = "flow/core/records/2027-01-01"
 DRC = "flow/core/records/2027-01-02"
 BLOCK = "manifests/asap7-riscv-core.json"
-DECK = "sha256:82a03bffe81e6335038cf687333983dde090d4c262f72bc64d4dde7345dddd9f"
-CLIENT = os.environ.get("KLT_CMD", "uvx --quiet --from klayout-tools==0.10.0 klt").split()
+DECK = "sha256:8f7edc4d0b4926d1234bd3d39d54a37a9fddd58779f620707a187453b8b6095d"
+CLIENT = os.environ.get("KLT_CMD", "uvx --quiet --from klayout-tools==0.10.18 klt").split()
 
 
 class Broker(BaseHTTPRequestHandler):
@@ -115,13 +115,13 @@ class Signoff(unittest.TestCase):
         entry = {"kind": "evidence", "name": name, "sha256": sha, "size": len(data),
                  "uri": f"artifact:evidence/test__core/{sha[:2]}/{sha}",
                  "producer": {"loom.repo": "test/core", "tool": "klt",
-                              "commit": "a"*40, "version": "0.10.0"},
+                              "commit": "a"*40, "version": "0.10.18"},
                  "media_type": "application/json" if name.endswith(".json") else "application/octet-stream"}
         manifest = directory + "/artifacts.json"
         write(cls.repo / manifest, {"schema_version": 1, "entries": [entry]})
         write(cls.repo / directory / "artifact-summary.json", {
             "revision": "a"*40, "sha256": sha, "command": "fixture", "checks": "fixture",
-            "tools": {"klt": "0.10.0"}, "pdk": {"asap7": "b"*40}})
+            "tools": {"klt": "0.10.18"}, "pdk": {"asap7": "b"*40}})
         receipt = subprocess.check_output([*CLIENT, "artifact", "verify", manifest, "--format", "json"],
                                           cwd=cls.repo, env=cls.env)
         (cls.repo / directory / "artifact-verify.json").write_bytes(receipt)

@@ -66,7 +66,7 @@
         "role": "testbench",
         "path": "verification/core/archtest_common.py",
         "passed": true,
-        "content_hash": "sha256:461fad8cc2c5c59ac60fa939ea03f023d8859220b1ca2bb047230a92b579e823"
+        "content_hash": "sha256:baf1d2b774220b04eed0d8d272d595b7bfc8b960d7e6b072bd33086057e4691e"
       },
       {
         "check": "present",
@@ -101,7 +101,7 @@
         "role": "testbench",
         "path": "verification/core/runner.py",
         "passed": true,
-        "content_hash": "sha256:9413d873dc7e136418cd6c8357c2a026a324770b0cc2fb4cdd102f43c778471e"
+        "content_hash": "sha256:41d75a917a894920c5894c32b41ab7b6e8be6a599ffe9b1c8a2b07b0ae4e4799"
       },
       {
         "check": "present",

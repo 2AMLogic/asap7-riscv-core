@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Core DRC flow (T1 item 3): runs `klt drc --engine klayout` on the
 # routed GDS (from Git or the artifact store at the committed pin, never from
-# the working tree) against the pinned ASAP7 deck (decision 0022: the
-# 0.10.0 packaged asap7.drc, sha256 82a03bff...dddd9f, 272 rule
+# the working tree) against the pinned ASAP7 deck (decision 0026: the
+# 0.10.18 packaged asap7.drc, sha256 8f7edc4d...b6095d, 272 rule
 # categories; spec/core.md "DRC / LVS acceptance"), and writes a dated
 # record under flow/core/records/<date>/.
 #
@@ -81,7 +81,7 @@ fi
 [[ -n "$DECK_FILE" && -f "$DECK_FILE" ]] || die "cannot locate the pinned asap7.drc: set KLT_DECK_FILE" 1
 DECK_SHA="$(sha "$DECK_FILE")"
 [[ "sha256:$DECK_SHA" == "$PIN_DECK" ]] \
-  || die "asap7.drc at $DECK_FILE is sha256:$DECK_SHA, not the pin $PIN_DECK (decision 0022)" 1
+  || die "asap7.drc at $DECK_FILE is sha256:$DECK_SHA, not the pin $PIN_DECK (decision 0026)" 1
 mkdir -p "$SCRATCH/deck"; cp "$DECK_FILE" "$SCRATCH/deck/asap7.drc"
 
 # ---- run the pinned klt ---------------------------------------------------
@@ -119,7 +119,7 @@ src, gds_sha, pin_par, input_rev = sys.argv[1:5]
 d = json.load(open(src, encoding="utf-8"))
 d["core_flow"] = {
     "note": "klt drc of the committed routed GDS on the pinned ASAP7 deck "
-            "(decision 0022). ASAP7 is a predictive PDK.",
+            "(decision 0026). ASAP7 is a predictive PDK.",
     "predicted": True,
     "input_gds": {"path": "layout/cve2_top.gds", "sha256": gds_sha,
                   "top_cell": "cve2_rv32imc_wrapper"},
@@ -137,7 +137,7 @@ PY
 KLT_V="$("${KLT[@]}" version 2>&1 | head -1 || true)"
 {
   provenance_rows flow/core/drc.sh "$KLT_V"
-  echo "pinned_drc_deck: $PIN_DECK  ($EXPECT_CATEGORIES categories, decision 0022)"
+  echo "pinned_drc_deck: $PIN_DECK  ($EXPECT_CATEGORIES categories, decision 0026)"
   echo "gds:          layout/cve2_top.gds  sha256:$GDS_SHA  (reference at HEAD ${INPUT_REV:0:12})"
   echo "input_pin:    $PIN_PAR  (core_flow.gds.sha256 equals the checked GDS)"
 } >"$STAGE/tool-versions.txt"
