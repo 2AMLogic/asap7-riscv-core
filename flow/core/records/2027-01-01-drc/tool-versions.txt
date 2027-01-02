@@ -1,0 +1,11 @@
+# Tool and input versions for flow/core/drc.sh (predictive PDK; nothing here is fabricated)
+klt:          klt 0.10.0  (klayout-tools==0.10.0)
+yosys:        Yosys 0.67+post (git sha1 b8e7da6f40ae8f552c116bf6c359b07c6533e159, Release, GNU /usr/bin/c++ 13.3.0)
+python:       Python 3.12.3
+uv:           uvx 0.13.9 (x86_64-unknown-linux-gnu)
+py7zr:        1.1.5
+asap7:        d24f8b857ff74cf5b21ab18a7e1b11a3954c449b
+asap7sc7p5t_28: f970bd3c3292b79ae4d022a3ec80533534614066
+pinned_drc_deck: sha256:82a03bffe81e6335038cf687333983dde090d4c262f72bc64d4dde7345dddd9f  (272 categories, decision 0022)
+gds:          layout/cve2_top.gds  sha256:ba06a504e9f0a27733cc9d3a32236e9d89cc1a8a056b79f1a70bbba60de2b6ee  (reference at HEAD 2ce3091315e3)
+input_pin:    flow/core/records/2027-01-01/par.json  (core_flow.gds.sha256 equals the checked GDS)

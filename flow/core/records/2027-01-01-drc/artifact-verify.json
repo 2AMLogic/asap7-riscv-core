@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "manifest": "flow/core/records/2027-01-01-drc/artifacts.json",
+  "status": "ok",
+  "entry_count": 1,
+  "failed_count": 0,
+  "entries": [
+    {
+      "sha256": "f51be8e068339a3db27af28cf444bcb3763c7be37c6e5f7d343708ee71e86545",
+      "name": "flow/core/records/2027-01-01-drc/drc.json",
+      "size": 7836640,
+      "status": "ok"
+    }
+  ]
+}

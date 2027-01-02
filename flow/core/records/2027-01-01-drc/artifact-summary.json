@@ -1,0 +1,27 @@
+{
+  "revision": "2ce3091315e35674eb8d9926c5333a0692ce0bc3",
+  "sha256": "f51be8e068339a3db27af28cf444bcb3763c7be37c6e5f7d343708ee71e86545",
+  "tools": {
+    "klt": "0.10.0",
+    "KLayout": "0.30.12 standalone binary, 0.30.14 Python module"
+  },
+  "pdk": {
+    "asap7": "d24f8b857ff74cf5b21ab18a7e1b11a3954c449b",
+    "asap7sc7p5t_28": "f970bd3c3292b79ae4d022a3ec80533534614066",
+    "asap7_pdk_r1p7": "58d72c9d291e186a77468586ab0c43d8a21eda6a"
+  },
+  "deck": "sha256:82a03bffe81e6335038cf687333983dde090d4c262f72bc64d4dde7345dddd9f",
+  "command": "RECORD_DATE=2027-01-01-drc flow/core/drc.sh",
+  "input": "layout/cve2_top.gds sha256:ba06a504e9f0a27733cc9d3a32236e9d89cc1a8a056b79f1a70bbba60de2b6ee, fetched from the artifact store after a live broker verify and pinned by flow/core/records/2027-01-01/par.json (core_flow.gds.sha256) at the revision above",
+  "rule_counts": {
+    "M1.S.2": 589,
+    "M1.S.3": 80,
+    "M1.S.4": 1942,
+    "M1.S.5": 34,
+    "M4.AUX.1": 8,
+    "M4.AUX.2": 12,
+    "SDT.ACTIVE.AUX.2": 7075,
+    "V1.M1.EN.1": 4079
+  },
+  "checks": "Result: status violations, 13819 markers in 8 rule ids against the pinned deck sha256:82a03bffe81e6335038cf687333983dde090d4c262f72bc64d4dde7345dddd9f (272 categories, decision 0022): SDT.ACTIVE.AUX.2 7075, V1.M1.EN.1 4079, M1.S.4 1942, M1.S.2 589, M1.S.3 80, M1.S.5 34, M4.AUX.2 12, M4.AUX.1 8. This is not a clean report and T1 item 3 stays unmet. The report's provenance.deck.content_hash equals the pin; coverage_assertion expected 272, observed 272, satisfied true; provenance.input.content_hash equals the checked GDS. Coverage as the report states it: layers_in_stream_without_rules [], rules_skipped [], deck_scope [], unchecked_rules [], 62 unmodeled_rules, 5 isolation_only_rules. Engine: klt drc --engine klayout on the standalone KLayout 0.30.12 binary (sha256 1e67b171e2582f584cff1e719244bc14a9f24dda04d3228cab1a1c0af4005395) with the 0.30.14 Python module, so the report records klayout_version_mismatch true; marker counts are quoted with this engine build. One run on a shared dispatch worker, 2027-01-01T23:23:38Z to 23:57:25Z, drc.sh exit 0 (a violations report is a recorded outcome). The 7.8 MB report is in the artifact store, not in Git. Custody: broker-backed klt artifact verify reported ok for this entry on 2027-01-01 (artifact-verify.json). Marker attribution: flow/core/analysis/2027-01-01-drc.md. ASAP7 is a predictive PDK: nothing here is fabricated or measured."
+}
