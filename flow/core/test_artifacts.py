@@ -84,8 +84,7 @@ class Signoff(unittest.TestCase):
             "gds": {"path": GDS, "sha256": cls.gds}}})
         item2 = {"schema_version": 1, "kind": "generic", "t1_item": 2,
                  "summary": "Synthetic layout fixture", "status": "pass", "source": "fixture",
-                 "provenance": {"input": {"content_hash": pin, "path": {"path": GDS, "scope": "repo"}},
-                                "regeneration": {"generator": "fixture", "regenerated_hash": pin}}}
+                 "provenance": {"input": {"content_hash": pin, "path": {"path": GDS, "scope": "repo"}}}}
         write(cls.repo / "evidence/item2.json", item2)
         categories = ["fixture"] + [f"rule-{i}" for i in range(271)]
         report = {"schema_version": 3, "status": "violations", "engine": "klayout",
@@ -156,6 +155,49 @@ class Signoff(unittest.TestCase):
         self.assertEqual((self.repo / GDS).read_bytes(), b"old layout")
         self.assertFalse((self.repo / DRC / "drc.json").exists())
         self.assertFalse(subprocess.check_output(["git", "status", "--porcelain"], cwd=self.repo))
+
+    def test_regeneration_claim(self):
+        # The fixture makes no claim. One that is made must be well formed and match.
+        path = self.repo / "evidence/item2.json"
+        original = path.read_bytes()
+        pin, other = "sha256:" + self.gds, "sha256:" + "0" * 64
+
+        def commit(**changes):
+            doc = json.loads(original)
+            doc["provenance"].update(changes)
+            write(path, doc)
+            self.commit()
+
+        def binding():
+            item = {i["id"]: i for i in json.loads(self.grade(3))["items"]}[2]
+            self.assertEqual(item["status"], "met", item)
+            return item["citation"]["artifact_binding"]
+
+        try:
+            self.assertNotIn("regeneration", binding())
+            commit(regeneration={"generator": "replay", "regenerated_hash": pin})
+            self.assertEqual(self.grade(0, offline=True), b"stored\n")
+            self.assertEqual(binding()["regeneration"]["regenerated_hash"], pin)
+
+            # Both modes share these checks, before anything is fetched.
+            for error, claim in (
+                ("claim differs", {"generator": "replay", "regenerated_hash": other}),
+                ("claim differs", {"generator": "replay", "regenerated_hash": None}),
+                ("malformed", {"regenerated_hash": pin}),
+                ("malformed", {"generator": "replay"}),
+                ("malformed", {"generator": " ", "regenerated_hash": pin}),
+                ("malformed", {"generator": "replay", "regenerated_hash": pin, "hash_kind": "geometry"}),
+                ("malformed", {}), ("malformed", pin), ("malformed", None),
+            ):
+                with self.subTest(claim=claim):
+                    commit(regeneration=claim)
+                    self.grade(1, offline=True, error=error)
+            # Omitting the claim must not relax the layout binding.
+            commit(input={"content_hash": other, "path": {"path": GDS, "scope": "repo"}})
+            self.grade(1, offline=True, error="item 2 provenance differs")
+        finally:
+            path.write_bytes(original)
+            self.commit()
 
     def test_dirty_spec(self):
         spec = self.repo / "spec/core.md"

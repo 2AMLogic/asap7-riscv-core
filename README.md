@@ -12,15 +12,39 @@ FinFET node for research and teaching; no fab manufactures it. This block is
 this repo is a tool result against a predictive model — there is no silicon,
 no shuttle and no measurement at the end of the ladder.
 
-**The core is routed on ASAP7. DRC still fails, and core LVS and STA are pending.**
-The [November layout](layout/README.md) contains `cve2_rv32imc_wrapper`, the
-RV32IMC wrapper around unmodified CVE2. Two runs of `flow/core/par.sh` on the
-[committed netlist](flow/core/records/2026-11-20/netlist.v) produced identical
-GDS files with `klt` 0.9.0, OpenROAD `26Q3-1510-g6cb3f2b704` and seed 1.
-[The route](flow/core/records/2026-11-22/par.json) meets T1 item 2.
+**The core is routed on ASAP7. DRC still fails, and LVS and STA on the current layout are pending.**
+The current layout is the
+[2027-01-01 re-route](layout/README.md#the-current-layout-the-2027-01-01-re-route)
+of `cve2_rv32imc_wrapper`, the RV32IMC wrapper around unmodified CVE2:
+[`cve2_top.gds`](https://github.com/2AMLogic/asap7-riscv-core/releases/download/core-layout-2027-01-01/cve2_top.gds)
+(65 MB, sha256 `ba06a504…0de2b6ee`). One run of `flow/core/par.sh` on the
+[committed netlist](flow/core/records/2026-11-20/netlist.v) produced it with
+`klt` 0.10.0, OpenROAD `26Q3-1510-g6cb3f2b704` and seed 1. **That run has not
+been replayed**, so reproducibility is not claimed.
+[The route](flow/core/records/2027-01-01/par.json) meets T1 item 2. The GDS is
+over the 5 MB limit for Git, so its
+[manifest](flow/core/records/2027-01-01/artifacts.json) pins it in the artifact
+store. `layout/cve2_top.gds` in Git is the earlier November layout.
 
-The [first core DRC report](flow/core/records/2026-11-24/drc.json) found
-**20,540 markers in 11 rules** under the
+The [DRC run on this layout](flow/core/analysis/2027-01-01-drc.md) found
+**13,819 markers in 8 rules** under the
+[0.10.0 deck](spec/decisions/0022-pin-klt-0-10-0-and-ratify-asap7-drc-deck.md)
+(`sha256:82a03bff…dddd9f`, 272 categories, standalone KLayout 0.30.12):
+
+- 7,075 `SDT.ACTIVE.AUX.2` markers in shipped `BUFx2`, `BUFx4`, `BUFx4f` and
+  `OAI22xp33` cells, disclosed under
+  [decision 0025](spec/decisions/0025-sdt-active-aux-2-disclosure-on-the-re-routed-core.md).
+- 4,079 `V1.M1.EN.1` and 2,645 `M1.S.2`–`M1.S.5` markers at router V1 landings
+  on library pins.
+- 20 `M4.AUX.1` and `M4.AUX.2` markers at three stacked V3/V4 landings.
+
+None is waived. **T1 item 3 stays unmet** until the final core GDS has zero
+violations.
+
+The [November layout](layout/README.md#reproduce-the-november-core-layout) used
+`klt` 0.9.0, and two runs produced identical GDS files. Its
+[DRC report](flow/core/records/2026-11-24/drc.json) found 20,540 markers in 11
+rules under the
 [0.9.0 deck](spec/decisions/0012-pin-klt-0-9-0-and-ratify-asap7-drc-deck.md)
 (`sha256:14f146f0…e0f12d13`, 267 categories, reported KLayout 0.30.14).
 The [analysis](flow/core/analysis/2026-11-24-drc.md) attributes 18,247 to
@@ -28,7 +52,7 @@ router and power-grid geometry covered by the [November waivers](layout/waivers/
 The remaining 2,293 are `SDT.ACTIVE.AUX.2` markers in shipped `BUFx4`, `BUFx2`
 and `OAI22xp33` cells, disclosed under
 [decision 0021](spec/decisions/0021-sdt-active-aux-2-shipped-cell-disclosure.md).
-**T1 item 3 stays unmet** until the final core GDS has zero violations.
+The re-route supersedes those waivers.
 
 **The flow now pins `klayout-tools==0.10.18`.** The
 [January counter replay](flow/smoke/analysis/2027-01-02-klt-0-10-18-replay.md)
@@ -37,8 +61,8 @@ still reports 14 DRC markers on standalone KLayout 0.30.12, the same as
 LVS and supply pairing both match with the declared `finfet_bulk` ties
 (`device.finfet_bulk_tied`). The 272-category DRC deck leaves 62 rules
 unmodeled. PAD remains unchecked, and `FIN.GRID` and `GATE.GRID` are opt-in.
-The core route in [PR #491](https://github.com/2AMLogic/asap7-riscv-core/pull/491)
-uses 0.10.0. #494 owns the routing request changes and #495 the next core run.
+No core route has used this pin yet. #494 owns the routing request changes and
+#495 the next core run.
 
 The operator ratified the historical 0.9.0 pin and deck follow-ups in
 [decision 0023](spec/decisions/0023-ratify-klt-0-9-0-and-asap7-deck-follow-ups.md).
@@ -102,10 +126,10 @@ Maturity ladder: ASAP7 brought up under `klt` → spec ratified → core RTL
 passing the architectural tests in simulation → synthesized → placed and
 routed → DRC/LVS-clean → post-route multi-corner STA closed at the target.
 **That is the end of the ladder; there is no fabrication step.**
-**The core is placed and routed.** The [P&R record](flow/core/records/2026-11-22/par.json)
-binds the synthesized netlist to the committed core GDS. The next rung requires
-clean DRC and LVS. The [first core DRC run](flow/core/analysis/2026-11-24-drc.md)
-reported 20,540 markers, and a matching core LVS report is still outstanding.
+**The core is placed and routed.** The [P&R record](flow/core/records/2027-01-01/par.json)
+binds the synthesized netlist to the stored core GDS. The next rung requires
+clean DRC and LVS. The [DRC run on the re-routed core](flow/core/analysis/2027-01-01-drc.md)
+reported 13,819 markers, and a matching core LVS report is still outstanding.
 
 ## Repo layout
 

@@ -1,9 +1,15 @@
 # layout
 
-The committed layout artifact of this block (T1 item 2). ASAP7 is a
+The layout artifact of this block (T1 item 2). ASAP7 is a
 predictive PDK: this is layout only, never fabricated, and no timing is
 claimed here — STA is a separate flow, and DRC/LVS against the pinned deck
 are recorded separately.
+
+There are two layouts of the same netlist. The **current** one is the
+January re-route at klt 0.10.0, kept in the artifact store (see
+[the current layout](#the-current-layout-the-2027-01-01-re-route)). The file
+in this directory is the November klt 0.9.0 layout, kept as the historical
+reference:
 
 - `cve2_top.gds` — routed GDS, top cell `cve2_rv32imc_wrapper` (the RV32IMC
   wrapper around the unmodified CVE2 core), placed and routed by
@@ -11,6 +17,68 @@ are recorded separately.
   (`flow/core/records/2026-11-20/netlist.v`, decision 0004 floorplan:
   60 % utilisation target, aspect 1.0, single block, no macro).
   sha256 `abaf794b569e5956e5f4340e1ffc5ae5e6395b087ef7cf91f83591d3cec407e1`.
+
+## The current layout: the 2027-01-01 re-route
+
+The re-route at the decision 0022 pin (issue #277) is one Spot run of
+`flow/core/par.sh` in record mode at revision `6fe426b`: klt 0.10.0,
+OpenROAD `26Q3-1510-g6cb3f2b704`, KLayout 0.30.14, seed 1, from the same
+netlist. Its response reports `status: ok`, `stage_reached: route`,
+`power.pdn: true` and `power.tapcell_master: TAPCELL_ASAP7_75t_R`.
+**It has not been replayed**: no second run and no `--check` has regenerated
+these bytes, so the item 2 envelope makes no regeneration claim. Predicted areas from that response: die 4763.62 µm², core
+4465.56 µm², utilisation 69.96 %.
+[Route record](../flow/core/records/2027-01-01/par.json) ·
+[Recorded tool versions](../flow/core/records/2027-01-01/tool-versions.txt) ·
+[Custody summary](../flow/core/records/2027-01-01/artifact-summary.json)
+
+The GDS is 65,262,274 bytes, sha256
+`ba06a504e9f0a27733cc9d3a32236e9d89cc1a8a056b79f1a70bbba60de2b6ee`, top cell
+`cve2_rv32imc_wrapper`. It is over the 5 MB limit, so Git holds its
+[manifest](../flow/core/records/2027-01-01/artifacts.json) and the broker's
+[verify report](../flow/core/records/2027-01-01/artifact-verify.json), not
+the bytes. A public copy is the `cve2_top.gds` asset of release
+[`core-layout-2027-01-01`](https://github.com/2AMLogic/asap7-riscv-core/releases/tag/core-layout-2027-01-01).
+From the repository root:
+
+```sh
+tag=core-layout-2027-01-01
+record=flow/core/records/2027-01-01
+url="https://github.com/2AMLogic/asap7-riscv-core/releases/download/$tag/cve2_top.gds"
+dir="$(mktemp -d)"
+curl -fsSL "$url" -o "$dir/cve2_top.gds"
+sha="$(jq -er '.entries[] | select(.name == "layout/cve2_top.gds") | .sha256' "$record/artifacts.json")"
+printf '%s  %s\n' "$sha" "$dir/cve2_top.gds" | sha256sum -c -
+```
+
+That download is a convenience copy. Only a broker-backed `klt artifact
+verify` establishes custody, and the drivers fetch through the broker.
+
+**DRC on this layout is not clean.** `flow/core/drc.sh` against the decision
+0022 deck (`sha256:82a03bff…dddd9f`, 272 categories, standalone KLayout
+0.30.12) reports **`status: violations`, 13,819 markers in 8 rule ids**.
+[Marker analysis](../flow/core/analysis/2027-01-01-drc.md) ·
+[Report summary and manifest](../flow/core/records/2027-01-01-drc/artifact-summary.json)
+
+- **Gone since November**: `V4.M4.EN.1` 14,384, `V4.M5.EN.2` 232, `M3.S.2`
+  870 and `M4.W.3` 8, all now 0.
+- **7,075 `SDT.ACTIVE.AUX.2` markers** are the pinned cell library's shipped
+  geometry, all inside `BUFx2`/`BUFx4`/`BUFx4f`/`OAI22xp33` instances:
+  **disclosed, not waived**, by
+  [decision 0025](../spec/decisions/0025-sdt-active-aux-2-disclosure-on-the-re-routed-core.md).
+- **4,079 `V1.M1.EN.1` and 2,645 M1 tip markers** (`M1.S.2`–`M1.S.5`) sit at
+  router V1 landings on library pins, and **20 `M4.AUX.1/2` markers** at
+  three stacked V3/V4 landings. **None is waived.** The three November
+  waivers are superseded and cover nothing in this report.
+
+Deck coverage, quoted from the report's `coverage` block:
+`layers_in_stream_without_rules: []`, `rules_skipped: []`, `deck_scope: []`,
+`unchecked_rules: []`, plus 62 `unmodeled_rules` and 5
+`isolation_only_rules`. PAD and the opt-in `FIN.GRID` / `GATE.GRID` checks
+are also not checked. **T1 item 3 stays `unmet`**; the manifest cites this
+report (`manifests/asap7-riscv-core.signoff.json`). No LVS or STA has been
+run on this layout. The committed LVS and STA records describe the November
+layout and its export.
 
 ## Reproduce the November core layout
 
@@ -94,7 +162,8 @@ UV_CONSTRAINT="$PWD/../asap7-core-november/drc-constraints.txt" ../asap7-core-no
   and **2,741 router via-pad tips** (`M1.S.2`–`M1.S.5`) are router/PDN
   emissions of the 0.9.0 build. The power-stack and via-pad repairs shipped
   in 0.10.0 (klayout-tools #7084 and #7397). The November waivers apply to
-  that core report. Issue #277 tracks their reassessment on the re-routed core.
+  that core report and are superseded by the re-routed core's record
+  ([the current layout](#the-current-layout-the-2027-01-01-re-route)).
   [November waivers](waivers/)
 - **20 router-emitted M4 markers off the deck's track grid**
   (`M4.AUX.1/2`, `M4.W.3`) are waived in the November report. The M4
@@ -110,16 +179,16 @@ Deck coverage, quoted verbatim from the record's `coverage` block:
 `deck_scope: []`, `unchecked_rules: []`, plus 67 `unmodeled_rules` listed
 in the record (the known decision-0005 unchecked classes — track/net/
 corner/grid predicates, FEOL/MOL increments, PAD — are stated by the claim,
-not hidden behind the counts). **T1 item 3 stays `unmet`** until a clean
-report exists; the manifest cites this report so the verdict is graded
-against committed evidence (`manifests/asap7-riscv-core.signoff.json`).
+not hidden behind the counts). The manifest cited this report until the
+re-routed core's record replaced it.
 
 ## Run the core flow at the 0.10.18 pin
 
 `flow/core/par.sh "$ASAP7_DIR"` routes the committed netlist with klt 0.10.18
 and writes a new GDS and dated P&R record. Its `--check` and
 `--check --export` modes use that same release. Replaying an earlier route
-requires its original tool and inputs. The January 1 run in #491 used 0.10.0.
+requires its original tool and inputs. The 2027-01-01 re-route used 0.10.0, so
+replay it from revision `bc995f3`, which holds both its record and that pin.
 
 Keep the November GDS in Git and store the new layout as described below.
 Commit its dated route and custody files before running `flow/core/drc.sh`
@@ -231,4 +300,5 @@ For a gzip asset, download the `.gz` URL and decompress it before checking
 the uncompressed digest. Publish that digest in the release notes, link the
 top-level README's GDS directly to the asset and switch any layout previews
 to the verified download in the same change. Re-attest item 10 after the
-README edit. The November layout needs no new release.
+README edit. The November layout needs no new release. The 2027-01-01
+re-route was published this way as release `core-layout-2027-01-01`.

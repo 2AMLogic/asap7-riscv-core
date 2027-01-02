@@ -202,9 +202,16 @@ def signoff_inputs(rev, par, files, gds, reports, args):
     item2 = json.loads(blob(rev, evidence["2"]["file"]))
     provenance = item2["provenance"]
     require(provenance["input"]["path"] == {"scope": "repo", "path": GDS}
-            and provenance["input"]["content_hash"] == pin
-            and provenance["regeneration"]["regenerated_hash"] == pin,
+            and provenance["input"]["content_hash"] == pin,
             f"item 2 provenance differs from {par}")
+    # The claim is optional: it says a replay matched, so an unreplayed route
+    # omits the key. Accept only the byte-hash form when it is present.
+    if "regeneration" in provenance:
+        claim = provenance["regeneration"]
+        require(isinstance(claim, dict) and set(claim) == {"generator", "regenerated_hash"}
+                and nonempty(claim["generator"]),
+                "item 2 has a malformed regeneration claim")
+        require(claim["regenerated_hash"] == pin, f"item 2 regeneration claim differs from {par}")
 
     name = evidence["3"]["file"]
     available = {p for p in files if p.endswith("/drc.json")} | reports.keys()

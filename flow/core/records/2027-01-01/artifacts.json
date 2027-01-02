@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "entries": [
+    {
+      "sha256": "ba06a504e9f0a27733cc9d3a32236e9d89cc1a8a056b79f1a70bbba60de2b6ee",
+      "size": 65262274,
+      "kind": "evidence",
+      "producer": {
+        "tool": "klt",
+        "version": "0.10.0",
+        "loom.repo": "2AMLogic/asap7-riscv-core",
+        "commit": "6fe426bbba843da654a2f6bde681b5b55e4f8691"
+      },
+      "uri": "artifact:evidence/2AMLogic__asap7-riscv-core/ba/ba06a504e9f0a27733cc9d3a32236e9d89cc1a8a056b79f1a70bbba60de2b6ee",
+      "name": "layout/cve2_top.gds",
+      "media_type": "application/octet-stream"
+    }
+  ]
+}

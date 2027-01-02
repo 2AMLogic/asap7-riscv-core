@@ -1,0 +1,17 @@
+{
+  "revision": "6fe426bbba843da654a2f6bde681b5b55e4f8691",
+  "sha256": "ba06a504e9f0a27733cc9d3a32236e9d89cc1a8a056b79f1a70bbba60de2b6ee",
+  "tools": {
+    "klt": "0.10.0",
+    "OpenROAD": "26Q3-1510-g6cb3f2b704",
+    "KLayout": "0.30.14"
+  },
+  "pdk": {
+    "asap7": "d24f8b857ff74cf5b21ab18a7e1b11a3954c449b",
+    "asap7sc7p5t_28": "f970bd3c3292b79ae4d022a3ec80533534614066",
+    "asap7_pdk_r1p7": "58d72c9d291e186a77468586ab0c43d8a21eda6a"
+  },
+  "command": "KLT_CMD='uvx --quiet --python /usr/bin/python3 --with klayout==0.30.14 --from klayout-tools==0.10.0 klt' RECORD_DATE=2027-01-01 flow/core/par.sh <asap7-checkout>",
+  "venue": "Spot batch job rs-20270101T175031Z-6fe426bb-411fffda5f69cc23c0fb499359f4eb5b-s00 (heavylong profile, m6i.8xlarge, ami-0b9d55da80622d603, 1 launch, 0 retries, 16562 s wall, exit 0). Source tarball sha256 477aa4ac9bf29600d78928a11bcabc24d133996aa35c7cad90955feb56d5dd70, restored to revision 6fe426bbba843da654a2f6bde681b5b55e4f8691 on the worker. OpenROAD ran from openroad/orfs@sha256:bb7f31697fb8466ab61852fc796376cc16d9df38f762ccb733218b8a5e55824b.",
+  "checks": "Route: status ok, stage_reached route, seed 1, 1 thread; 0 unrouted and 0 open nets of 27723 checked; the router reports route_drc_violation_count 0 and antenna_violation_count 0 (antenna repair did not run: the library has no antenna diode). Power grid: power.pdn true, VDD and VSS placed status complete; power_stack_repair status repaired with 0 left (14384 V4/M4 enclosure, 232 V4/M5 enclosure and 1798 M3 stub-spacing targets). Tapcell: TAPCELL_ASAP7_75t_R, 743 tapcells and 743 endcaps. Failures the route record reports about itself: via_pad_trim.tip_check status violations with 2645 M1 tip-spacing markers (M1.S.2 589, M1.S.3 80, M1.S.4 1942, M1.S.5 34; 2079 at via pads, 0 router fill); m4_grid_repair status violations with 3 of 3 targets left; min_area_repair skipped (no curated deck for the asap7 variant). These are the router's self-checks, not the pinned-deck DRC, which is recorded separately. Bytes: the published GDS, the run-tree GDS and core_flow.gds.sha256 in par.json are the same digest; both collected SHA256SUMS files verify; KLayout 0.30.14 reads one top cell, cve2_rv32imc_wrapper. Custody: broker-backed klt artifact verify reported ok for this entry on 2027-01-01 (artifact-verify.json). Reproduction: not reproduced. This is one Spot run; no second independent route and no --check replay has regenerated these bytes. ASAP7 is a predictive PDK: layout only, nothing fabricated or measured, and no timing is claimed from this record."
+}
