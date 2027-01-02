@@ -38,7 +38,7 @@
         "role": "testbench",
         "path": "flow/lib.sh",
         "passed": true,
-        "content_hash": "sha256:09cdda68e75820d31fe6f7a90bb19abd223fafe71583fe171e66db91267d47f5"
+        "content_hash": "sha256:f6fec324ba03d2a25afe9223f53a96461081f17c57021538a64ac73e726056c8"
       },
       {
         "check": "present",

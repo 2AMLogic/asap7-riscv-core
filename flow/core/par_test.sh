@@ -7,8 +7,10 @@
 # invariants (the decision 0004 floorplan values, the grid settings inherited
 # from the verified smoke run of PR #234, the wrapper's netlist, clock port
 # and the fixed seed, then the smoke flow's counter through the same shared
-# template with its own netlist and clock port), and the driver's verification
-# and publication invariants in a
+# template with its own netlist and clock port; for both, decision 0027's
+# M1-M2 via-in-pin bounds, the clock buffer and the cell exclusions that
+# cover the ten deviating masters and leave that buffer available), and the
+# driver's verification and publication invariants in a
 # scratch fixture repository with stubbed router/provenance tools (--check
 # against HEAD:layout/cve2_top.gds even on a dirty working tree, the PDK
 # overlay the router receives, response validation in both modes, the shared
@@ -116,6 +118,67 @@ eq "counter hdl toplevel is the counter" "counter" "$(j 'd["hdl_toplevel"]' "$cr
 eq "counter netlist is derived from the top cell" "counter_synth.v" "$(j 'd["netlist"]' "$creq")"
 eq "counter clock port is the counter's clk" "clk" "$(j 'd["constraints"]["clock_port"]' "$creq")"
 eq "counter cell library is the same RVT overlay key" "asap7sc7p5t_28_R" "$(j 'd["pdk"]["cell_library"]' "$creq")"
+
+# Pin access, clock buffer and cell exclusions (decision 0027), on both
+# rendered requests. The ten masters are the pinned klt's
+# asap7_rules.SHIPPED_CELL_DEVIATIONS with the RVT suffix. They are spelled
+# out here, not read from the template, so a name dropped from the request
+# fails. Patterns are matched as klt matches them (case-sensitive fnmatch), so
+# a glob that swallows the clock buffer fails too: klt rejects such a request
+# only once the router is asked, and this test needs no klt.
+DEVIATING="AO33x2 BUFx2 BUFx4 BUFx4f CKINVDCx9p33 ICGx2p67DC ICGx4DC ICGx5p33DC ICGx6p67DC OAI22xp33"
+cat >"$W/exclusions.py" <<'PY'
+"""usage: exclusions.py <request.json> <question> <base-name>...
+
+Answers one question about library.dont_use and library.cts_buffer, on stdout:
+  uncovered     the full names among the given masters that no pattern matches
+  buffer-hits   the patterns that match the clock buffer
+  buffer-class  "deviating" when the clock buffer is one of the masters, "rvt"
+                when it is another RVT cell, else "other"
+  listed        the patterns, sorted
+"""
+import json
+import sys
+from fnmatch import fnmatchcase
+
+SUFFIX = "_ASAP7_75t_R"
+request, question, *bases = sys.argv[1:]
+with open(request, encoding="utf-8") as f:
+    library = json.load(f)["library"]
+patterns = library.get("dont_use", [])
+buffer = library.get("cts_buffer", "")
+masters = [base + SUFFIX for base in bases]
+if question == "uncovered":
+    out = [m for m in masters if not any(fnmatchcase(m, p) for p in patterns)]
+elif question == "buffer-hits":
+    out = [p for p in patterns if fnmatchcase(buffer, p)]
+elif question == "buffer-class":
+    out = ["deviating" if buffer in masters else "rvt" if buffer.endswith(SUFFIX) else "other"]
+elif question == "listed":
+    out = sorted(patterns)
+else:
+    sys.exit(f"unknown question {question!r}")
+print(" ".join(out))
+PY
+excl() {  # request question -- one answer from exclusions.py about the ten masters
+  # shellcheck disable=SC2086  # DEVIATING is a word list by design
+  python3 -I "$W/exclusions.py" "$1" "$2" $DEVIATING
+}
+TEN_FULL="$(for m in $DEVIATING; do printf '%s_ASAP7_75t_R\n' "$m"; done | LC_ALL=C sort | tr '\n' ' ' | sed 's/ $//')"
+insertion_controls() {  # who request
+  local who="$1" f="$2"
+  eq "$who: via-in-pin is bounded M1 to M2, with no other pin-access key" \
+    "{'via_in_pin_bottom_layer': 'M1', 'via_in_pin_top_layer': 'M2'}" "$(j 'd.get("route_pin_access")' "$f")"
+  eq "$who: the clock buffer is BUFx5" "BUFx5_ASAP7_75t_R" "$(j 'd["library"].get("cts_buffer")' "$f")"
+  eq "$who: the clock buffer is an RVT cell outside the ten masters" "rvt" "$(excl "$f" buffer-class)"
+  eq "$who: dont_use leaves none of the ten masters uncovered" "" "$(excl "$f" uncovered)"
+  eq "$who: no exclusion covers the clock buffer" "" "$(excl "$f" buffer-hits)"
+  eq "$who: dont_use lists the ten full names and nothing else" "$TEN_FULL" "$(excl "$f" listed)"
+}
+insertion_controls "wrapper" "$req"
+insertion_controls "counter" "$creq"
+eq "wrapper and counter send the same library and pin-access settings" \
+  "$(j '(d["library"], d["route_pin_access"])' "$req")" "$(j '(d["library"], d["route_pin_access"])' "$creq")"
 
 # ---- verification & publication invariants (PDK-free fixture repo) ----------
 BIN="$W/bin"
