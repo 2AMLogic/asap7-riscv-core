@@ -1,0 +1,1385 @@
+{
+  "antenna_report_path": "<scratch>/work/.klt/place-and-route/counter_route_antenna.rpt",
+  "antenna_violation_count": 0,
+  "antenna_violation_entry_count": 0,
+  "antenna_violations": [],
+  "applied": {
+    "antenna_repair_ratio_margin": 0,
+    "placement_density": 0.6,
+    "resizer_repair": true,
+    "route_allow_congestion": false,
+    "route_congestion_iterations": null,
+    "route_detailed_iterations": null,
+    "route_disable_via_gen": false,
+    "signal_layers": "M2-M7",
+    "timing_driven_placement": true
+  },
+  "clock_mode": "propagated",
+  "clock_roots": [
+    {
+      "clocked_registers": 8,
+      "period_ns": 1,
+      "port": "clk"
+    }
+  ],
+  "clock_skew_ns": 0.00143,
+  "congestion": {
+    "completeness": {
+      "abutted_net_count": 0,
+      "abutted_nets": [],
+      "partially_routed_net_count": 0,
+      "pin_connectivity": {
+        "checked_net_count": 45,
+        "def_wired_signal_net_count": 41,
+        "elapsed_s": 0.314,
+        "open_nets": [],
+        "status": "checked",
+        "time_limit_s": 3600.0,
+        "workload": {
+          "def_bytes": 51072,
+          "gds_bytes": 151150,
+          "instance_count": 131,
+          "routed_signal_net_count": 45,
+          "terminal_count": 136
+        }
+      },
+      "signal_net_count": 41,
+      "unrouted_net_count": 0
+    },
+    "detailed_route": {
+      "converged": true,
+      "drc_violations_per_iteration": [
+        11,
+        2,
+        6,
+        0
+      ],
+      "first_iteration_drc_violation_count": 11,
+      "iteration_count": 4
+    },
+    "global_route": {
+      "blocked_gcell_segments": null,
+      "max_gcell_usage_pct": null,
+      "max_horizontal_overflow": 0,
+      "max_layer_usage_pct": 7.25,
+      "max_vertical_overflow": 0,
+      "overflow_by_region": null,
+      "overflow_per_layer": {
+        "M1": {
+          "demand": 0,
+          "max_horizontal_overflow": 0,
+          "max_vertical_overflow": 0,
+          "resource": 0,
+          "total_overflow": 0,
+          "usage_pct": 0.0
+        },
+        "M2": {
+          "demand": 73,
+          "max_horizontal_overflow": 0,
+          "max_vertical_overflow": 0,
+          "resource": 1007,
+          "total_overflow": 0,
+          "usage_pct": 7.25
+        },
+        "M3": {
+          "demand": 70,
+          "max_horizontal_overflow": 0,
+          "max_vertical_overflow": 0,
+          "resource": 1063,
+          "total_overflow": 0,
+          "usage_pct": 6.59
+        },
+        "M4": {
+          "demand": 23,
+          "max_horizontal_overflow": 0,
+          "max_vertical_overflow": 0,
+          "resource": 794,
+          "total_overflow": 0,
+          "usage_pct": 2.9
+        },
+        "M5": {
+          "demand": 0,
+          "max_horizontal_overflow": 0,
+          "max_vertical_overflow": 0,
+          "resource": 688,
+          "total_overflow": 0,
+          "usage_pct": 0.0
+        },
+        "M6": {
+          "demand": 0,
+          "max_horizontal_overflow": 0,
+          "max_vertical_overflow": 0,
+          "resource": 451,
+          "total_overflow": 0,
+          "usage_pct": 0.0
+        },
+        "M7": {
+          "demand": 0,
+          "max_horizontal_overflow": 0,
+          "max_vertical_overflow": 0,
+          "resource": 616,
+          "total_overflow": 0,
+          "usage_pct": 0.0
+        }
+      },
+      "overflow_regions": null,
+      "routed_net_count": 45,
+      "total_overflow": 0,
+      "usage_pct": 3.59
+    },
+    "null_reasons": {
+      "global_route.blocked_gcell_segments": "no `global_route -congestion_report_file` report was produced or it held no congestion violations",
+      "global_route.max_gcell_usage_pct": "OpenROAD's global router reports usage per routing layer, not per GCell",
+      "global_route.overflow_by_region": "no `global_route -congestion_report_file` report was produced or it held no congestion violations",
+      "global_route.overflow_regions": "no `global_route -congestion_report_file` report was produced or it held no congestion violations"
+    },
+    "placement": {
+      "final_weighted_congestion": 0.3699,
+      "overflowed_tile_count": 0,
+      "total_routing_overflow": 0.0
+    }
+  },
+  "core_area_um2": 7.8732,
+  "corners": [
+    {
+      "hold_slack_ns": 0.0853,
+      "library_limit_report_path": null,
+      "max_capacitance_violation_count": 0,
+      "max_capacitance_violation_count_vs_library": 0,
+      "max_transition_violation_count": 0,
+      "max_transition_violation_count_vs_library": 0,
+      "name": "SS",
+      "setup_slack_ns": 0.67346,
+      "timing_status": "constrained",
+      "total_negative_hold_slack_ns": 0,
+      "total_negative_setup_slack_ns": 0
+    },
+    {
+      "hold_slack_ns": 0.05839,
+      "library_limit_report_path": null,
+      "max_capacitance_violation_count": 0,
+      "max_capacitance_violation_count_vs_library": 0,
+      "max_transition_violation_count": 0,
+      "max_transition_violation_count_vs_library": 0,
+      "name": "TT",
+      "setup_slack_ns": 0.78581,
+      "timing_status": "constrained",
+      "total_negative_hold_slack_ns": 0,
+      "total_negative_setup_slack_ns": 0
+    }
+  ],
+  "coverage": {
+    "density_compliance": {
+      "evaluated": false,
+      "reason": "metal density rules are not evaluated by place-and-route; a zero route_drc_violation_count does not imply density compliance",
+      "status": "unsupported"
+    },
+    "metal_density_fill": {
+      "inserted": false,
+      "reason": "no metal density fill is inserted at any stage; standard-cell gap fillers are not metal fill",
+      "status": "unsupported"
+    }
+  },
+  "def_net_names": {
+    "single_pin_markers": 0,
+    "unresolved_single_pin_nets": []
+  },
+  "def_path": "<scratch>/work/.klt/place-and-route/counter.def",
+  "die_area_um2": 24.4926,
+  "engine": "openroad",
+  "engine_logs": [
+    {
+      "argv": [
+        "openroad",
+        "-no_init",
+        "-exit",
+        "-threads",
+        "1",
+        "-metrics",
+        "<external>",
+        "<external>"
+      ],
+      "container_id": null,
+      "directory": {
+        "path": null,
+        "scope": "external"
+      },
+      "env_overrides": {
+        "KLT_OPENROAD_CIDFILE": "<external>",
+        "KLT_OPENROAD_INVOCATION_ID": "83985d04640145bfabb7f4ae36304618"
+      },
+      "invocation_id": "83985d04640145bfabb7f4ae36304618",
+      "metadata_path": {
+        "path": null,
+        "scope": "external"
+      },
+      "metrics_path": {
+        "path": null,
+        "scope": "external"
+      },
+      "outcome": "exited",
+      "retention_errors": [],
+      "returncode": 0,
+      "script_name": "pnr_counter_floorplan.tcl",
+      "script_path": {
+        "path": null,
+        "scope": "external"
+      },
+      "script_sha256": "7492864fa6b28b9ac1fbe8cdb7e7b20ac053f51c12d9d521fcb7ea3792872791",
+      "stderr_path": {
+        "path": null,
+        "scope": "external"
+      },
+      "stdout_path": {
+        "path": null,
+        "scope": "external"
+      }
+    },
+    {
+      "argv": [
+        "openroad",
+        "-no_init",
+        "-exit",
+        "-threads",
+        "1",
+        "-metrics",
+        "<external>",
+        "<external>"
+      ],
+      "container_id": null,
+      "directory": {
+        "path": null,
+        "scope": "external"
+      },
+      "env_overrides": {
+        "KLT_OPENROAD_CIDFILE": "<external>",
+        "KLT_OPENROAD_INVOCATION_ID": "5dc0ffb3f31743ce9a0a681f4c07f987"
+      },
+      "invocation_id": "5dc0ffb3f31743ce9a0a681f4c07f987",
+      "metadata_path": {
+        "path": null,
+        "scope": "external"
+      },
+      "metrics_path": {
+        "path": null,
+        "scope": "external"
+      },
+      "outcome": "exited",
+      "retention_errors": [],
+      "returncode": 0,
+      "script_name": "pnr_counter_place.tcl",
+      "script_path": {
+        "path": null,
+        "scope": "external"
+      },
+      "script_sha256": "0d814dee94873b00a12ab01f41db8f229a6d00172d40d6a3b3f081f0a515b5ae",
+      "stderr_path": {
+        "path": null,
+        "scope": "external"
+      },
+      "stdout_path": {
+        "path": null,
+        "scope": "external"
+      }
+    },
+    {
+      "argv": [
+        "openroad",
+        "-no_init",
+        "-exit",
+        "-threads",
+        "1",
+        "-metrics",
+        "<external>",
+        "<external>"
+      ],
+      "container_id": null,
+      "directory": {
+        "path": null,
+        "scope": "external"
+      },
+      "env_overrides": {
+        "KLT_OPENROAD_CIDFILE": "<external>",
+        "KLT_OPENROAD_INVOCATION_ID": "b99e98f092da46b19ecfa80c17375307"
+      },
+      "invocation_id": "b99e98f092da46b19ecfa80c17375307",
+      "metadata_path": {
+        "path": null,
+        "scope": "external"
+      },
+      "metrics_path": {
+        "path": null,
+        "scope": "external"
+      },
+      "outcome": "exited",
+      "retention_errors": [],
+      "returncode": 0,
+      "script_name": "pnr_counter_cts.tcl",
+      "script_path": {
+        "path": null,
+        "scope": "external"
+      },
+      "script_sha256": "a49dcb02796e4a599ab1b1149a7b882dba473f68cee2a62337ceb7df05642067",
+      "stderr_path": {
+        "path": null,
+        "scope": "external"
+      },
+      "stdout_path": {
+        "path": null,
+        "scope": "external"
+      }
+    },
+    {
+      "argv": [
+        "openroad",
+        "-no_init",
+        "-exit",
+        "-threads",
+        "1",
+        "-metrics",
+        "<external>",
+        "<external>"
+      ],
+      "container_id": null,
+      "directory": {
+        "path": null,
+        "scope": "external"
+      },
+      "env_overrides": {
+        "KLT_OPENROAD_CIDFILE": "<external>",
+        "KLT_OPENROAD_INVOCATION_ID": "7a8a606582474471972b4a4f3a8090c9"
+      },
+      "invocation_id": "7a8a606582474471972b4a4f3a8090c9",
+      "metadata_path": {
+        "path": null,
+        "scope": "external"
+      },
+      "metrics_path": {
+        "path": null,
+        "scope": "external"
+      },
+      "outcome": "exited",
+      "retention_errors": [],
+      "returncode": 0,
+      "script_name": "pnr_counter_route.tcl",
+      "script_path": {
+        "path": null,
+        "scope": "external"
+      },
+      "script_sha256": "73464b40b985d58ca471ad138aac8341f3e41a2f2396f783dfe4857b512c7ae9",
+      "stderr_path": {
+        "path": null,
+        "scope": "external"
+      },
+      "stdout_path": {
+        "path": null,
+        "scope": "external"
+      }
+    },
+    {
+      "argv": [
+        "openroad",
+        "-no_init",
+        "-exit",
+        "-threads",
+        "1",
+        "-metrics",
+        "<external>",
+        "<external>"
+      ],
+      "container_id": null,
+      "directory": {
+        "path": null,
+        "scope": "external"
+      },
+      "env_overrides": {
+        "KLT_OPENROAD_CIDFILE": "<external>",
+        "KLT_OPENROAD_INVOCATION_ID": "528f9027c4d54fb8813438a5c2632786"
+      },
+      "invocation_id": "528f9027c4d54fb8813438a5c2632786",
+      "metadata_path": {
+        "path": null,
+        "scope": "external"
+      },
+      "metrics_path": {
+        "path": null,
+        "scope": "external"
+      },
+      "outcome": "exited",
+      "retention_errors": [],
+      "returncode": 0,
+      "script_name": "pnr_counter_route_corners.tcl",
+      "script_path": {
+        "path": null,
+        "scope": "external"
+      },
+      "script_sha256": "3f1be4f871b41f5ee9ba172182ee44fe64dd0605ebb8297a3d5c1760b0d18692",
+      "stderr_path": {
+        "path": null,
+        "scope": "external"
+      },
+      "stdout_path": {
+        "path": null,
+        "scope": "external"
+      }
+    },
+    {
+      "argv": [
+        "openroad",
+        "-no_init",
+        "-exit",
+        "-threads",
+        "1",
+        "-metrics",
+        "<external>",
+        "<external>"
+      ],
+      "container_id": null,
+      "directory": {
+        "path": null,
+        "scope": "external"
+      },
+      "env_overrides": {
+        "KLT_OPENROAD_CIDFILE": "<external>",
+        "KLT_OPENROAD_INVOCATION_ID": "231f2c6001544a76bc49d0e5ad2ade56"
+      },
+      "invocation_id": "231f2c6001544a76bc49d0e5ad2ade56",
+      "metadata_path": {
+        "path": null,
+        "scope": "external"
+      },
+      "metrics_path": {
+        "path": null,
+        "scope": "external"
+      },
+      "outcome": "exited",
+      "retention_errors": [],
+      "returncode": 0,
+      "script_name": "pnr_counter_route_corner_SS.tcl",
+      "script_path": {
+        "path": null,
+        "scope": "external"
+      },
+      "script_sha256": "7c359783236eb5bf4f462d2af9fb42910a572327e741be8faa4f5835dbcb8bd7",
+      "stderr_path": {
+        "path": null,
+        "scope": "external"
+      },
+      "stdout_path": {
+        "path": null,
+        "scope": "external"
+      }
+    },
+    {
+      "argv": [
+        "openroad",
+        "-no_init",
+        "-exit",
+        "-threads",
+        "1",
+        "-metrics",
+        "<external>",
+        "<external>"
+      ],
+      "container_id": null,
+      "directory": {
+        "path": null,
+        "scope": "external"
+      },
+      "env_overrides": {
+        "KLT_OPENROAD_CIDFILE": "<external>",
+        "KLT_OPENROAD_INVOCATION_ID": "a2616180f3ed4affa9c68ee3d2164c1d"
+      },
+      "invocation_id": "a2616180f3ed4affa9c68ee3d2164c1d",
+      "metadata_path": {
+        "path": null,
+        "scope": "external"
+      },
+      "metrics_path": {
+        "path": null,
+        "scope": "external"
+      },
+      "outcome": "exited",
+      "retention_errors": [],
+      "returncode": 0,
+      "script_name": "pnr_counter_route_corner_TT.tcl",
+      "script_path": {
+        "path": null,
+        "scope": "external"
+      },
+      "script_sha256": "9bde23d70ab92cdcf37ede2f66b4efb4f78e9f586d0de9f40aee519caf7d3b81",
+      "stderr_path": {
+        "path": null,
+        "scope": "external"
+      },
+      "stdout_path": {
+        "path": null,
+        "scope": "external"
+      }
+    }
+  ],
+  "engine_version": "26Q3-1510-g6cb3f2b704",
+  "environment": {
+    "threads": 1
+  },
+  "estimated_power_mw": 0.0276,
+  "fmax_mhz": 3062.42,
+  "gds_dbu_um": 0.00025,
+  "gds_path": "<scratch>/work/.klt/place-and-route/counter.gds",
+  "gds_view_rounding": {
+    "grid_um": 0.00025,
+    "status": "exact",
+    "views": []
+  },
+  "generated_clocks": [],
+  "hdl_toplevel": "counter",
+  "hold_violation_count": 0,
+  "instance_groups": [],
+  "interconnect_corner": "nom",
+  "layer_map": {
+    "path": "<scratch>/pdk/klayout/tech/asap7.map",
+    "resolution": "exact"
+  },
+  "lef_rule_coverage": {
+    "checked": [
+      "lef_rule_skip_scan:[\"cts\"]",
+      "lef_rule_skip_scan:[\"floorplan\"]",
+      "lef_rule_skip_scan:[\"place\"]",
+      "lef_rule_skip_scan:[\"route\"]"
+    ],
+    "inapplicable": [],
+    "known": true,
+    "nothing_checked": false,
+    "nothing_checked_reasons": [],
+    "schema_version": 1,
+    "scope": "lef_rule_skips",
+    "skipped": [],
+    "skipped_rules": [],
+    "unknown": []
+  },
+  "library_limit_report_path": null,
+  "m4_grid_repair": {
+    "left": 0,
+    "patches": 0,
+    "reason": null,
+    "repaired": 0,
+    "status": "clean",
+    "targets": 0
+  },
+  "macros": [],
+  "max_capacitance_violation_count": 0,
+  "max_capacitance_violation_count_vs_library": 0,
+  "max_transition_violation_count": 0,
+  "max_transition_violation_count_vs_library": 0,
+  "min_area_repair": {
+    "patches": 0,
+    "reason": null,
+    "remaining": 0,
+    "repaired": 0,
+    "rules": [],
+    "status": "clean",
+    "unrepaired": []
+  },
+  "netlist": {
+    "path": null,
+    "scope": "external"
+  },
+  "nominal_hold_slack_ns": 0.0853,
+  "odb_content_hash": "sha256:f64f97ed1b70ccb51b7c0d28e23fc723b31254b40f0fbe1fd1d9fc9140275868",
+  "odb_path": "<scratch>/work/.klt/place-and-route/counter_route.odb",
+  "physical_only_well_overlap": {
+    "count": 0,
+    "layer": [
+      21,
+      0
+    ],
+    "overlaps": [],
+    "reason": "PDK family of 'asap7' is not gf180mcu",
+    "status": "skipped"
+  },
+  "pin_abutment": [],
+  "pin_conductor": {
+    "layers": [
+      {
+        "datatype": 0,
+        "layer": 19,
+        "layer_name": "M1"
+      },
+      {
+        "datatype": 0,
+        "layer": 20,
+        "layer_name": "M2"
+      },
+      {
+        "datatype": 0,
+        "layer": 30,
+        "layer_name": "M3"
+      },
+      {
+        "datatype": 0,
+        "layer": 40,
+        "layer_name": "M4"
+      },
+      {
+        "datatype": 0,
+        "layer": 50,
+        "layer_name": "M5"
+      },
+      {
+        "datatype": 0,
+        "layer": 60,
+        "layer_name": "M6"
+      },
+      {
+        "datatype": 0,
+        "layer": 70,
+        "layer_name": "M7"
+      },
+      {
+        "datatype": 0,
+        "layer": 80,
+        "layer_name": "M8"
+      },
+      {
+        "datatype": 0,
+        "layer": 90,
+        "layer_name": "M9"
+      }
+    ],
+    "status": "staged"
+  },
+  "pins": [
+    {
+      "edge": "north",
+      "layer": "M6",
+      "name": "VDD",
+      "x_um": 2.484,
+      "y_um": 2.96
+    },
+    {
+      "edge": "north",
+      "layer": "M6",
+      "name": "VSS",
+      "x_um": 2.484,
+      "y_um": 3.536
+    },
+    {
+      "edge": "west",
+      "layer": "M4",
+      "name": "clk",
+      "x_um": 0.042,
+      "y_um": 2.988
+    },
+    {
+      "edge": "west",
+      "layer": "M4",
+      "name": "count[0]",
+      "x_um": 0.042,
+      "y_um": 2.22
+    },
+    {
+      "edge": "west",
+      "layer": "M4",
+      "name": "count[1]",
+      "x_um": 0.042,
+      "y_um": 2.028
+    },
+    {
+      "edge": "west",
+      "layer": "M4",
+      "name": "count[2]",
+      "x_um": 0.042,
+      "y_um": 2.412
+    },
+    {
+      "edge": "west",
+      "layer": "M4",
+      "name": "count[3]",
+      "x_um": 0.042,
+      "y_um": 2.604
+    },
+    {
+      "edge": "west",
+      "layer": "M4",
+      "name": "count[4]",
+      "x_um": 0.042,
+      "y_um": 2.316
+    },
+    {
+      "edge": "west",
+      "layer": "M4",
+      "name": "count[5]",
+      "x_um": 0.042,
+      "y_um": 2.796
+    },
+    {
+      "edge": "west",
+      "layer": "M4",
+      "name": "count[6]",
+      "x_um": 0.042,
+      "y_um": 2.124
+    },
+    {
+      "edge": "west",
+      "layer": "M4",
+      "name": "count[7]",
+      "x_um": 0.042,
+      "y_um": 2.508
+    },
+    {
+      "edge": "west",
+      "layer": "M4",
+      "name": "en",
+      "x_um": 0.042,
+      "y_um": 2.892
+    },
+    {
+      "edge": "west",
+      "layer": "M4",
+      "name": "rst_n",
+      "x_um": 0.042,
+      "y_um": 2.7
+    }
+  ],
+  "power": {
+    "connects": [
+      {
+        "layers": [
+          "M1",
+          "M2"
+        ],
+        "max_columns": null,
+        "ongrid": null,
+        "split_cuts": null
+      },
+      {
+        "layers": [
+          "M2",
+          "M5"
+        ],
+        "max_columns": 1,
+        "ongrid": [
+          "M3",
+          "M4"
+        ],
+        "split_cuts": null
+      },
+      {
+        "layers": [
+          "M5",
+          "M6"
+        ],
+        "max_columns": 1,
+        "ongrid": null,
+        "split_cuts": null
+      }
+    ],
+    "connects_overridden": false,
+    "crossed_supplies": {
+      "count": 0,
+      "reason": null,
+      "sample": []
+    },
+    "endcap_master": "TAPCELL_ASAP7_75t_R",
+    "filler_masters": [
+      "FILLERxp5_ASAP7_75t_R",
+      "FILLER_ASAP7_75t_R"
+    ],
+    "global_connect": true,
+    "global_connections": [],
+    "ground_net": "VSS",
+    "library_rail_labels": {
+      "VDD": "VDD",
+      "VSS": "VSS"
+    },
+    "macro_pg_pins": null,
+    "pdn": true,
+    "placed": {
+      "components": 131,
+      "def_path": "<scratch>/work/.klt/place-and-route/counter.def",
+      "endcaps": 20,
+      "endcaps_in_blockage": 0,
+      "evidence": "def",
+      "fillers": 69,
+      "missing": [],
+      "special_nets": [
+        {
+          "followpin_segments": 15,
+          "name": "VDD",
+          "other_segments": 10,
+          "stripe_layers": [
+            "M6",
+            "M5",
+            "M4",
+            "M3",
+            "M2"
+          ],
+          "stripe_segments": 38,
+          "use": "POWER",
+          "vias": 39
+        },
+        {
+          "followpin_segments": 18,
+          "name": "VSS",
+          "other_segments": 15,
+          "stripe_layers": [
+            "M6",
+            "M5",
+            "M4",
+            "M3",
+            "M2"
+          ],
+          "stripe_segments": 69,
+          "use": "GROUND",
+          "vias": 69
+        }
+      ],
+      "status": "complete",
+      "tapcells": 20,
+      "tapcells_in_blockage": 0,
+      "unavailable_reason": null
+    },
+    "power_net": "VDD",
+    "preset": null,
+    "row_cut_halo_um": null,
+    "row_rail": {
+      "emitted": false,
+      "filler_masters": [],
+      "ground_net": null,
+      "layer": null,
+      "power_net": null
+    },
+    "split_cuts_drc": null,
+    "straps": [
+      {
+        "extend_to_boundary": false,
+        "followpins": true,
+        "layer": "M1",
+        "offset_um": 0.0,
+        "pitch_um": 0.54,
+        "spacing_um": null,
+        "width_um": 0.018
+      },
+      {
+        "extend_to_boundary": false,
+        "followpins": true,
+        "layer": "M2",
+        "offset_um": 0.0,
+        "pitch_um": 0.54,
+        "spacing_um": null,
+        "width_um": 0.018
+      },
+      {
+        "extend_to_boundary": false,
+        "followpins": false,
+        "layer": "M5",
+        "offset_um": 0.474,
+        "pitch_um": 1.152,
+        "spacing_um": null,
+        "width_um": 0.216
+      },
+      {
+        "extend_to_boundary": false,
+        "followpins": false,
+        "layer": "M6",
+        "offset_um": 0.152,
+        "pitch_um": 1.152,
+        "spacing_um": null,
+        "width_um": 0.288
+      }
+    ],
+    "tapcell_distance_um": 25,
+    "tapcell_master": "TAPCELL_ASAP7_75t_R",
+    "tapless": false,
+    "unconnected_supplies": {
+      "count": 0,
+      "reason": null,
+      "sample": []
+    }
+  },
+  "power_basis": {
+    "activity": null,
+    "activity_source": "engine_default",
+    "duty": null,
+    "parasitics": "estimate_only"
+  },
+  "power_stack_repair": {
+    "m3_stub_spacing": {
+      "left": 0,
+      "repaired": 3,
+      "targets": 3
+    },
+    "patches": 38,
+    "reason": null,
+    "status": "repaired",
+    "v4_m4_enclosure": {
+      "left": 0,
+      "repaired": 28,
+      "targets": 28
+    },
+    "v4_m5_enclosure": {
+      "left": 0,
+      "repaired": 7,
+      "targets": 7
+    }
+  },
+  "provenance": {
+    "deck": {
+      "content_hash": "sha256:cf540ef4cd2ac6a3e91167127f755b9bb0c32f4d2e3f3e0d736ea24512cfbb56",
+      "name": "asap7sc7p5t_28_R__SS",
+      "path": {
+        "path": null,
+        "scope": "external"
+      },
+      "released": false
+    },
+    "input": {
+      "content_hash": "sha256:9c43663a2062b77ba61b3ea3d9bfa48710b16a3187262b6f66d245865c2880f3",
+      "role": "netlist"
+    },
+    "klayout_version": "0.30.14",
+    "klt_git_commit": "1878a840167d2727683d3b3834e67fe2f7e2b288",
+    "klt_reinstall_spec": "klayout-tools==0.10.18",
+    "klt_version": "0.10.18",
+    "pdk": {
+      "install": null,
+      "name": "asap7",
+      "source": "--pdk-root flag",
+      "store_layout": "flat",
+      "version": null
+    }
+  },
+  "route_drc_violation_count": 0,
+  "schema_version": 1,
+  "seed": 1,
+  "setup_violation_count": 0,
+  "smoke": {
+    "exit_code": 0,
+    "input": "counter synthesized netlist; target_stage route with a power grid",
+    "klayout_tools_issues": [],
+    "klt_build": {
+      "ref": "klayout-tools==0.10.18",
+      "role": "pinned",
+      "version": "klt 0.10.18"
+    },
+    "note": "",
+    "run_state": "ran",
+    "step": "par"
+  },
+  "spef_sta": null,
+  "stage_reached": "route",
+  "stages": [
+    {
+      "clock_mode": "ideal",
+      "clock_roots": [
+        {
+          "clocked_registers": 8,
+          "period_ns": 1,
+          "port": "clk"
+        }
+      ],
+      "core_area_um2": 7.8732,
+      "crossed_supplies": {
+        "count": 0,
+        "reason": null,
+        "sample": []
+      },
+      "die_area_um2": 24.4926,
+      "generated_clocks": [],
+      "macro_pin_gaps": null,
+      "macro_pin_tracks": null,
+      "name": "floorplan",
+      "threads": 1,
+      "timing_status": "constrained",
+      "total_negative_slack_ns": 0,
+      "unclocked_registers": 0,
+      "unconnected_supplies": {
+        "count": 0,
+        "reason": null,
+        "sample": []
+      },
+      "utilization_pct": 73.7037,
+      "worst_slack_ns": 0.67248
+    },
+    {
+      "clock_mode": "ideal",
+      "clock_roots": [
+        {
+          "clocked_registers": 8,
+          "period_ns": 1,
+          "port": "clk"
+        }
+      ],
+      "core_area_um2": 7.8732,
+      "die_area_um2": 24.4926,
+      "estimated_power_mw": 0.023,
+      "fmax_mhz": 2896.85,
+      "generated_clocks": [],
+      "hold_violation_count": 0,
+      "name": "place",
+      "nominal_hold_slack_ns": 0.08887,
+      "setup_violation_count": 0,
+      "threads": 1,
+      "timing_status": "constrained",
+      "total_negative_slack_ns": 0,
+      "unclocked_registers": 0,
+      "utilization_pct": 73.7037,
+      "wirelength_um": 69.492,
+      "worst_slack_ns": 0.6548
+    },
+    {
+      "clock_mode": "propagated",
+      "clock_roots": [
+        {
+          "clocked_registers": 8,
+          "period_ns": 1,
+          "port": "clk"
+        }
+      ],
+      "clock_skew_ns": 0.00132,
+      "core_area_um2": 7.8732,
+      "die_area_um2": 24.4926,
+      "estimated_power_mw": 0.0297,
+      "fmax_mhz": 2826.08,
+      "generated_clocks": [],
+      "hold_violation_count": 0,
+      "name": "cts",
+      "nominal_hold_slack_ns": 0.09022,
+      "setup_violation_count": 0,
+      "threads": 1,
+      "timing_status": "constrained",
+      "total_negative_slack_ns": 0,
+      "unclocked_registers": 0,
+      "utilization_pct": 77.5926,
+      "wirelength_um": 78.953,
+      "worst_slack_ns": 0.64615
+    },
+    {
+      "antenna_report_path": "<scratch>/work/.klt/place-and-route/counter_route_antenna.rpt",
+      "antenna_violation_count": 0,
+      "antenna_violation_entry_count": 0,
+      "antenna_violations": [],
+      "clock_mode": "propagated",
+      "clock_roots": [
+        {
+          "clocked_registers": 8,
+          "period_ns": 1,
+          "port": "clk"
+        }
+      ],
+      "clock_skew_ns": 0.00143,
+      "congestion": {
+        "completeness": {
+          "abutted_net_count": 0,
+          "abutted_nets": [],
+          "partially_routed_net_count": 0,
+          "pin_connectivity": {
+            "checked_net_count": 45,
+            "def_wired_signal_net_count": 41,
+            "elapsed_s": 0.314,
+            "open_nets": [],
+            "status": "checked",
+            "time_limit_s": 3600.0,
+            "workload": {
+              "def_bytes": 51072,
+              "gds_bytes": 151150,
+              "instance_count": 131,
+              "routed_signal_net_count": 45,
+              "terminal_count": 136
+            }
+          },
+          "signal_net_count": 41,
+          "unrouted_net_count": 0
+        },
+        "detailed_route": {
+          "converged": true,
+          "drc_violations_per_iteration": [
+            11,
+            2,
+            6,
+            0
+          ],
+          "first_iteration_drc_violation_count": 11,
+          "iteration_count": 4
+        },
+        "global_route": {
+          "blocked_gcell_segments": null,
+          "max_gcell_usage_pct": null,
+          "max_horizontal_overflow": 0,
+          "max_layer_usage_pct": 7.25,
+          "max_vertical_overflow": 0,
+          "overflow_by_region": null,
+          "overflow_per_layer": {
+            "M1": {
+              "demand": 0,
+              "max_horizontal_overflow": 0,
+              "max_vertical_overflow": 0,
+              "resource": 0,
+              "total_overflow": 0,
+              "usage_pct": 0.0
+            },
+            "M2": {
+              "demand": 73,
+              "max_horizontal_overflow": 0,
+              "max_vertical_overflow": 0,
+              "resource": 1007,
+              "total_overflow": 0,
+              "usage_pct": 7.25
+            },
+            "M3": {
+              "demand": 70,
+              "max_horizontal_overflow": 0,
+              "max_vertical_overflow": 0,
+              "resource": 1063,
+              "total_overflow": 0,
+              "usage_pct": 6.59
+            },
+            "M4": {
+              "demand": 23,
+              "max_horizontal_overflow": 0,
+              "max_vertical_overflow": 0,
+              "resource": 794,
+              "total_overflow": 0,
+              "usage_pct": 2.9
+            },
+            "M5": {
+              "demand": 0,
+              "max_horizontal_overflow": 0,
+              "max_vertical_overflow": 0,
+              "resource": 688,
+              "total_overflow": 0,
+              "usage_pct": 0.0
+            },
+            "M6": {
+              "demand": 0,
+              "max_horizontal_overflow": 0,
+              "max_vertical_overflow": 0,
+              "resource": 451,
+              "total_overflow": 0,
+              "usage_pct": 0.0
+            },
+            "M7": {
+              "demand": 0,
+              "max_horizontal_overflow": 0,
+              "max_vertical_overflow": 0,
+              "resource": 616,
+              "total_overflow": 0,
+              "usage_pct": 0.0
+            }
+          },
+          "overflow_regions": null,
+          "routed_net_count": 45,
+          "total_overflow": 0,
+          "usage_pct": 3.59
+        },
+        "null_reasons": {
+          "global_route.blocked_gcell_segments": "no `global_route -congestion_report_file` report was produced or it held no congestion violations",
+          "global_route.max_gcell_usage_pct": "OpenROAD's global router reports usage per routing layer, not per GCell",
+          "global_route.overflow_by_region": "no `global_route -congestion_report_file` report was produced or it held no congestion violations",
+          "global_route.overflow_regions": "no `global_route -congestion_report_file` report was produced or it held no congestion violations"
+        },
+        "placement": {
+          "final_weighted_congestion": 0.3699,
+          "overflowed_tile_count": 0,
+          "total_routing_overflow": 0.0
+        }
+      },
+      "core_area_um2": 7.8732,
+      "corners": [
+        {
+          "hold_slack_ns": 0.0853,
+          "library_limit_report_path": null,
+          "max_capacitance_violation_count": 0,
+          "max_capacitance_violation_count_vs_library": 0,
+          "max_transition_violation_count": 0,
+          "max_transition_violation_count_vs_library": 0,
+          "name": "SS",
+          "setup_slack_ns": 0.67346,
+          "timing_status": "constrained",
+          "total_negative_hold_slack_ns": 0,
+          "total_negative_setup_slack_ns": 0
+        },
+        {
+          "hold_slack_ns": 0.05839,
+          "library_limit_report_path": null,
+          "max_capacitance_violation_count": 0,
+          "max_capacitance_violation_count_vs_library": 0,
+          "max_transition_violation_count": 0,
+          "max_transition_violation_count_vs_library": 0,
+          "name": "TT",
+          "setup_slack_ns": 0.78581,
+          "timing_status": "constrained",
+          "total_negative_hold_slack_ns": 0,
+          "total_negative_setup_slack_ns": 0
+        }
+      ],
+      "die_area_um2": 24.4926,
+      "estimated_power_mw": 0.0276,
+      "fmax_mhz": 3062.42,
+      "generated_clocks": [],
+      "hold_violation_count": 0,
+      "library_limit_report_path": null,
+      "max_capacitance_violation_count": 0,
+      "max_capacitance_violation_count_vs_library": 0,
+      "max_transition_violation_count": 0,
+      "max_transition_violation_count_vs_library": 0,
+      "name": "route",
+      "nominal_hold_slack_ns": 0.0853,
+      "route_checkpoints": [
+        {
+          "drc_report_path": "<scratch>/work/.klt/place-and-route/counter_route_drc.rpt",
+          "drc_violation_count": 0,
+          "odb_path": "<scratch>/work/.klt/place-and-route/counter_route_pass_0.odb",
+          "pass_index": 0
+        }
+      ],
+      "route_drc_violation_count": 0,
+      "setup_violation_count": 0,
+      "threads": 1,
+      "timing_status": "constrained",
+      "total_negative_slack_ns": 0,
+      "unclocked_registers": 0,
+      "utilization_pct": 77.5926,
+      "wirelength_um": 87,
+      "worst_hold_slack_ns": 0.05839,
+      "worst_setup_slack_ns": 0.67346,
+      "worst_slack_ns": 0.67346
+    }
+  ],
+  "status": "ok",
+  "timing_coverage": {
+    "corner_sweep_excludes_unclocked_registers": false,
+    "unclocked_registers": 0
+  },
+  "timing_repair": {
+    "hold_margin_ns": null,
+    "parasitic_basis": "placement",
+    "setup_margin_ns": null
+  },
+  "timing_status": "constrained",
+  "total_negative_slack_ns": 0,
+  "unrouted_def_path": null,
+  "utilization_pct": 77.5926,
+  "verilog_path": "<scratch>/work/.klt/place-and-route/counter.v",
+  "via_pad_trim": {
+    "cells_touched": 1,
+    "layers": [
+      {
+        "layer": [
+          19,
+          0
+        ],
+        "layer_name": "M1",
+        "pads_left": 1,
+        "pads_shrunk": 0,
+        "pads_trimmed": 1
+      },
+      {
+        "layer": [
+          20,
+          0
+        ],
+        "layer_name": "M2",
+        "pads_left": 2,
+        "pads_shrunk": 0,
+        "pads_trimmed": 1
+      },
+      {
+        "layer": [
+          30,
+          0
+        ],
+        "layer_name": "M3",
+        "pads_left": 2,
+        "pads_shrunk": 0,
+        "pads_trimmed": 0
+      }
+    ],
+    "m1_landing_cut_edges_extended": 0,
+    "m1_landing_pad_wire_pairs_extended": 0,
+    "m1_landing_pairs_extended": 0,
+    "m1_landing_wire_tips_retracted": 0,
+    "m1_v1_enclosures_remaining": 4,
+    "m1_v1_enclosures_repaired": 91,
+    "pads_left": 5,
+    "pads_shrunk": 0,
+    "pads_trimmed": 2,
+    "reason": null,
+    "status": "trimmed",
+    "tip_check": {
+      "reason": null,
+      "router_fill_scan": {
+        "reason": null,
+        "status": "scanned",
+        "unresolved": 0
+      },
+      "router_fill_violations": 0,
+      "rules": [
+        {
+          "layer": [
+            19,
+            0
+          ],
+          "markers": [
+            {
+              "box_um": [
+                1.877,
+                2.855,
+                1.899,
+                2.873
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                2.474,
+                3.643,
+                2.493,
+                3.654
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                3.281,
+                1.235,
+                3.303,
+                1.253
+              ],
+              "router_fill": false,
+              "via_pad": true
+            },
+            {
+              "box_um": [
+                3.389,
+                3.067,
+                3.411,
+                3.085
+              ],
+              "router_fill": false,
+              "via_pad": true
+            }
+          ],
+          "markers_truncated": false,
+          "router_fill": 0,
+          "rule": "M1.S.4",
+          "threshold_nm": 31.0,
+          "via_pads": 4,
+          "violations": 4
+        }
+      ],
+      "status": "violations",
+      "via_pad_violations": 4,
+      "violations": 4
+    }
+  },
+  "warnings": [
+    "antenna repair did not run: the effective request.library.antenna_diode is null (the library has no antenna diode), so repair_antennas was not called; the antenna check still ran"
+  ],
+  "wirelength_um": 87,
+  "worst_hold_slack_ns": 0.05839,
+  "worst_setup_slack_ns": 0.67346,
+  "worst_slack_ns": 0.67346
+}
