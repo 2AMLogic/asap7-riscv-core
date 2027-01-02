@@ -362,6 +362,22 @@ par_request() {  # toplevel clock-port cell-lib -- the klt place-and-route reque
   # markers of flow/smoke/analysis/2026-11-05-drc.md). Strap geometry vs the
   # deck predicates is verified by the records the drivers write, not by this
   # comment.
+  # library.dont_use and library.cts_buffer (decision 0027,
+  # flow/smoke/analysis/2027-01-02-via-in-pin-bufx5.md): the pinned klt lists
+  # ten shipped masters whose own geometry fires SDT.ACTIVE.AUX.2
+  # (asap7_rules.SHIPPED_CELL_DEVIATIONS; here with the RVT suffix).
+  # dont_use names all ten in full, so OpenROAD inserts none of them in
+  # placement, clock-tree synthesis or repair. klt adds the list to its own
+  # default (HB*xp*_ASAP7*). It prevents new insertions only: an instance
+  # already in the input netlist is not remapped and still reaches the
+  # layout. klt rejects an exclusion that covers the active clock buffer, and
+  # its ASAP7 default is BUFx4, one of the ten, so the buffer is named: BUFx5,
+  # the smallest RVT buffer off the list that keeps BUFx4's Liberty
+  # max_capacitance (BUFx3 halves it).
+  # route_pin_access: with the M1-M2 via-in-pin range the router discards a
+  # V1 whose M1 enclosure overhangs the pin it lands on. Those are the
+  # landings the merge-time repair left as V1.M1.EN.1 / M1.S.4 pairs. Both
+  # bounds are required together.
   # floorplan.tracks (klayout-tools #4088): the tech LEF gives M2 OFFSET
   # -0.27, which OpenROAD's automatic make_tracks rejects. Each entry is the
   # LEF pitch and the LEF OFFSET reduced modulo that pitch to be >= 0 (M2: x
@@ -391,7 +407,10 @@ par_request() {  # toplevel clock-port cell-lib -- the klt place-and-route reque
    {"layer":"M5","x_offset_um":0.012,"x_pitch_um":0.048,"y_offset_um":0.012,"y_pitch_um":0.048},
    {"layer":"M6","x_offset_um":0.016,"x_pitch_um":0.064,"y_offset_um":0.016,"y_pitch_um":0.064},
    {"layer":"M7","x_offset_um":0.016,"x_pitch_um":0.064,"y_offset_um":0.016,"y_pitch_um":0.064}]},
- "library":{"cts_buffer":"BUFx4_ASAP7_75t_R",
+ "library":{"cts_buffer":"BUFx5_ASAP7_75t_R",
+   "dont_use":["AO33x2_ASAP7_75t_R","BUFx2_ASAP7_75t_R","BUFx4_ASAP7_75t_R","BUFx4f_ASAP7_75t_R",
+     "CKINVDCx9p33_ASAP7_75t_R","ICGx2p67DC_ASAP7_75t_R","ICGx4DC_ASAP7_75t_R","ICGx5p33DC_ASAP7_75t_R",
+     "ICGx6p67DC_ASAP7_75t_R","OAI22xp33_ASAP7_75t_R"],
    "power_pins":[{"net_role":"power","pattern":"VDD","primary":true},{"net_role":"ground","pattern":"VSS","primary":true}],
    "wire_rc":{"resistance_ohm_per_um":2.65684E-02,"capacitance_pf_per_um":1.65790E-04},
    "route_layers":{"low":"M2","high":"M7"},
@@ -408,6 +427,7 @@ par_request() {  # toplevel clock-port cell-lib -- the klt place-and-route reque
    "connects":[
    {"layers":["M2","M5"],"max_columns":1,"ongrid":["M3","M4"]},
    {"layers":["M5","M6"],"max_columns":1}]},
+ "route_pin_access":{"via_in_pin_bottom_layer":"M1","via_in_pin_top_layer":"M2"},
  "constraints":{"clock_port":"$clock_port","clock_period_ns":1.0},
  "output_dbu_um":0.00025,
  "seed":1,"target_stage":"route"}
