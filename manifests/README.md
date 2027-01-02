@@ -10,10 +10,11 @@ tool results; nothing here implies fabrication.
   `kind: digital`, and an `evidence` map. Item 6 cites the recorded "not
   applicable" (`spec/core.rows.json` + `spec/statistical-rows.json`, both
   hash-bound; decision 0008). Items 1, 2, 9 and 10 cite evidence envelopes —
-  `evidence/item1.json`, `evidence/item2.json` (item 2: the routed GDS
-  `layout/cve2_top.gds`, bound by the artifact-anchored generic envelope with
-  a `flow/core/par.sh <asap7-checkout> --check` regeneration claim against
-  `HEAD:layout/cve2_top.gds`), `evidence/item9.json` and
+  `evidence/item1.json`, `evidence/item2.json` (item 2: the routed GDS at
+  the logical path `layout/cve2_top.gds`, bound by the artifact-anchored
+  generic envelope to the stored 2027-01-01 re-route; its regeneration claim
+  names the one recorded `flow/core/par.sh` run and says no replay has been
+  run), `evidence/item9.json` and
   `evidence/item10.json` (item 10: decision 0009). Snapshot as of `1b7d757`,
   2026-11-16: `t1_met_count` is 3 of 11 T1 items; item 2's citation takes it
   to 4 — the rest grade unmet — add citations
@@ -51,9 +52,10 @@ tool results; nothing here implies fabrication.
 ## Regenerate the record
 
 Commit the inputs on the PR branch first. The driver grades one Git snapshot
-in scratch so a dirty checkout cannot supply evidence. With today's tracked
-evidence this reproduces the direct `klayout-tools==0.8.0` command byte for
-byte. The current November layout remains the Git reference.
+in scratch so a dirty checkout cannot supply evidence. Since the 2027-01-01
+re-route the cited layout and DRC report are stored outputs, so the full
+command needs broker access. The November layout remains the Git reference
+at `layout/cve2_top.gds`.
 
 For a [stored revision](../layout/README.md#store-a-new-core-output), update
 the item 2 envelope's repo-scoped path, input and regeneration hashes,

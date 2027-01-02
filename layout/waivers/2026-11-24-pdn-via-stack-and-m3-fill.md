@@ -54,3 +54,14 @@
   shipped the power-stack repair, and #277 determines the core result. The
   waiver still binds to the 0.9.0 deck hash of the report it waives and is
   retired by the #277 re-route, not by this note.
+
+- **Superseded (issue #277, 2027-01-01)**: retired by the first DRC record
+  of the re-routed core,
+  [`flow/core/records/2027-01-01-drc/`](../../flow/core/records/2027-01-01-drc/artifact-summary.json)
+  (klt 0.10.0, deck `sha256:82a03bff…dddd9f`, 272 categories, layout sha256
+  `ba06a504…0de2b6ee`). New counts: `V4.M4.EN.1` 14,384 → **0**,
+  `V4.M5.EN.2` 232 → **0**, `M3.S.2` 870 → **0**. The route record's
+  `power_stack_repair` reports every target repaired (14,384 + 232 + 1,798,
+  0 left). This waiver covers no marker in the new report. It remains the
+  record of what the 2026-11-24 report waived.
+  [Analysis](../../flow/core/analysis/2027-01-01-drc.md)

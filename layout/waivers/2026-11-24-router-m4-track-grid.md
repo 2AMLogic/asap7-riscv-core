@@ -42,3 +42,15 @@
   markers of these rules surviving at that pin re-open #7817 with the new
   counts rather than extending this waiver.
 - **Recorded by**: Loom Builder (issue #29), 2026-11-24.
+
+- **Superseded (issue #277, 2027-01-01)**: retired by the first DRC record
+  of the re-routed core,
+  [`flow/core/records/2027-01-01-drc/`](../../flow/core/records/2027-01-01-drc/artifact-summary.json)
+  (klt 0.10.0, deck `sha256:82a03bff…dddd9f`, 272 categories, layout sha256
+  `ba06a504…0de2b6ee`). New counts: `M4.AUX.1` 4 → **8**, `M4.AUX.2`
+  8 → **12**, `M4.W.3` 8 → **0**. Twenty markers remain at three stacked
+  V3/V4 landings, and `m4_grid_repair` left all three targets. They are
+  **not waived** by this file or by any other. klayout-tools #7817 is closed
+  and is not reopened (issue #277, step 5); the surviving geometry is
+  tracked upstream as klayout-tools #12571 (open).
+  [Analysis](../../flow/core/analysis/2027-01-01-drc.md)

@@ -52,3 +52,17 @@
   #277 determines the core result. The waiver still binds to the 0.9.0 deck
   hash of the report it waives and is retired by the #277 re-route, not by
   this note.
+
+- **Superseded (issue #277, 2027-01-01)**: retired by the first DRC record
+  of the re-routed core,
+  [`flow/core/records/2027-01-01-drc/`](../../flow/core/records/2027-01-01-drc/artifact-summary.json)
+  (klt 0.10.0, deck `sha256:82a03bff…dddd9f`, 272 categories, layout sha256
+  `ba06a504…0de2b6ee`). New counts: `M1.S.2` 583 → **589**, `M1.S.3`
+  77 → **80**, `M1.S.4` 1,708 → **1,942**, `M1.S.5` 373 → **34**. The
+  family did **not** go to zero: 2,645 M1 tip markers remain. They are
+  **not waived** by this file or by any other. As the supersession clause
+  above requires, they are new findings with their own measured causes
+  (a V1 landing pad against a library pin, and two pins of one library cell
+  joined to a landing), listed with their upstream trackers in the
+  [analysis](../../flow/core/analysis/2027-01-01-drc.md). That analysis also
+  corrects this file's cause statement for 525 of the November markers.
