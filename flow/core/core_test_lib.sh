@@ -140,7 +140,7 @@ repo, directory, sha, nl, nl_sha = sys.argv[1:]
 root = Path(repo) / directory
 name = "layout/cve2_top.gds"
 pin = {"name": name, "sha256": sha, "size": len(b"stored-gds-v2")}
-producer = {"tool": "klt", "version": "0.10.0", "loom.repo": "test/core", "commit": "a"*40}
+producer = {"tool": "klt", "version": "0.10.18", "loom.repo": "test/core", "commit": "a"*40}
 def write(path, obj):
     (root / path).write_text(json.dumps(obj) + "\n", encoding="utf-8")
 write("par.json", {"core_flow": {"gds": {"path": name, "sha256": sha},
@@ -149,7 +149,7 @@ write("artifacts.json", {"schema_version": 1, "entries": [
     dict(pin, producer=producer, kind="evidence", media_type="application/octet-stream",
          uri=f"artifact:evidence/test__core/{sha[:2]}/{sha}")]})
 write("artifact-summary.json", {"revision": producer["commit"], "sha256": sha,
-      "tools": {"klt": "0.10.0"}, "pdk": {"asap7": "b"*40},
+      "tools": {"klt": "0.10.18"}, "pdk": {"asap7": "b"*40},
       "command": "flow/core/par.sh", "checks": "fixture"})
 write("artifact-verify.json", {"schema_version": 1, "manifest": directory + "/artifacts.json",
       "status": "ok", "entry_count": 1, "failed_count": 0, "entries": [dict(pin, status="ok")]})

@@ -39,7 +39,7 @@ tool results; nothing here implies fabrication.
 - `klayout-tools==0.8.0` (here and in `.github/workflows/signoff.yml`), the
   first release that grades `not_applicable` (decision 0008). A floating
   version would let the byte-compare drift. This pin is for `klt signoff`
-  only; the DRC/LVS `klt` pin in `spec/core.md` (decision 0005) is unchanged.
+  only. [The flow pin](../spec/core.md#pdk-and-tools-pinned) governs DRC, LVS and artifact access.
 - The design-evidence tiers checklist comes from that pinned install — the
   [`docs/design-evidence-tiers.md`](https://github.com/2AMLogic/klayout-tools/blob/v0.8.0/docs/design-evidence-tiers.md)
   bundled with `klayout-tools==0.8.0` — with no repo-local copy and no
@@ -97,7 +97,7 @@ reviewed jobs. The workflow leaves forks off the connected runner and fails
 closed when stored bytes cannot be verified. The required `harness` job
 continues to run the offline shell suites.
 
-The connected run uses the flow client (0.10.0) to verify and retrieve the
+The connected run uses the flow client (0.10.18) to verify and retrieve the
 exact entries, then runs the unchanged 0.8.0 grader with `--repo-root .` in
 the snapshot. Neither a public copy nor recorded verification alone can
 supply a grade. Run `python3 -I flow/core/test_artifacts.py` for an isolated

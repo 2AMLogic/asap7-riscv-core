@@ -135,7 +135,7 @@ cat >"$BIN/stub-klt" <<'STUB'
 set -euo pipefail
 if [[ "${1:-}" == artifact ]]; then exec "$(dirname "$0")/stub-artifact" "$@"; fi
 if [[ "${1:-}" == "version" ]]; then
-  echo "${STUB_KLT_VERSION:-klt 0.10.0}"
+  echo "${STUB_KLT_VERSION:-klt 0.10.18}"
   exit 0
 fi
 if [[ "${1:-}" == "place-and-route" ]]; then
@@ -189,7 +189,7 @@ cat >"$FX/spec/pdk-bringup.md" <<EOF
 | PDK (DRM | $SHA_PDK |
 EOF
 cat >"$FX/spec/core.md" <<'EOF'
-- `klt`: release `klayout-tools==0.10.0` is the pinned release for DRC, LVS and the smoke flow.
+- `klt`: release `klayout-tools==0.10.18` is the pinned release for DRC, LVS and the smoke flow.
 EOF
 printf 'module cve2_rv32imc_wrapper(input clk_i);\nendmodule\n' \
   >"$FX/flow/core/records/2026-11-20/netlist.v"
@@ -388,7 +388,7 @@ expect_rejected_record 2026-11-25 "$W/leak_tv.err" "leaked tool-versions.txt" \
   "record mode exits 1 when staged tool-versions.txt leaks a host path" \
   "leaked tool-versions.txt dies in record_leak_guard" "leaks an absolute host path" \
   STUB_GDS_CONTENT=leaked-run-gds "STUB_RESPONSE_JSON=$VALID_RESP" \
-  "STUB_KLT_VERSION=/Users/ops/bin/klt 0.10.0"
+  "STUB_KLT_VERSION=/Users/ops/bin/klt 0.10.18"
 
 LEAK_RESP='{"status":"ok","stage_reached":"route","leaked":"/Users/ops/secret","power":{"pdn":true,"tapcell_master":"TAPCELL_ASAP7_75t_R"}}'
 expect_rejected_record 2026-11-26 "$W/leak_json.err" "leaked par.json" \

@@ -114,16 +114,20 @@ not hidden behind the counts). **T1 item 3 stays `unmet`** until a clean
 report exists; the manifest cites this report so the verdict is graded
 against committed evidence (`manifests/asap7-riscv-core.signoff.json`).
 
-## Run the core flow at the 0.10.0 pin
+## Run the core flow at the 0.10.18 pin
 
-In the current checkout, `flow/core/par.sh "$ASAP7_DIR"` routes the committed
-netlist with klt 0.10.0 and writes a new GDS and dated P&R record. Its
-`--check` and `--check --export` modes use that same release.
-For #277, keep the November GDS in Git and store the new layout as described
-below. Commit its dated route and custody files before running
-`flow/core/drc.sh` with a fresh `RECORD_DATE`. The 0.10.0 driver checks the
-[decision 0022 deck](../spec/decisions/0022-pin-klt-0-10-0-and-ratify-asap7-drc-deck.md)
-(`sha256:82a03bff…dddd9f`, 272 categories). The December replay covers the counter.
+`flow/core/par.sh "$ASAP7_DIR"` routes the committed netlist with klt 0.10.18
+and writes a new GDS and dated P&R record. Its `--check` and
+`--check --export` modes use that same release. Replaying an earlier route
+requires its original tool and inputs. The January 1 run in #491 used 0.10.0.
+
+Keep the November GDS in Git and store the new layout as described below.
+Commit its dated route and custody files before running `flow/core/drc.sh`
+with a fresh `RECORD_DATE`. The driver checks the
+[decision 0026 deck](../spec/decisions/0026-pin-klt-0-10-18-and-asap7-drc-deck.md)
+(`sha256:8f7edc4d…b6095d`, 272 categories). The
+[January 2 replay](../flow/smoke/analysis/2027-01-02-klt-0-10-18-replay.md)
+covers only the counter.
 
 ## Store a new core output
 
@@ -149,7 +153,7 @@ the tree for publication and leave the original Git layout in the PR.
 
    ```bash
    set -euo pipefail
-   client=(uvx --quiet --from klayout-tools==0.10.0 klt artifact)
+   client=(uvx --quiet --from klayout-tools==0.10.18 klt artifact)
    manifest="$record/artifacts.json"
    test ! -e "$manifest"
    "${client[@]}" put "$output" --repo 2AMLogic/asap7-riscv-core \
@@ -170,7 +174,7 @@ the tree for publication and leave the original Git layout in the PR.
    {
      "revision": "<40 hex characters>",
      "sha256": "<64 lowercase hex characters>",
-     "tools": {"klt": "0.10.0", "OpenROAD": "<build>", "KLayout": "<version>"},
+     "tools": {"klt": "0.10.18", "OpenROAD": "<build>", "KLayout": "<version>"},
      "pdk": {"asap7": "<commit>", "asap7sc7p5t_28": "<commit>", "asap7_pdk_r1p7": "<commit>"},
      "command": "RECORD_DATE=<label> flow/core/par.sh <asap7-checkout>",
      "checks": "<route status, power grid, tapcell and reproduction result>"

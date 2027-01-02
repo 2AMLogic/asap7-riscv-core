@@ -32,8 +32,13 @@ met, 1 not applicable**:
 | 10 Repo hygiene | met | `evidence/item10.json` |
 | 11 Power delivery | unmet | #31, behind #28 and #30 |
 
-Also on `main`: the smoke flow on the placeholder counter runs every step on
-the pinned `klayout-tools==0.10.0` (`flow/smoke/records/2026-12-06/`,
+The [January 2 counter replay](flow/smoke/analysis/2027-01-02-klt-0-10-18-replay.md)
+at [the 0.10.18 pin](spec/decisions/0026-pin-klt-0-10-18-and-asap7-drc-deck.md)
+retains all 14 markers from [December 25](flow/smoke/analysis/2026-12-25-liberty-template-union-drc.md)
+on standalone KLayout 0.30.12. LVS matches.
+
+The earlier December 6 counter replay ran every step on
+`klayout-tools==0.10.0` (`flow/smoke/records/2026-12-06/`,
 replayed at the pin bump of decision
 `0022-pin-klt-0-10-0-and-ratify-asap7-drc-deck`; the 0.9.0 record stays at
 `flow/smoke/records/2026-11-21/`). `par` is `ok` with DEF and GDS, LVS is
@@ -46,7 +51,7 @@ in [#9126](https://github.com/2AMLogic/klayout-tools/pull/9126).
 [A routing follow-up](https://github.com/2AMLogic/klayout-tools/issues/9335)
 tracks the paired failure. #277 will grade the rerouted core, and item 3
 requires zero violations on its final GDS. The DRC deck (272 categories) and the LVS deck
-are pinned by content hash in `spec/core.md` (decision
+were pinned by content hash in `spec/core.md` (decision
 `0022-pin-klt-0-10-0-and-ratify-asap7-drc-deck`, superseding
 `0012-pin-klt-0-9-0-and-ratify-asap7-drc-deck`, and 0013 — two records share
 the number 0012, which #90 tracks).
@@ -63,7 +68,7 @@ successor is klayout-tools #7397, not the closed #4508), while the RVT
 preset fix works at main — a verified later-version fix routed to the pin
 bump #246 tracks. At the 0.9.0 pin the 35 PDN-stack markers still waited on
 #6909. Both fixes, and #6909's power-stack repair, shipped in `v0.10.0`; the
-replay at the new pin above measures what each one did to this counter.
+December 6 replay shows what each one did to this counter.
 
 Three facts in the committed core synthesis record (`2026-11-20`, whose
 netlist is the accepted one item 1 binds to) shape what follows:

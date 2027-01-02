@@ -44,7 +44,7 @@ def nonempty(value):
 
 
 def check_report(report, path, entry):
-    # 0.10.0 broker verify has no mode/root or per-entry local path. The
+    # Broker verify has no mode/root or per-entry local path. The
     # overall status (even exit 0) alone does not establish custody.
     expected = {key: entry[key] for key in ("name", "sha256", "size")}
     expected["status"] = "ok"
